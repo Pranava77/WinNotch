@@ -106,6 +106,19 @@ internal static class Native
     [DllImport("dxva2")] public static extern bool GetMonitorBrightness(IntPtr mon, out uint min, out uint current, out uint max);
     [DllImport("dxva2")] public static extern bool SetMonitorBrightness(IntPtr mon, uint value);
 
+    [DllImport("shell32", CharSet = CharSet.Unicode, PreserveSig = false)]
+    private static extern string SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token);
+
+    /// <summary>The Downloads folder, also when it was moved to another drive.</summary>
+    public static string DownloadsFolder()
+    {
+        try { return SHGetKnownFolderPath(new("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero); }
+        catch (Exception e) when (e is COMException or System.IO.IOException)
+        {
+            return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        }
+    }
+
     public static string ClassName(IntPtr h)
     {
         var sb = new StringBuilder(256);

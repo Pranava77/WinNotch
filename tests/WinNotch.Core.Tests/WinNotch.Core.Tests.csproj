@@ -5,5 +5,8 @@
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
   </ItemGroup>
-  <ItemGroup><ProjectReference Include="../../src/WinNotch.Core/WinNotch.Core.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/WinNotch.Core/WinNotch.Core.csproj" />
+    <ProjectReference Include="../WinNotch.Peer/WinNotch.Peer.csproj" />
+  </ItemGroup>
 </Project>

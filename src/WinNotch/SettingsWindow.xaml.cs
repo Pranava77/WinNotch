@@ -69,6 +69,16 @@ public partial class SettingsWindow : Window
             Choose(choice, d == chosen, () => { s.Display = d.Primary ? null : d.Device; app.Brightness.Refresh(s.Display); });
             DisplayList.Children.Add(choice);
         }
+        var drop = app.Drop;
+        ForgetButton.Click += (_, _) => drop.Forget();
+        AddressButton.Click += (_, _) => PairByAddress();
+        AddressBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) PairByAddress(); };
+        PairCancel.Click += (_, _) => drop.CancelPairing();
+        PairConfirm.Click += (_, _) => drop.ConfirmPairing();
+        drop.Changed += ShowMac;
+        drop.Look(true);
+        Closed += (_, _) => { drop.Changed -= ShowMac; drop.CancelPairing(); drop.Look(false); };
+        ShowMac();
         Bind(UpdateBox, s.AutoUpdate, v => s.AutoUpdate = v);
         UpdateButton.Click += async (_, _) => { if (app.Updates.Status == UpdateStatus.Ready) app.Updates.Install(); else await app.Updates.Check(); };
         app.Updates.Changed += ShowUpdate;
@@ -80,6 +90,47 @@ public partial class SettingsWindow : Window
     {
         base.OnSourceInitialized(e);
         DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, 1, 4);   // dark title bar
+    }
+
+    private void PairByAddress()
+    {
+        var text = AddressBox.Text.Trim();
+        if (text.Length == 0) return;
+        // An IPv6 address has several colons; a port comes after a single one.
+        var parts = text.Split(':');
+        if (parts.Length == 2 && int.TryParse(parts[1], out var port) && port is > 0 and < 65536) _app.Drop.Pair(parts[0], port);
+        else _app.Drop.Pair(text, DropService.DefaultPort);
+    }
+
+    private void ShowMac()
+    {
+        var drop = _app.Drop;
+        static Visibility If(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
+        PairPanel.Visibility = If(drop.Step != PairingStep.None);
+        PairedPanel.Visibility = If(drop.Step == PairingStep.None && drop.MacName is not null);
+        FindPanel.Visibility = If(drop.Step == PairingStep.None && drop.MacName is null);
+        PairText.Text = drop.Step switch
+        {
+            PairingStep.Compare => "Does your Mac show this same code? If it does not, press Cancel.",
+            PairingStep.WaitingForMac => "Now confirm the code on your Mac.",
+            _ => "Connecting…",
+        };
+        var code = drop.Step is PairingStep.Compare or PairingStep.WaitingForMac ? drop.Code ?? "" : "";
+        PairCode.Text = code;
+        PairCode.Visibility = If(code.Length > 0);
+        PairConfirm.Visibility = If(drop.Step == PairingStep.Compare);
+        PairProblem.Text = drop.PairingProblem;
+        PairProblem.Visibility = If(drop.PairingProblem is not null);
+        PairedName.Text = drop.MacName;
+        PairedState.Text = drop.Connected ? "Connected" : drop.MacForgot ? "This PC was removed on the Mac. Press Remove, then connect them again." : "Not connected. Is the Mac awake, on this network, and running Xotch?";
+
+        MacList.Children.Clear();
+        foreach (var mac in drop.Macs)
+        {
+            var button = new Button { Style = (Style)FindResource("Chip"), Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0A, 0x84, 0xFF)), Content = $"Connect to {mac.Name}", Margin = new(0, 0, 6, 6) };
+            button.Click += (_, _) => drop.Pair(mac.Addresses[0], mac.Port);
+            MacList.Children.Add(button);
+        }
     }
 
     private void ShowUpdate()

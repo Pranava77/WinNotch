@@ -29,9 +29,10 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet test tests/WinNotch.Core.Tests -c Release
       - run: dotnet publish src/WinNotch -c Release -o dist/app
+      - run: dotnet publish tests/WinNotch.Peer -c Release -o dist/peer
       - name: Run the app on Windows
         shell: pwsh
-        run: ./tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke
+        run: ./tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke -Peer dist/peer/WinNotch.Peer.exe
       - uses: actions/upload-artifact@v7
         if: always()
         with:

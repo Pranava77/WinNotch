@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using WinNotch.Core;
+using WinNotch.Core.Drop;
 using WinNotch.Interop;
 using WinNotch.Services;
 using WinNotch.Views;
@@ -45,9 +46,10 @@ public partial class NotchWindow : Window
         Tag = "pointer";   // see the Focus style
         _home = new(app.Media, app.Volume, app.Brightness);
         _timerView = new(app.Timer);
-        _shelfView = new(app.Shelf);
+        _shelfView = new(app.Shelf, app.Drop);
         _clipView = new(app.Clipboard, () => app.Settings.ClipboardHistory);
         Surface.ClipTarget = Pages;
+        TransferRing.Stroke = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF));
         SatelliteRing.Stroke = (Brush)FindResource("Accent");
         BuildBars();
         _pages = PagesByKind().ToDictionary(p => p.Key, p => (p.Value, p.Value.Margin));
@@ -76,6 +78,8 @@ public partial class NotchWindow : Window
         app.Volume.HeadphonesConnected += name => { if (app.Settings.HeadphoneAlerts) ShowNotice("Headphones", Brushes.White, name, "Connected"); };
         app.Capture.Changed += OnCapture;
         app.Lyrics.Changed += OnLyrics;
+        app.Drop.Progressed += OnTransfer;
+        app.Drop.Ended += OnTransferEnded;
         _cover.Changed += Refresh;
         _cover.ForegroundChanged += KeepOnTop;
         _countdownTick.Tick += (_, _) => app.Timer.Tick();
@@ -97,14 +101,14 @@ public partial class NotchWindow : Window
         _shelfView.DragFinished += () => Hover(Root.IsMouseOver);
         DragEnter += OnDragIn;
         DragOver += OnDragIn;
-        DragLeave += (_, _) => { _draggingIn = false; Hover(false); };
+        DragLeave += (_, _) => { _draggingIn = false; _shelfView.HideDropChoice(); Hover(false); };
         Drop += OnDrop;
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
     }
 
     private Dictionary<NotchKind, FrameworkElement> PagesByKind() => new()
     {
-        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Lyrics] = LyricsPage, [NotchKind.Notice] = NoticePage, [NotchKind.Timer] = TimerPage,
+        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Lyrics] = LyricsPage, [NotchKind.Notice] = NoticePage, [NotchKind.Transfer] = TransferPage, [NotchKind.Timer] = TimerPage,
         [NotchKind.Hud] = HudPage, [NotchKind.Alert] = AlertPage, [NotchKind.Expanded] = ExpandedPage,
     };
 
@@ -230,6 +234,7 @@ public partial class NotchWindow : Window
             LyricLine: _app.Lyrics.Line.Length > 0,
             CaptureInUse: ShowsCapture,
             TimerFinished: _app.Timer.State == CountdownState.Finished,
+            TransferActive: _app.Drop.Current is not null,
             TimerActive: _app.Timer.IsActive,
             MediaPlaying: _app.Media.Current?.Playing == true,
             OverMaximized: s.ShrinkOverMaximized && _cover.Cover == Cover.Maximized));
@@ -352,13 +357,18 @@ public partial class NotchWindow : Window
         _draggingIn = true;
         _hover.Stop();
         ShelfTab.IsChecked = true;
+        _shelfView.ShowDropChoice(e);
         Expand();
     }
 
     private void OnDrop(object sender, DragEventArgs e)
     {
         _draggingIn = false;
-        if (!_shelfView.DraggingOut && e.Data.GetData(DataFormats.FileDrop) is string[] files) _app.Shelf.Add(files);
+        if (!_shelfView.DraggingOut && e.Data.GetData(DataFormats.FileDrop) is string[] files)
+        {
+            if (_shelfView.DropsOnMac(e)) _app.Drop.Send(files); else _app.Shelf.Add(files);
+        }
+        _shelfView.HideDropChoice();
         e.Handled = true;
         Hover(Root.IsMouseOver);
     }
@@ -454,6 +464,27 @@ public partial class NotchWindow : Window
     {
         if (_app.Lyrics.Line.Length > 0) LyricsText.Text = _app.Lyrics.Line;
         Refresh();
+    }
+
+    // ---- Files to and from the Mac ----
+
+    private void OnTransfer()
+    {
+        if (_app.Drop.Current is { } t)
+        {
+            TransferIcon.Data = (Geometry)FindResource(t.Incoming ? "Down" : "Up");
+            TransferText.Text = t.Label;
+            TransferValue.Text = t.State == TransferState.Waiting ? "Waiting" : $"{Math.Floor(t.Fraction * 100)}%";
+            TransferRing.Value = t.Fraction;
+        }
+        Refresh();
+    }
+
+    private void OnTransferEnded(Transfer t)
+    {
+        if (t.State == TransferState.Finished && t.Incoming) _app.Shelf.Add(t.Saved);
+        if (t.State == TransferState.Finished) ShowNotice(t.Incoming ? "Down" : "Up", new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58)), t.Label, t.Incoming ? "Received" : "Sent");
+        else if (t.State == TransferState.Failed) ShowNotice(t.Incoming ? "Down" : "Up", new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A)), t.Label, t.Incoming ? "Not received" : "Not sent");
     }
 
     // ---- Microphone and camera ----

@@ -1,6 +1,7 @@
 # Runs the real app on real Windows with sample music and checks what is on the screen.
 # It moves the mouse and covers the screen for a moment, so on your own PC let it finish.
-param([Parameter(Mandatory)][string]$App, [Parameter(Mandatory)][string]$Out)
+# With -Peer it also pairs with a stand-in for the Mac and sends files both ways.
+param([Parameter(Mandatory)][string]$App, [Parameter(Mandatory)][string]$Out, [string]$Peer)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace Smoke -Name Mouse -MemberDefinition '[DllImport("user32")] public static extern void mouse_event(int flags, int x, int y, int data, IntPtr extra);'
@@ -122,4 +123,88 @@ try {
     (Shot '4-idle').Dispose()
 }
 finally { if (-not $p.HasExited) { $p.Kill() } }
+
+# ---- Files to and from a Mac ----
+if ($Peer) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    # Announces the stand-in on the network the way a Mac does.
+    Add-Type -Namespace Smoke -Name Bonjour -UsingNamespace System.Threading -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] struct Request { public uint Version, Interface; public IntPtr Instance; public Done Callback; public IntPtr Context, Credentials; public int Unicast; }
+[UnmanagedFunctionPointer(CallingConvention.Winapi)] delegate void Done(uint status, IntPtr context, IntPtr instance);
+[DllImport("dnsapi", CharSet = CharSet.Unicode)] static extern IntPtr DnsServiceConstructInstance(string name, string host, IntPtr ip4, IntPtr ip6, ushort port, ushort priority, ushort weight, uint count, string[] keys, string[] values);
+[DllImport("dnsapi")] static extern uint DnsServiceRegister(ref Request request, IntPtr cancel);
+static Request request;
+public static uint Status = 9999;
+public static uint Announce(string name, string host, ushort port, string id) {
+    request = new Request { Version = 1, Callback = (s, c, i) => Status = s, Instance = DnsServiceConstructInstance(name, host, IntPtr.Zero, IntPtr.Zero, port, 0, 0, 1, new[] { "id" }, new[] { id }) };
+    return DnsServiceRegister(ref request, IntPtr.Zero);
+}
+'@
+    $ui = [Windows.Automation.AutomationElement]
+    function Find($id, $by = 'AutomationIdProperty') {
+        $mine = [Windows.Automation.PropertyCondition]::new($ui::ProcessIdProperty, $p.Id)
+        foreach ($window in $ui::RootElement.FindAll('Children', $mine)) {
+            $e = $window.FindFirst('Descendants', [Windows.Automation.PropertyCondition]::new($ui::$by, $id))
+            if ($e) { return $e }
+        }
+    }
+    function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+    function PeerSaid($line) { (Get-Content "$Out\peer.txt" -ErrorAction Ignore) -match $line }
+
+    $null = New-Item "$Out\drop\mac", "$Out\drop\pc", $env:WINNOTCH_DATA -ItemType Directory -Force
+    $bytes = [byte[]]::new(20MB); [Random]::new(1).NextBytes($bytes)
+    [IO.File]::WriteAllBytes("$Out\drop\From the PC.bin", $bytes)
+    [IO.File]::WriteAllBytes("$Out\drop\From the Mac.bin", $bytes)
+    ConvertTo-Json @("$Out\drop\From the PC.bin") | Set-Content "$env:WINNOTCH_DATA\shelf.json"
+    $env:WINNOTCH_DOWNLOADS = "$Out\drop\pc"
+    $mac = Start-Process $Peer 'mac', 48620, "`"$Out\drop\mac`"", "`"$Out\drop\From the Mac.bin`"" -PassThru -NoNewWindow -RedirectStandardOutput "$Out\peer.txt"
+    $announced = [Smoke.Bonjour]::Announce('Test Mac._notchdrop._tcp.local', "$env:COMPUTERNAME.local", 48620, 'test-mac')
+    $p = Start-Process $App '--settings' -PassThru
+    try {
+        $t = PumpUntil { Find 'AddressBox' } 20
+        Check 'Settings offers to connect a Mac' ($null -ne $t) "after $t s"
+        $t = PumpUntil { Find 'Connect to Test Mac' 'NameProperty' } 20
+        Check 'It finds the Mac on the network' ($null -ne $t) "after $t s, announcing gave $announced then $([Smoke.Bonjour]::Status)"
+        (Find 'AddressBox').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('127.0.0.1')
+        Press (Find 'AddressButton')
+        $t = PumpUntil { Find 'PairConfirm' } 15
+        $code = (Find 'PairCode').Current.Name -replace ' '
+        (Shot '5-pairing').Dispose()
+        Check 'Both show the same code' ($code -match '^\d{6}$' -and (PeerSaid "^code $code ")) "$code, the Mac said: $(PeerSaid '^code')"
+        Press (Find 'PairConfirm')
+        $t = PumpUntil { (Find 'PairedState').Current.Name -eq 'Connected' } 15
+        Check 'They connect' ($null -ne $t) "after $t s"
+        $same = (Get-FileHash "$Out\drop\From the PC.bin").Hash
+        $t = PumpUntil { (Test-Path "$Out\drop\pc\From the Mac.bin") } 20
+        Pump 500
+        Check 'A file arrives from the Mac' ($null -ne $t -and (Get-FileHash "$Out\drop\pc\From the Mac.bin").Hash -eq $same) "after $t s"
+        Check 'It goes on the shelf' ((Get-Content "$env:WINNOTCH_DATA\shelf.json" -Raw) -match 'From the Mac') 'shelf.json'
+        (Shot '6-paired').Dispose()
+
+        $back.Activate()
+        foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }
+        $null = PumpUntil { (Black 150) -gt 250 } 4
+        (Find 'ShelfTab').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        Pump 600
+        (Shot '7-shelf').Dispose()
+        Press (Find 'SendAll')
+        Pump 60; (Shot '8-sending').Dispose()
+        $t = PumpUntil { (Test-Path "$Out\drop\mac\From the PC.bin") -and (Test-Path "$Out\drop\mac\From the Mac.bin") } 20
+        Check 'The shelf is sent to the Mac' ($null -ne $t -and (Get-FileHash "$Out\drop\mac\From the PC.bin").Hash -eq $same) "after $t s"
+        Pump 500; (Shot '9-sent').Dispose()
+        MoveTo $middle ($screen.Height - 100)
+
+        $mac.Kill(); $mac.WaitForExit()
+        $t = PumpUntil { (Find 'PairedState').Current.Name -like 'Not connected*' } 10
+        Check 'It notices when the Mac goes away' ($null -ne $t) "after $t s"
+        Press (Find 'ForgetButton')
+        $t = PumpUntil { Find 'AddressBox' } 5
+        Check 'The Mac can be removed' ($null -ne $t) "after $t s"
+        Check 'It logged no errors with a Mac' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
+    }
+    finally {
+        foreach ($x in $p, $mac) { if (-not $x.HasExited) { $x.Kill() } }
+        Remove-Item "$Out\drop" -Recurse -Force -ErrorAction Ignore
+    }
+}
 if ($failures) { throw "$($failures.Count) checks failed: $($failures -join '; ')" }
