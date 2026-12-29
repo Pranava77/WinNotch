@@ -43,7 +43,7 @@ public static class Presentation
         NotchKind.Media => new(256, 34, 16),
         NotchKind.Lyrics => new(420, 34, 16),
         NotchKind.Notice => new(300, 44, 21),
-        NotchKind.Timer => new(142, 34, 16),
+        NotchKind.Timer => new(164, 34, 16),
         NotchKind.Hud => new(270, 40, 19),
         NotchKind.Alert => new(330, 60, 26),
         NotchKind.Expanded => new(600, 192, 32),

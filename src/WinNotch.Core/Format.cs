@@ -8,6 +8,10 @@ public static class Format
     /// <summary>Playback position. Rounds down.</summary>
     public static string Position(TimeSpan t) => Clock((long)Math.Max(0, t.TotalSeconds));
 
+    /// <summary>A mark on the timer's ruler: 45, 1 h, 1:05.</summary>
+    public static string Mark(int minutes) =>
+        minutes < 60 ? $"{minutes}" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60}:{minutes % 60:00}";
+
     private static string Clock(long s) =>
         s >= 3600 ? $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}" : $"{s / 60}:{s % 60:00}";
 
