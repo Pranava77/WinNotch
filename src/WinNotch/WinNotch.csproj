@@ -22,6 +22,9 @@
     <!-- Mostly unused API definitions; precompiling them only doubles the download. -->
     <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
     <Resource Include="Assets/WinNotch.ico" />
+    <!-- From page-mascot by Kamran Ahmed. Its licence has to travel with the pictures. -->
+    <Resource Include="Assets/Mascots/*.png" />
+    <Content Include="Assets/Mascots/LICENSE" Link="page-mascot-license.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- App.xaml.cs has its own Main, because the updater must run before any window code. -->
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />

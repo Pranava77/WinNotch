@@ -49,4 +49,20 @@ public static class Presentation
         NotchKind.Expanded => new(600, 192, 32),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
+
+    /// <summary>The room the mascot takes at the left end of the pill.</summary>
+    public const double MascotRoom = 26;
+    private const double MascotTile = 124;
+
+    /// <summary>The kinds with room for the mascot in the pill. The strip is too thin and a finished timer needs its buttons.</summary>
+    public static bool HasMascot(NotchKind kind) => kind is NotchKind.Idle or NotchKind.Media or NotchKind.Lyrics or NotchKind.Notice or NotchKind.Timer or NotchKind.Hud;
+
+    /// <summary>The size with room for the mascot in the pill, on the music page, or both.</summary>
+    public static NotchSize SizeOf(NotchKind kind, bool pillMascot, bool homeMascot)
+    {
+        var size = SizeOf(kind);
+        if (pillMascot && HasMascot(kind)) return size with { Width = size.Width + MascotRoom };
+        if (homeMascot && kind == NotchKind.Expanded) return size with { Width = size.Width + MascotTile };
+        return size;
+    }
 }

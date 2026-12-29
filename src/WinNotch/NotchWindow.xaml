@@ -69,6 +69,9 @@
         </DockPanel>
         <ContentControl x:Name="TabHost" Focusable="False"/>
       </DockPanel>
+      <v:MascotView x:Name="PillMascot" Width="34" Height="34" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
+        <v:MascotView.RenderTransform><TranslateTransform x:Name="MascotMove"/></v:MascotView.RenderTransform>
+      </v:MascotView>
       <!-- Green for the camera, orange for the microphone, as on phones. -->
       <StackPanel x:Name="Dots" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False">
         <StackPanel.RenderTransform><TranslateTransform x:Name="DotsMove"/></StackPanel.RenderTransform>

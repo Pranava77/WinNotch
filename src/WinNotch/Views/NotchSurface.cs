@@ -38,12 +38,17 @@ internal sealed class NotchSurface : FrameworkElement
 
     private static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
 
-    public void AnimateTo(NotchSize size, bool animate)
+    /// <summary>How the outline would move to this size. Things that ride along on its edge use the same motion.</summary>
+    public (TimeSpan Time, IEasingFunction Ease) MotionTo(NotchSize size, bool animate)
     {
         // Growing bounces slightly; shrinking settles without a bounce.
         var growing = size.Width * size.Height > BodyWidth * BodyHeight;
-        var ease = new SpringEase(growing ? 0.78 : 1);
-        var time = TimeSpan.FromMilliseconds(!animate ? 0 : growing ? 460 : 340);
+        return (TimeSpan.FromMilliseconds(!animate ? 0 : growing ? 460 : 340), new SpringEase(growing ? 0.78 : 1));
+    }
+
+    public void AnimateTo(NotchSize size, bool animate)
+    {
+        var (time, ease) = MotionTo(size, animate);
         foreach (var (property, to) in new[] { (BodyWidthProperty, size.Width), (BodyHeightProperty, size.Height), (RadiusProperty, size.Radius) })
         {
             if (time == TimeSpan.Zero) { BeginAnimation(property, null); SetValue(property, to); }

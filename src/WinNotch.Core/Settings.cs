@@ -23,6 +23,10 @@ public sealed class Settings
     public bool CaptureDots { get; set; } = true;
     /// <summary>Off by default because it sends song titles to a website.</summary>
     public bool Lyrics { get; set; }
+    /// <summary>One of <see cref="Core.Mascot.Characters"/>.</summary>
+    public string Mascot { get; set; } = "fox";
+    public bool MascotInPill { get; set; } = true;
+    public bool MascotOnHome { get; set; } = true;
     public bool AutoUpdate { get; set; } = true;
     /// <summary>Windows device name such as \\.\DISPLAY2, or null for the main display.</summary>
     public string? Display { get; set; }
