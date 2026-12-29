@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/WinNotch.ico</ApplicationIcon>
+    <AssemblyTitle>WinNotch</AssemblyTitle>
+    <Product>WinNotch</Product>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>false</TieredPGO>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WinNotch.Core/WinNotch.Core.csproj" />
+    <PackageReference Include="System.Management" Version="10.0.*" />
+    <Resource Include="Assets/WinNotch.ico" />
+  </ItemGroup>
+</Project>

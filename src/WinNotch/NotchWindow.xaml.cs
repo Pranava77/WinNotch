@@ -1,0 +1,407 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using WinNotch.Core;
+using WinNotch.Interop;
+using WinNotch.Services;
+using WinNotch.Views;
+
+namespace WinNotch;
+
+public partial class NotchWindow : Window
+{
+    private const int HotkeyId = 1;
+    private const double WindowWidth = 680, WindowHeight = 250;
+    private readonly AppServices _app;
+    private readonly HomeView _home;
+    private readonly TimerView _timerView;
+    private readonly ShelfView _shelfView;
+    private readonly ClipboardView _clipView;
+    private readonly DispatcherTimer _clock = new(), _hud = new() { Interval = TimeSpan.FromSeconds(1.6) },
+        _hover = new(), _countdownTick = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly CoverWatcher _cover = new();
+    private readonly List<AnimationClock> _beats = [];
+    private TrayIcon? _tray;
+    private IntPtr _hwnd;
+    private NotchView _view = new(NotchKind.Hidden, false);
+    private bool _expanded, _openedByKeyboard, _hotkeyOn, _visualizerOn, _draggingIn;
+
+    internal event Action? SettingsRequested, QuitRequested;
+    internal event Action<int, IntPtr>? WindowMessage;
+
+    internal NotchWindow(AppServices app)
+    {
+        InitializeComponent();
+        _app = app;
+        (Width, Height) = (WindowWidth, WindowHeight);
+        Tag = "pointer";   // see the Focus style
+        _home = new(app.Media, app.Volume, app.Brightness);
+        _timerView = new(app.Timer);
+        _shelfView = new(app.Shelf);
+        _clipView = new(app.Clipboard, () => app.Settings.ClipboardHistory);
+        Surface.ClipTarget = Pages;
+        SatelliteRing.Stroke = TimerRing.Stroke = (Brush)FindResource("Accent");
+        BuildBars();
+        foreach (var (kind, page) in PagesByKind())
+        {
+            var size = Presentation.SizeOf(kind);
+            page.Width = size.Width - page.Margin.Left - page.Margin.Right;
+            page.Height = size.Height - page.Margin.Top - page.Margin.Bottom;
+            page.HorizontalAlignment = HorizontalAlignment.Center;
+            page.VerticalAlignment = VerticalAlignment.Top;
+            page.Visibility = Visibility.Collapsed;
+            page.Opacity = 0;
+        }
+
+        HomeTab.Checked += (_, _) => TabHost.Content = _home;
+        TimerTab.Checked += (_, _) => TabHost.Content = _timerView;
+        ShelfTab.Checked += (_, _) => TabHost.Content = _shelfView;
+        ClipTab.Checked += (_, _) => TabHost.Content = _clipView;
+        HomeTab.IsChecked = true;
+        SettingsButton.Click += (_, _) => { Collapse(); SettingsRequested?.Invoke(); };
+        AlertDismiss.Click += (_, _) => app.Timer.Reset();
+        AlertRepeat.Click += (_, _) => app.Timer.Start();
+
+        app.Media.Changed += OnMedia;
+        app.Timer.Changed += OnTimer;
+        app.Timer.Finished += OnTimerFinished;
+        app.Volume.ChangedOutside += () => { if (app.Settings.VolumePopup) ShowHud(app.Volume.Muted ? "Muted" : "Speaker", app.Volume.Muted ? 0 : app.Volume.Level); };
+        app.Brightness.ChangedOutside += () => { if (app.Settings.BrightnessPopup) ShowHud("Sun", app.Brightness.Level); };
+        _cover.Changed += Refresh;
+        _cover.ForegroundChanged += KeepOnTop;
+        _countdownTick.Tick += (_, _) => app.Timer.Tick();
+        _hud.Tick += (_, _) => { _hud.Stop(); Refresh(); };
+        _clock.Tick += (_, _) => ShowClock();
+        _hover.Tick += (_, _) => { _hover.Stop(); OnHoverSettled(); };
+
+        Root.MouseEnter += (_, _) => Hover(true);
+        Root.MouseLeave += (_, _) => Hover(false);
+        Root.PreviewMouseUp += (_, _) => { if (!Root.IsMouseOver) Hover(false); };
+        MouseLeftButtonUp += (_, _) => { if (!_expanded && _view.Kind != NotchKind.Alert) Expand(); };
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && _expanded) { Collapse(); e.Handled = true; } };
+        Deactivated += (_, _) => { if (_openedByKeyboard) Collapse(); };
+        _shelfView.DragFinished += () => Hover(Root.IsMouseOver);
+        DragEnter += OnDragIn;
+        DragOver += OnDragIn;
+        DragLeave += (_, _) => { _draggingIn = false; Hover(false); };
+        Drop += OnDrop;
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(Place);
+    }
+
+    private Dictionary<NotchKind, FrameworkElement> PagesByKind() => new()
+    {
+        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Timer] = TimerPage,
+        [NotchKind.Hud] = HudPage, [NotchKind.Alert] = AlertPage, [NotchKind.Expanded] = ExpandedPage,
+    };
+
+    // ---- Window ----
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        // Stay out of Alt+Tab and never take the keyboard from the program in use.
+        SetActivatable(false);
+        HwndSource.FromHwnd(_hwnd)!.AddHook(OnWindowMessage);
+        _tray = new TrayIcon(_hwnd);
+        _tray.Open += OpenFromKeyboard;
+        _tray.Settings += () => SettingsRequested?.Invoke();
+        _tray.Quit += () => QuitRequested?.Invoke();
+        WindowMessage += _tray.OnMessage;
+        ApplySettings();
+        ShowClock();
+        _cover.Check();
+    }
+
+    private void SetActivatable(bool on)
+    {
+        var style = Native.GetWindowLongPtrW(_hwnd, Native.GWL_EXSTYLE).ToInt64() | Native.WS_EX_TOOLWINDOW;
+        style = on ? style & ~Native.WS_EX_NOACTIVATE : style | Native.WS_EX_NOACTIVATE;
+        Native.SetWindowLongPtrW(_hwnd, Native.GWL_EXSTYLE, new(style));
+    }
+
+    private IntPtr OnWindowMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        switch (msg)
+        {
+            case Native.WM_HOTKEY when (int)wParam == HotkeyId: if (_expanded) Collapse(); else OpenFromKeyboard(); break;
+            case Native.WM_CLIPBOARDUPDATE: _app.Clipboard.OnClipboardUpdate(); break;
+            case Native.WM_DISPLAYCHANGE:
+                Dispatcher.BeginInvoke(() => { Place(); _app.Brightness.Refresh(_app.Settings.Display); });
+                break;
+            case Native.WM_SETTINGCHANGE: Dispatcher.BeginInvoke(Place); break;   // the work area may have moved
+        }
+        WindowMessage?.Invoke(msg, lParam);
+        return IntPtr.Zero;
+    }
+
+    /// <summary>Centres the window at the top of the chosen display, in physical pixels.</summary>
+    private void Place()
+    {
+        if (DisplayInfo.Find(_app.Settings.Display) is not { } d) return;
+        // Fixed sizes: Width and Height are briefly wrong while moving between displays with different scaling.
+        int w = (int)Math.Ceiling(WindowWidth * d.Scale), h = (int)Math.Ceiling(WindowHeight * d.Scale);
+        Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, d.Monitor.Left + (d.Monitor.Width - w) / 2, d.Work.Top, w, h, Native.SWP_NOACTIVATE);
+    }
+
+    private void KeepOnTop() => Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, 0, 0, 0, 0,
+        Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+
+    internal void ApplySettings()
+    {
+        var s = _app.Settings;
+        Surface.Floating = s.Style == NotchStyle.Island;
+        Pages.Margin = new(0);
+        foreach (var page in PagesByKind().Values)
+            page.RenderTransform = Surface.Floating ? new TranslateTransform(0, NotchSurface.FloatingGap) : Transform.Identity;
+        SatelliteMove.Y = Surface.Floating ? NotchSurface.FloatingGap : 3;
+        Surface.InvalidateVisual();
+        _app.Clipboard.Enable(_hwnd, s.ClipboardHistory);
+        if (s.Hotkey != _hotkeyOn)
+        {
+            // Control and Alt and N, without repeating while held.
+            if (s.Hotkey) _hotkeyOn = Native.RegisterHotKey(_hwnd, HotkeyId, 0x4000 | 0x1 | 0x2, 'N');
+            else { Native.UnregisterHotKey(_hwnd, HotkeyId); _hotkeyOn = false; }
+        }
+        _cover.Display = s.Display;
+        Place();
+        _cover.Check();
+        ShowClock();
+        OnMedia();
+        Refresh();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _cover.Dispose();
+        _tray?.Dispose();
+        if (_hotkeyOn) Native.UnregisterHotKey(_hwnd, HotkeyId);
+        _app.Clipboard.Enable(_hwnd, false);
+        base.OnClosed(e);
+    }
+
+    // ---- Choosing and showing a state ----
+
+    private void Refresh()
+    {
+        var s = _app.Settings;
+        var next = Presentation.Choose(new(
+            Fullscreen: s.HideInFullscreen && _cover.Cover == Cover.Fullscreen,
+            Expanded: _expanded,
+            HudActive: _hud.IsEnabled,
+            TimerFinished: _app.Timer.State == CountdownState.Finished,
+            TimerActive: _app.Timer.IsActive,
+            MediaPlaying: _app.Media.Current?.Playing == true,
+            OverMaximized: s.ShrinkOverMaximized && _cover.Cover == Cover.Maximized));
+        if (next == _view) return;
+
+        var previous = _view;
+        _view = next;
+        var animate = SystemParameters.ClientAreaAnimation;
+        if (next.Kind == NotchKind.Hidden)
+        {
+            // Gone completely, so a full-screen game or film is not drawn underneath a transparent window.
+            _expanded = false;
+            Visibility = Visibility.Hidden;
+        }
+        else if (previous.Kind == NotchKind.Hidden) { Visibility = Visibility.Visible; KeepOnTop(); }
+
+        Surface.AnimateTo(Presentation.SizeOf(next.Kind), animate && next.Kind != NotchKind.Hidden);
+        foreach (var (kind, page) in PagesByKind()) Fade(page, kind == next.Kind, animate);
+        MoveSatellite(next, animate);
+        UpdateVisualizer();
+        UpdateClockTimer();
+    }
+
+    private static void Fade(FrameworkElement page, bool show, bool animate)
+    {
+        page.IsHitTestVisible = show;
+        if (show) page.Visibility = Visibility.Visible;
+        else if (page.Visibility != Visibility.Visible) return;
+        if (!animate)
+        {
+            page.BeginAnimation(OpacityProperty, null);
+            page.Opacity = show ? 1 : 0;
+            if (!show) page.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var fade = new DoubleAnimation(show ? 1 : 0, TimeSpan.FromMilliseconds(show ? 200 : 90)) { BeginTime = TimeSpan.FromMilliseconds(show ? 70 : 0) };
+        if (!show) fade.Completed += (_, _) => { if (!page.IsHitTestVisible) page.Visibility = Visibility.Collapsed; };
+        page.BeginAnimation(OpacityProperty, fade);
+    }
+
+    private void MoveSatellite(NotchView view, bool animate)
+    {
+        var x = view.Satellite ? Presentation.SizeOf(view.Kind).Width / 2 + 17 + 14 : 0;
+        var time = TimeSpan.FromMilliseconds(animate ? 420 : 0);
+        SatelliteMove.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, time) { EasingFunction = new SpringEase(0.78) });
+        Satellite.BeginAnimation(OpacityProperty, new DoubleAnimation(view.Satellite ? 1 : 0, TimeSpan.FromMilliseconds(animate ? 160 : 0)));
+        Satellite.IsHitTestVisible = view.Satellite;
+    }
+
+    // ---- Opening and closing ----
+
+    private bool Busy => Mouse.LeftButton == MouseButtonState.Pressed || _shelfView.DraggingOut || _draggingIn;
+
+    private void Hover(bool inside)
+    {
+        _hover.Stop();
+        if (inside == _expanded || (inside && !_app.Settings.ExpandOnHover)) return;
+        // A short wait avoids opening when the pointer only passes over, and closing on a small slip.
+        _hover.Interval = TimeSpan.FromMilliseconds(inside ? 130 : 380);
+        _hover.Start();
+    }
+
+    private void OnHoverSettled()
+    {
+        var inside = Root.IsMouseOver;
+        if (inside && !_expanded && _view.Kind != NotchKind.Alert) Expand();
+        else if (!inside && _expanded && !_openedByKeyboard && !Busy) Collapse();
+    }
+
+    private void Expand()
+    {
+        if (_expanded) return;
+        _expanded = true;
+        Refresh();
+    }
+
+    private void Collapse()
+    {
+        _hover.Stop();
+        if (!_expanded) return;
+        _expanded = false;
+        if (_openedByKeyboard) { _openedByKeyboard = false; Tag = "pointer"; SetActivatable(false); }
+        Refresh();
+    }
+
+    /// <summary>Opens with keyboard focus, so Tab, arrows and Escape work. Used by the hotkey and the tray icon.</summary>
+    internal void OpenFromKeyboard()
+    {
+        if (_view.Kind == NotchKind.Hidden) return;
+        Expand();
+        SetActivatable(true);
+        Native.SetForegroundWindow(_hwnd);
+        Activate();
+        _openedByKeyboard = true;
+        Tag = null;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+            new[] { HomeTab, TimerTab, ShelfTab, ClipTab }.First(t => t.IsChecked == true).Focus());
+    }
+
+    private void OnDragIn(object sender, DragEventArgs e)
+    {
+        var files = e.Data.GetDataPresent(DataFormats.FileDrop) && !_shelfView.DraggingOut;
+        e.Effects = files ? e.AllowedEffects & (DragDropEffects.Link | DragDropEffects.Copy) : DragDropEffects.None;
+        e.Handled = true;
+        if (!files) return;
+        _draggingIn = true;
+        _hover.Stop();
+        ShelfTab.IsChecked = true;
+        Expand();
+    }
+
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        _draggingIn = false;
+        if (!_shelfView.DraggingOut && e.Data.GetData(DataFormats.FileDrop) is string[] files) _app.Shelf.Add(files);
+        e.Handled = true;
+        Hover(Root.IsMouseOver);
+    }
+
+    // ---- Live content ----
+
+    private void ShowClock()
+    {
+        ClockText.Text = _app.Settings.ShowClock ? DateTime.Now.ToString("t") : "";
+        BigClock.Text = DateTime.Now.ToString("t");
+        UpdateClockTimer();
+    }
+
+    private void UpdateClockTimer()
+    {
+        _clock.Stop();
+        if (_view.Kind != NotchKind.Expanded && (_view.Kind != NotchKind.Idle || !_app.Settings.ShowClock)) return;
+        var now = DateTime.Now;
+        // Wake once, just after the next minute starts. Catch up first if the text went stale while hidden.
+        if (BigClock.Text != now.ToString("t")) { ClockText.Text = _app.Settings.ShowClock ? now.ToString("t") : ""; BigClock.Text = now.ToString("t"); }
+        _clock.Interval = TimeSpan.FromMilliseconds(60_050 - now.Second * 1000 - now.Millisecond);
+        _clock.Start();
+    }
+
+    private void OnMedia()
+    {
+        if (_app.Media.Current is { } m)
+        {
+            MiniTitle.Text = m.Title;
+            MiniArt.ImageSource = m.Art;
+        }
+        Refresh();
+        UpdateVisualizer();
+    }
+
+    private void OnTimer()
+    {
+        var t = _app.Timer;
+        TimerText.Text = Format.Remaining(t.Remaining);
+        TimerText.Opacity = t.State == CountdownState.Paused ? 0.55 : 1;
+        TimerRing.Value = SatelliteRing.Value = t.Fraction;
+        AlertText.Text = $"{Format.Remaining(t.Duration)} timer finished";
+        if (t.State == CountdownState.Running) _countdownTick.Start(); else _countdownTick.Stop();
+        Refresh();
+    }
+
+    private void OnTimerFinished()
+    {
+        if (_app.Settings.TimerSound) System.Media.SystemSounds.Exclamation.Play();
+    }
+
+    private void ShowHud(string icon, double level)
+    {
+        if (_expanded) return;   // the sliders already show it
+        HudIcon.Data = (Geometry)FindResource(icon);
+        HudBar.Show(level);
+        HudText.Text = $"{Math.Round(level * 100)}%";
+        _hud.Stop();
+        _hud.Start();
+        Refresh();
+    }
+
+    // ---- Visualizer ----
+
+    private void BuildBars()
+    {
+        for (var i = 0; i < 4; i++)
+            Bars.Children.Add(new Rectangle
+            {
+                Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Fill = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new(i * 5.5, 0, 0, 0), RenderTransformOrigin = new(0.5, 0.5), RenderTransform = new ScaleTransform(1, 0.3),
+            });
+    }
+
+    private void UpdateVisualizer()
+    {
+        var on = _view.Kind == NotchKind.Media && _app.Settings.ShowVisualizer && SystemParameters.ClientAreaAnimation;
+        if (on == _visualizerOn) return;
+        _visualizerOn = on;
+        // Removing an endless animation from its property is not enough: its clock keeps ticking, and keeps the
+        // whole window redrawing, until the garbage collector finds it. Stop each clock by hand.
+        foreach (var clock in _beats) clock.Controller!.Remove();
+        _beats.Clear();
+        if (!on) return;
+        for (var i = 0; i < Bars.Children.Count; i++)
+        {
+            var scale = (ScaleTransform)((Rectangle)Bars.Children[i]).RenderTransform;
+            var beat = new DoubleAnimation(0.25, i % 2 == 0 ? 0.95 : 0.7, TimeSpan.FromMilliseconds(380 + i * 90)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+            Timeline.SetDesiredFrameRate(beat, 12);   // plenty for four small bars, and far cheaper than 60
+            var clock = beat.CreateClock();
+            _beats.Add(clock);
+            scale.ApplyAnimationClock(ScaleTransform.ScaleYProperty, clock);
+        }
+    }
+}

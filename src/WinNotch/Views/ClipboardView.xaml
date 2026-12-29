@@ -1,0 +1,16 @@
+<UserControl x:Class="WinNotch.Views.ClipboardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <StackPanel x:Name="Empty" VerticalAlignment="Center" Margin="0,0,0,12">
+      <TextBlock x:Name="EmptyTitle" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
+      <TextBlock x:Name="EmptyText" FontSize="13" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+    </StackPanel>
+    <DockPanel x:Name="Filled">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,8" LastChildFill="False">
+        <TextBlock x:Name="Status" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/>
+        <Button x:Name="ClearAll" Style="{StaticResource Chip}" Height="28" DockPanel.Dock="Right" Content="Clear"/>
+      </DockPanel>
+      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Rows"/></ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

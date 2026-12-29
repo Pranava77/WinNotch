@@ -1,0 +1,44 @@
+using System.IO;
+using System.Windows.Threading;
+using WinNotch.Core;
+using WinNotch.Services;
+
+namespace WinNotch;
+
+/// <summary>Everything the windows share. Created once at startup.</summary>
+internal sealed class AppServices : IDisposable
+{
+    private readonly JsonStore<Settings> _store = new(Path.Combine(Log.Folder, "settings.json"), e => Log.Error("Settings", e));
+
+    public AppServices(Dispatcher ui, bool demo)
+    {
+        Settings = _store.Load();
+        Media = demo ? new DemoMediaService() : new MediaService(ui);
+        Volume = new(ui);
+        Brightness = new(ui, demo);
+        Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
+    }
+
+    public Settings Settings { get; }
+    public IMediaService Media { get; }
+    public VolumeService Volume { get; }
+    public BrightnessService Brightness { get; }
+    public Shelf Shelf { get; }
+    public Countdown Timer { get; } = new();
+    public ClipboardService Clipboard { get; } = new(new ClipboardHistory());
+
+    public void Start()
+    {
+        Media.Start();
+        Volume.Start();
+        Brightness.Start(Settings.Display);
+    }
+
+    public void SaveSettings() => _store.Save(Settings);
+
+    public void Dispose()
+    {
+        Volume.Dispose();
+        Brightness.Dispose();
+    }
+}

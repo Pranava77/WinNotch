@@ -1,0 +1,117 @@
+<Application x:Class="WinNotch.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="clr-namespace:WinNotch.Views"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <FontFamily x:Key="Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="Text" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Dim" Color="#A6A6AE"/>
+    <SolidColorBrush x:Key="Fill" Color="#26262B"/>
+    <SolidColorBrush x:Key="Accent" Color="#FF9F0A"/>
+
+    <!-- Icons on a 24 by 24 grid. Solid ones are filled; the rest are drawn as lines. -->
+    <Geometry x:Key="Play">M7,4.5 L19,12 L7,19.5 Z</Geometry>
+    <Geometry x:Key="Pause">M6.5,5 H10 V19 H6.5 Z M14,5 H17.5 V19 H14 Z</Geometry>
+    <Geometry x:Key="Next">M4,5.5 L14,12 L4,18.5 Z M15.5,5.5 H18.5 V18.5 H15.5 Z</Geometry>
+    <Geometry x:Key="Previous">M20,5.5 L10,12 L20,18.5 Z M5.5,5.5 H8.5 V18.5 H5.5 Z</Geometry>
+    <Geometry x:Key="Note">M9,17.5 A2.5,2.5 0 1 1 9,17.4 V5.5 L19,3.5 V15.5 M19,15.5 A2.5,2.5 0 1 1 19,15.4 M9,9 L19,7</Geometry>
+    <Geometry x:Key="Speaker">M4,9.5 H7.5 L12,5.5 V18.5 L7.5,14.5 H4 Z M15.5,9 A4.5,4.5 0 0 1 15.5,15 M18,6.5 A8,8 0 0 1 18,17.5</Geometry>
+    <Geometry x:Key="Muted">M4,9.5 H7.5 L12,5.5 V18.5 L7.5,14.5 H4 Z M16,9.5 L21,14.5 M21,9.5 L16,14.5</Geometry>
+    <Geometry x:Key="Sun">M16,12 A4,4 0 1 1 16,11.99 M12,3 V4.8 M12,19.2 V21 M3,12 H4.8 M19.2,12 H21 M5.6,5.6 L6.9,6.9 M17.1,17.1 L18.4,18.4 M18.4,5.6 L17.1,6.9 M6.9,17.1 L5.6,18.4</Geometry>
+    <Geometry x:Key="Clock">M20,13 A8,8 0 1 1 20,12.99 M12,8.5 V13 L15,14.8 M9.5,2.5 H14.5</Geometry>
+    <Geometry x:Key="Tray">M4,13 L6.5,5.5 H17.5 L20,13 V18.5 H4 Z M4,13 H9 L10.2,15.2 H13.8 L15,13 H20</Geometry>
+    <Geometry x:Key="Clip">M8.5,5 H6 V20.5 H18 V5 H15.5 M8.5,3.5 H15.5 V6.5 H8.5 Z M9,11 H15 M9,15 H13.5</Geometry>
+    <Geometry x:Key="Gear">M4,7.5 H13 M17.5,7.5 H20 M4,16.5 H6.5 M11,16.5 H20 M17.5,7.5 A2.25,2.25 0 1 1 17.5,7.49 M11,16.5 A2.25,2.25 0 1 1 11,16.49</Geometry>
+    <Geometry x:Key="Close">M6.5,6.5 L17.5,17.5 M17.5,6.5 L6.5,17.5</Geometry>
+    <Geometry x:Key="Repeat">M19,12 A7,7 0 1 1 16.5,6.6 M17,2.8 V7 H12.8</Geometry>
+    <Geometry x:Key="Picture">M4,5 H20 V19 H4 Z M4,16 L9,11 L13,15 L15.5,12.5 L20,16.5 M16.5,8.8 A0.8,0.8 0 1 1 16.5,8.79</Geometry>
+    <Geometry x:Key="Lines">M5,7 H19 M5,12 H19 M5,17 H13</Geometry>
+
+    <Style x:Key="LineIcon" TargetType="Path">
+      <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
+      <Setter Property="Stroke" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="StrokeThickness" Value="1.8"/><Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+    </Style>
+    <Style x:Key="SolidIcon" TargetType="Path" BasedOn="{StaticResource LineIcon}">
+      <Setter Property="Fill" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="StrokeThickness" Value="1.4"/>
+    </Style>
+
+    <Style TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Font}"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle x:Name="Ring" Stroke="White" StrokeThickness="1.5" RadiusX="9" RadiusY="9" Margin="-2"/>
+      <!-- The notch sets this tag unless it was opened from the keyboard, so clicks leave no ring behind. -->
+      <ControlTemplate.Triggers><DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="pointer">
+        <Setter TargetName="Ring" Property="Visibility" Value="Hidden"/></DataTrigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style x:Key="ButtonBase" TargetType="ButtonBase">
+      <Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="FontFamily" Value="{StaticResource Font}"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Tag" Value="8"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ButtonBase">
+        <Grid x:Name="B">
+          <Border Background="{TemplateBinding Background}" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+          <Border x:Name="Glow" Background="White" Opacity="0" CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+          <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="0.14"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.7"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.35"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+      <Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/>
+    </Style>
+    <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+      <Setter Property="Background" Value="{StaticResource Fill}"/><Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="12,0"/><Setter Property="Tag" Value="10"/>
+    </Style>
+    <Style x:Key="Tab" TargetType="RadioButton" BasedOn="{StaticResource ButtonBase}">
+      <Setter Property="Width" Value="42"/><Setter Property="Height" Value="28"/><Setter Property="Margin" Value="0,0,4,0"/>
+      <Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="GroupName" Value="Tabs"/><Setter Property="Tag" Value="14"/>
+      <Style.Triggers><Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{StaticResource Fill}"/><Setter Property="Foreground" Value="White"/>
+      </Trigger></Style.Triggers>
+    </Style>
+
+    <Style x:Key="Invisible" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="{TemplateBinding Background}" CornerRadius="3"/></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="v:PillSlider">
+      <Setter Property="Height" Value="20"/><Setter Property="Maximum" Value="1"/><Setter Property="SmallChange" Value="0.02"/><Setter Property="LargeChange" Value="0.1"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="v:PillSlider">
+        <Grid Background="Transparent">
+          <Border x:Name="Rail" Height="6" CornerRadius="3" Background="#3A3A41" ClipToBounds="True">
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Background="White"/></Track.DecreaseRepeatButton>
+              <Track.Thumb><Thumb Width="0"><Thumb.Template><ControlTemplate TargetType="Thumb"/></Thumb.Template></Thumb></Track.Thumb>
+              <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Invisible}" Background="Transparent"/></Track.IncreaseRepeatButton>
+            </Track>
+          </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="Height" Value="8"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="6"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+        <Track x:Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template>
+          <ControlTemplate TargetType="Thumb"><Border CornerRadius="3" Background="#55555E"/></ControlTemplate>
+        </Thumb.Template></Thumb></Track.Thumb></Track>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Application.Resources>
+</Application>

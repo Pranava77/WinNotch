@@ -1,0 +1,28 @@
+using System.IO;
+
+namespace WinNotch.Services;
+
+internal static class Log
+{
+    /// <summary>%LocalAppData%\WinNotch, or WINNOTCH_DATA when set, which the tests use.</summary>
+    public static readonly string Folder = Environment.GetEnvironmentVariable("WINNOTCH_DATA") is { Length: > 0 } dir
+        ? dir
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinNotch");
+
+    private static readonly Lock Gate = new();
+
+    public static void Error(string where, Exception e)
+    {
+        try
+        {
+            lock (Gate)
+            {
+                Directory.CreateDirectory(Folder);
+                var file = Path.Combine(Folder, "log.txt");
+                if (File.Exists(file) && new FileInfo(file).Length > 512 * 1024) File.Delete(file);
+                File.AppendAllText(file, $"{DateTime.Now:s} {where}: {e}{Environment.NewLine}");
+            }
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { /* nowhere left to report to */ }
+    }
+}

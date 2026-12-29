@@ -1,0 +1,78 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using WinNotch.Core;
+using WinNotch.Interop;
+using WinNotch.Services;
+
+namespace WinNotch;
+
+public partial class SettingsWindow : Window
+{
+    [System.Runtime.InteropServices.DllImport("dwmapi")]
+    private static extern int DwmSetWindowAttribute(IntPtr h, int attribute, in int value, int size);
+
+    private readonly AppServices _app;
+
+    /// <summary>A setting changed. Changes apply at once; there is no Save button.</summary>
+    internal event Action? Applied;
+
+    internal SettingsWindow(AppServices app)
+    {
+        InitializeComponent();
+        _app = app;
+        var s = app.Settings;
+        Bind(ShowClockBox, s.ShowClock, v => s.ShowClock = v);
+        Bind(VisualizerBox, s.ShowVisualizer, v => s.ShowVisualizer = v);
+        Bind(HoverBox, s.ExpandOnHover, v => s.ExpandOnHover = v);
+        Bind(FullscreenBox, s.HideInFullscreen, v => s.HideInFullscreen = v);
+        Bind(MaximizedBox, s.ShrinkOverMaximized, v => s.ShrinkOverMaximized = v);
+        Bind(HotkeyBox, s.Hotkey, v => s.Hotkey = v);
+        Bind(StartupBox, Startup.Enabled, v => Startup.Enabled = v);
+        Bind(VolumeBox, s.VolumePopup, v => s.VolumePopup = v);
+        Bind(BrightnessBox, s.BrightnessPopup, v => s.BrightnessPopup = v);
+        Bind(SoundBox, s.TimerSound, v => s.TimerSound = v);
+        Bind(ClipboardBox, s.ClipboardHistory, v => s.ClipboardHistory = v);
+        Choose(StyleNotch, s.Style == NotchStyle.Notch, () => s.Style = NotchStyle.Notch);
+        Choose(StyleIsland, s.Style == NotchStyle.Island, () => s.Style = NotchStyle.Island);
+
+        var displays = DisplayInfo.All();
+        var chosen = DisplayInfo.Find(s.Display);
+        Displays.Visibility = displays.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (d, i) in displays.Select((d, i) => (d, i + 1)))
+        {
+            var choice = new RadioButton
+            {
+                Style = (Style)FindResource("Choice"), GroupName = "Display",
+                Content = $"{i}: {d.Monitor.Width} × {d.Monitor.Height}{(d.Primary ? " (main)" : "")}",
+            };
+            Choose(choice, d == chosen, () => { s.Display = d.Primary ? null : d.Device; app.Brightness.Refresh(s.Display); });
+            DisplayList.Children.Add(choice);
+        }
+        VersionText.Text = $"WinNotch {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, 1, 4);   // dark title bar
+    }
+
+    private void Bind(CheckBox box, bool value, Action<bool> set)
+    {
+        box.IsChecked = value;
+        box.Click += (_, _) => { set(box.IsChecked == true); Apply(); };
+    }
+
+    private void Choose(RadioButton button, bool selected, Action set)
+    {
+        button.IsChecked = selected;
+        button.Checked += (_, _) => { set(); Apply(); };
+    }
+
+    private void Apply()
+    {
+        _app.SaveSettings();
+        Applied?.Invoke();
+    }
+}

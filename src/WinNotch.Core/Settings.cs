@@ -1,0 +1,61 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace WinNotch.Core;
+
+public enum NotchStyle { Notch, Island }
+
+public sealed class Settings
+{
+    public NotchStyle Style { get; set; } = NotchStyle.Notch;
+    public bool ExpandOnHover { get; set; } = true;
+    public bool ShowClock { get; set; } = true;
+    public bool ShowVisualizer { get; set; } = true;
+    public bool HideInFullscreen { get; set; } = true;
+    public bool ShrinkOverMaximized { get; set; } = true;
+    public bool VolumePopup { get; set; } = true;
+    public bool BrightnessPopup { get; set; } = true;
+    public bool ClipboardHistory { get; set; } = true;
+    public bool TimerSound { get; set; } = true;
+    public bool Hotkey { get; set; } = true;
+    /// <summary>Windows device name such as \\.\DISPLAY2, or null for the main display.</summary>
+    public string? Display { get; set; }
+}
+
+/// <summary>Reads and writes one JSON file. A missing or damaged file gives defaults instead of a crash.</summary>
+public sealed class JsonStore<T>(string path, Action<Exception>? onError = null) where T : class, new()
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public T Load()
+    {
+        try
+        {
+            return File.Exists(path) ? JsonSerializer.Deserialize<T>(File.ReadAllText(path), Options) ?? new T() : new T();
+        }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
+        {
+            onError?.Invoke(e);
+            return new T();
+        }
+    }
+
+    public void Save(T value)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(value, Options));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            onError?.Invoke(e);
+        }
+    }
+}
