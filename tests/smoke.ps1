@@ -82,7 +82,8 @@ try {
     }
 
     Pump 1000
-    $frames = foreach ($i in 1..8) { Black 17; Pump 90 }
+    # Row 12 crosses only the tips of the bars; every bar always covers the middle row.
+    $frames = foreach ($i in 1..12) { Black 12; Pump 90 }
     Check 'The music bars move' (@($frames | Sort-Object -Unique).Count -gt 1) "black pixels: $($frames -join ' ')"
     $p.Refresh(); $before = $p.TotalProcessorTime; Pump 5000; $p.Refresh()
     Write-Host ("info  {0:n1}% of one core while music plays, {1:n0} MB" -f (($p.TotalProcessorTime - $before).TotalSeconds / 5 * 100), ($p.PrivateMemorySize64 / 1MB))
