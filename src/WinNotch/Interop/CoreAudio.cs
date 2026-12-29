@@ -19,6 +19,7 @@ internal interface IMMDeviceEnumerator
 internal interface IMMDevice
 {
     [PreserveSig] int Activate(in Guid iid, int context, IntPtr parameters, [MarshalAs(UnmanagedType.IUnknown)] out object? instance);
+    [PreserveSig] int OpenPropertyStore(int access, out IPropertyStore? store);
 }
 
 [ComImport, Guid("7991EEC9-7E89-4D85-8390-6C703CEC60C0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -33,6 +34,28 @@ internal interface IMMNotificationClient
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct PropertyKey { public Guid Format; public int Id; }
+
+[ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IPropertyStore
+{
+    [PreserveSig] int GetCount(out int count);
+    [PreserveSig] int GetAt(int index, out PropertyKey key);
+    [PreserveSig] int GetValue(in PropertyKey key, out PropVariant value);
+}
+
+/// <summary>Only the two kinds of value that are read here: text and an unsigned number.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct PropVariant
+{
+    private ushort _type;
+    private ushort _r1, _r2, _r3;
+    private IntPtr _value, _extra;
+    [DllImport("ole32")] private static extern int PropVariantClear(ref PropVariant value);
+
+    public readonly string? Text => _type == 31 ? Marshal.PtrToStringUni(_value) : null;
+    public readonly uint? Number => _type == 19 ? (uint)(ulong)_value : null;
+    public void Clear() => PropVariantClear(ref this);
+}
 
 [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 internal interface IAudioEndpointVolume

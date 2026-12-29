@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <StartupObject>WinNotch.App</StartupObject>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -16,9 +17,14 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../WinNotch.Core/WinNotch.Core.csproj" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="System.Management" Version="10.0.*" />
     <!-- Mostly unused API definitions; precompiling them only doubles the download. -->
     <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
     <Resource Include="Assets/WinNotch.ico" />
+    <!-- App.xaml.cs has its own Main, because the updater must run before any window code. -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
   </ItemGroup>
 </Project>

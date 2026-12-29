@@ -47,9 +47,18 @@
       <TextBlock Style="{StaticResource Head}" Text="Features"/>
       <CheckBox x:Name="VolumeBox" Content="Show volume changes"/>
       <CheckBox x:Name="BrightnessBox" Content="Show brightness changes" Tag="For built-in screens. External monitors do not report changes."/>
+      <CheckBox x:Name="PowerBox" Content="Show charging and low battery"/>
+      <CheckBox x:Name="HeadphonesBox" Content="Show when headphones connect"/>
+      <CheckBox x:Name="CaptureBox" Content="Microphone and camera dots" Tag="Orange while an app uses the microphone, green for the camera."/>
+      <CheckBox x:Name="LyricsBox" Content="Lyrics in time with the music" Tag="Sends the title, artist and length of each song to lrclib.net, a free lyrics site."/>
       <CheckBox x:Name="SoundBox" Content="Play a sound when a timer ends"/>
       <CheckBox x:Name="ClipboardBox" Content="Clipboard history" Tag="Kept in memory only and cleared when WinNotch closes. Items that password managers mark as private are skipped."/>
-      <TextBlock x:Name="VersionText" Foreground="{StaticResource Dim}" FontSize="12" Margin="4,18,0,0"/>
+      <TextBlock Style="{StaticResource Head}" Text="Updates"/>
+      <CheckBox x:Name="UpdateBox" Content="Update automatically" Tag="Installs when you have been away for 10 minutes and no timer is set. Clipboard history starts empty afterwards."/>
+      <DockPanel Margin="4,10,0,0">
+        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Chip}"/>
+        <TextBlock x:Name="VersionText" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+      </DockPanel>
     </StackPanel>
   </ScrollViewer>
 </Window>

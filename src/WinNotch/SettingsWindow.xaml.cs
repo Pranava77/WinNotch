@@ -31,6 +31,10 @@ public partial class SettingsWindow : Window
         Bind(StartupBox, Startup.Enabled, v => Startup.Enabled = v);
         Bind(VolumeBox, s.VolumePopup, v => s.VolumePopup = v);
         Bind(BrightnessBox, s.BrightnessPopup, v => s.BrightnessPopup = v);
+        Bind(PowerBox, s.PowerAlerts, v => s.PowerAlerts = v);
+        Bind(HeadphonesBox, s.HeadphoneAlerts, v => s.HeadphoneAlerts = v);
+        Bind(CaptureBox, s.CaptureDots, v => s.CaptureDots = v);
+        Bind(LyricsBox, s.Lyrics, v => s.Lyrics = v);
         Bind(SoundBox, s.TimerSound, v => s.TimerSound = v);
         Bind(ClipboardBox, s.ClipboardHistory, v => s.ClipboardHistory = v);
         Choose(StyleNotch, s.Style == NotchStyle.Notch, () => s.Style = NotchStyle.Notch);
@@ -49,13 +53,34 @@ public partial class SettingsWindow : Window
             Choose(choice, d == chosen, () => { s.Display = d.Primary ? null : d.Device; app.Brightness.Refresh(s.Display); });
             DisplayList.Children.Add(choice);
         }
-        VersionText.Text = $"WinNotch {typeof(App).Assembly.GetName().Version?.ToString(3)}";
+        Bind(UpdateBox, s.AutoUpdate, v => s.AutoUpdate = v);
+        UpdateButton.Click += async (_, _) => { if (app.Updates.Status == UpdateStatus.Ready) app.Updates.Install(); else await app.Updates.Check(); };
+        app.Updates.Changed += ShowUpdate;
+        Closed += (_, _) => app.Updates.Changed -= ShowUpdate;
+        ShowUpdate();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
         DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, 1, 4);   // dark title bar
+    }
+
+    private void ShowUpdate()
+    {
+        var u = _app.Updates;
+        VersionText.Text = $"Version {typeof(App).Assembly.GetName().Version?.ToString(3)}. " + u.Status switch
+        {
+            UpdateStatus.UpToDate => "",
+            UpdateStatus.Checking => "Looking for updates…",
+            UpdateStatus.Downloading => $"Downloading {u.NewVersion}…",
+            UpdateStatus.Ready => $"{u.NewVersion} is ready to install.",
+            UpdateStatus.Failed => "Could not get the update. Check your connection and try again.",
+            _ => "This copy does not update itself. Install it with the setup file to get updates.",
+        };
+        UpdateButton.Content = u.Status == UpdateStatus.Ready ? "Restart and update" : "Check now";
+        UpdateButton.Visibility = u.Status == UpdateStatus.Off ? Visibility.Collapsed : Visibility.Visible;
+        UpdateButton.IsEnabled = u.Status is not (UpdateStatus.Checking or UpdateStatus.Downloading);
     }
 
     private void Bind(CheckBox box, bool value, Action<bool> set)

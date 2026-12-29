@@ -1,7 +1,6 @@
 # WinNotch
 
 A notch for Windows 11 that shows what is happening now and opens when you point at it.
-WinNotch is a working name.
 
 ## What it does
 
@@ -10,9 +9,13 @@ WinNotch is a working name.
 | Music | Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps |
 | Timer | 1 minute to 12 hours. Shows in the pill, or in its own circle beside the music |
 | Volume and brightness | Sliders, plus a short popup when you use the keyboard keys |
+| Alerts | Charger connected, battery at 20% and 10%, and headphones connecting |
+| Microphone and camera | An orange dot while an app uses the microphone, green for the camera. Open the notch to see which app |
+| Lyrics | The current line, in time with the music. Off until you turn it on, because it sends each song's title, artist and length to [lrclib.net](https://lrclib.net) |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
+| Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
 | Settings | Notch or floating island, display, hover or click, start with Windows, and a switch for each feature |
 
 Open it by pointing at it, with **Ctrl + Alt + N**, or from the tray icon. Tab, the arrow keys and Escape work after the
@@ -22,25 +25,34 @@ shortcut. Right-click the tray icon for Settings and Quit.
 
 ## Build it
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). [NSIS 3](https://nsis.sourceforge.io) is needed only for the installer.
+You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
 dotnet test tests/WinNotch.Core.Tests
 dotnet publish src/WinNotch -c Release -o dist/app
-makensis -DVERSION=1.0.0 installer/WinNotch.nsi
+pwsh tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke
 ```
 
-For the small installer, publish with `-p:SelfContained=false -o dist/app-small` and add `-DSMALL` to `makensis`.
-It needs the .NET 10 Desktop Runtime on the PC.
+The app is `dist/app/WinNotch.exe`. The last line runs it, moves the mouse, and checks the screen. A copy built this way
+does not update itself.
 
-The app is then `dist/app/WinNotch.exe` and the installer is in `dist`.
+## Release a new version
+
+1. Change `<Version>` in `Directory.Build.props`, for example to `1.2.0`.
+2. Merge it to `main`.
+
+GitHub then tests the app on Windows, builds the installer, and publishes it under Releases. Installed copies pick it up
+within about 4 hours. A merge that leaves the version alone is tested but not published. The steps are in
+`.github/workflows/build.yml` and use [Velopack](https://velopack.io).
+
+The repository has to be public for updates to reach people, because installed copies download them without signing in.
 
 ## Where things are
 
 - `src/WinNotch.Core`: the rules with no Windows code in them, such as the timer, what to show when, and full-screen detection
-- `src/WinNotch/Services`: music, volume, brightness, clipboard, tray and full-screen watching
+- `src/WinNotch/Services`: music, lyrics, volume, brightness, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
-- `tests`: unit tests for the core
+- `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app
 
 Settings, shelf and error log are in `%LocalAppData%\WinNotch`.
 

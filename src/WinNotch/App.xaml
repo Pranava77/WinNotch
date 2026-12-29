@@ -24,6 +24,9 @@
     <Geometry x:Key="Close">M6.5,6.5 L17.5,17.5 M17.5,6.5 L6.5,17.5</Geometry>
     <Geometry x:Key="Repeat">M19,12 A7,7 0 1 1 16.5,6.6 M17,2.8 V7 H12.8</Geometry>
     <Geometry x:Key="Picture">M4,5 H20 V19 H4 Z M4,16 L9,11 L13,15 L15.5,12.5 L20,16.5 M16.5,8.8 A0.8,0.8 0 1 1 16.5,8.79</Geometry>
+    <Geometry x:Key="Bolt">M13,3 L6,13.5 H11.5 L10.5,21 L18,10 H12.2 Z</Geometry>
+    <Geometry x:Key="Battery">M3.5,8 H18.5 V16.5 H3.5 Z M21,10.8 V13.7 M6.5,11 V13.5</Geometry>
+    <Geometry x:Key="Headphones">M5,14.5 V12 A7,7 0 0 1 19,12 V14.5 M5,13.5 H7.5 V19 H5 Z M16.5,13.5 H19 V19 H16.5 Z</Geometry>
     <Geometry x:Key="Lines">M5,7 H19 M5,12 H19 M5,17 H13</Geometry>
 
     <Style x:Key="LineIcon" TargetType="Path">

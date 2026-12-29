@@ -16,6 +16,9 @@ internal sealed class AppServices : IDisposable
         Media = demo ? new DemoMediaService() : new MediaService(ui);
         Volume = new(ui);
         Brightness = new(ui, demo);
+        Capture = new(ui);
+        Lyrics = new(Media, () => Settings.Lyrics, demo);
+        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive);
         Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
     }
 
@@ -23,6 +26,9 @@ internal sealed class AppServices : IDisposable
     public IMediaService Media { get; }
     public VolumeService Volume { get; }
     public BrightnessService Brightness { get; }
+    public CaptureService Capture { get; }
+    public LyricsService Lyrics { get; }
+    public UpdateService Updates { get; }
     public Shelf Shelf { get; }
     public Countdown Timer { get; } = new();
     public ClipboardService Clipboard { get; } = new(new ClipboardHistory());
@@ -31,6 +37,7 @@ internal sealed class AppServices : IDisposable
     {
         Media.Start();
         Volume.Start();
+        Capture.Start();
         Brightness.Start(Settings.Display);
     }
 
@@ -38,6 +45,8 @@ internal sealed class AppServices : IDisposable
 
     public void Dispose()
     {
+        Updates.Dispose();
+        Capture.Dispose();
         Volume.Dispose();
         Brightness.Dispose();
     }

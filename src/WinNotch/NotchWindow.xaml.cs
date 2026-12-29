@@ -27,9 +27,10 @@ public partial class NotchWindow : Window
     private readonly CoverWatcher _cover = new();
     private readonly List<AnimationClock> _beats = [];
     private TrayIcon? _tray;
+    private PowerService? _power;
     private IntPtr _hwnd;
     private NotchView _view = new(NotchKind.Hidden, false);
-    private bool _expanded, _openedByKeyboard, _hotkeyOn, _visualizerOn, _draggingIn;
+    private bool _expanded, _noticeShowing, _openedByKeyboard, _hotkeyOn, _visualizerOn, _draggingIn;
 
     internal event Action? SettingsRequested, QuitRequested;
     internal event Action<int, IntPtr>? WindowMessage;
@@ -72,10 +73,13 @@ public partial class NotchWindow : Window
         app.Timer.Finished += OnTimerFinished;
         app.Volume.ChangedOutside += () => { if (app.Settings.VolumePopup) ShowHud(app.Volume.Muted ? "Muted" : "Speaker", app.Volume.Muted ? 0 : app.Volume.Level); };
         app.Brightness.ChangedOutside += () => { if (app.Settings.BrightnessPopup) ShowHud("Sun", app.Brightness.Level); };
+        app.Volume.HeadphonesConnected += name => { if (app.Settings.HeadphoneAlerts) ShowNotice("Headphones", Brushes.White, name, "Connected"); };
+        app.Capture.Changed += OnCapture;
+        app.Lyrics.Changed += OnLyrics;
         _cover.Changed += Refresh;
         _cover.ForegroundChanged += KeepOnTop;
         _countdownTick.Tick += (_, _) => app.Timer.Tick();
-        _hud.Tick += (_, _) => { _hud.Stop(); Refresh(); };
+        _hud.Tick += (_, _) => { _hud.Stop(); _noticeShowing = false; Refresh(); };
         _clock.Tick += (_, _) => ShowClock();
         _hover.Tick += (_, _) => { _hover.Stop(); OnHoverSettled(); };
 
@@ -95,7 +99,7 @@ public partial class NotchWindow : Window
 
     private Dictionary<NotchKind, FrameworkElement> PagesByKind() => new()
     {
-        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Timer] = TimerPage,
+        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Lyrics] = LyricsPage, [NotchKind.Notice] = NoticePage, [NotchKind.Timer] = TimerPage,
         [NotchKind.Hud] = HudPage, [NotchKind.Alert] = AlertPage, [NotchKind.Expanded] = ExpandedPage,
     };
 
@@ -112,7 +116,11 @@ public partial class NotchWindow : Window
         _tray.Open += OpenFromKeyboard;
         _tray.Settings += () => SettingsRequested?.Invoke();
         _tray.Quit += () => QuitRequested?.Invoke();
+        _tray.Update += _app.Updates.Install;
+        _app.Updates.Changed += () => _tray.UpdateVersion = _app.Updates.Status == UpdateStatus.Ready ? _app.Updates.NewVersion : null;
         WindowMessage += _tray.OnMessage;
+        _power = new PowerService(_hwnd);
+        _power.Alert += OnPower;
         ApplySettings();
         ShowClock();
         _cover.Check();
@@ -137,6 +145,7 @@ public partial class NotchWindow : Window
             case Native.WM_SETTINGCHANGE: Dispatcher.BeginInvoke(Place); break;   // the work area may have moved
         }
         WindowMessage?.Invoke(msg, lParam);
+        _power?.OnMessage(msg, wParam);
         return IntPtr.Zero;
     }
 
@@ -172,7 +181,9 @@ public partial class NotchWindow : Window
         Place();
         _cover.Check();
         ShowClock();
+        _app.Lyrics.Update();
         OnMedia();
+        OnCapture();
         Refresh();
     }
 
@@ -180,6 +191,7 @@ public partial class NotchWindow : Window
     {
         _cover.Dispose();
         _tray?.Dispose();
+        _power?.Dispose();
         if (_hotkeyOn) Native.UnregisterHotKey(_hwnd, HotkeyId);
         _app.Clipboard.Enable(_hwnd, false);
         base.OnClosed(e);
@@ -193,7 +205,10 @@ public partial class NotchWindow : Window
         var next = Presentation.Choose(new(
             Fullscreen: s.HideInFullscreen && _cover.Cover == Cover.Fullscreen,
             Expanded: _expanded,
-            HudActive: _hud.IsEnabled,
+            HudActive: _hud.IsEnabled && !_noticeShowing,
+            NoticeActive: _hud.IsEnabled && _noticeShowing,
+            LyricLine: _app.Lyrics.Line.Length > 0,
+            CaptureInUse: ShowsCapture,
             TimerFinished: _app.Timer.State == CountdownState.Finished,
             TimerActive: _app.Timer.IsActive,
             MediaPlaying: _app.Media.Current?.Playing == true,
@@ -214,6 +229,7 @@ public partial class NotchWindow : Window
         Surface.AnimateTo(Presentation.SizeOf(next.Kind), animate && next.Kind != NotchKind.Hidden);
         foreach (var (kind, page) in PagesByKind()) Fade(page, kind == next.Kind, animate);
         MoveSatellite(next, animate);
+        PlaceDots();
         UpdateVisualizer();
         UpdateClockTimer();
     }
@@ -339,7 +355,7 @@ public partial class NotchWindow : Window
         if (_app.Media.Current is { } m)
         {
             MiniTitle.Text = m.Title;
-            MiniArt.ImageSource = m.Art;
+            MiniArt.ImageSource = LyricsArt.ImageSource = m.Art;
         }
         Refresh();
         UpdateVisualizer();
@@ -364,12 +380,75 @@ public partial class NotchWindow : Window
     private void ShowHud(string icon, double level)
     {
         if (_expanded) return;   // the sliders already show it
+        _noticeShowing = false;
+        _hud.Interval = TimeSpan.FromSeconds(1.6);
         HudIcon.Data = (Geometry)FindResource(icon);
         HudBar.Show(level);
         HudText.Text = $"{Math.Round(level * 100)}%";
         _hud.Stop();
         _hud.Start();
         Refresh();
+    }
+
+    private void ShowNotice(string icon, Brush colour, string text, string value)
+    {
+        if (_expanded) return;
+        NoticeIcon.Data = (Geometry)FindResource(icon);
+        NoticeIcon.Stroke = colour;
+        NoticeText.Text = text;
+        NoticeValue.Text = value;
+        _noticeShowing = true;
+        _hud.Stop();
+        _hud.Interval = TimeSpan.FromSeconds(3);
+        _hud.Start();
+        Refresh();
+    }
+
+    private void OnPower(PowerAlert alert, int percent)
+    {
+        if (!_app.Settings.PowerAlerts) return;
+        var (icon, colour, text) = alert switch
+        {
+            PowerAlert.PluggedIn => ("Bolt", Color.FromRgb(0x30, 0xD1, 0x58), "Charging"),
+            PowerAlert.Low => ("Battery", Color.FromRgb(0xFF, 0x9F, 0x0A), "Low battery"),
+            _ => ("Battery", Color.FromRgb(0xFF, 0x45, 0x3A), "Battery almost empty"),
+        };
+        ShowNotice(icon, new SolidColorBrush(colour), text, $"{percent}%");
+    }
+
+    private void OnLyrics()
+    {
+        if (_app.Lyrics.Line.Length > 0) LyricsText.Text = _app.Lyrics.Line;
+        Refresh();
+    }
+
+    // ---- Microphone and camera ----
+
+    private bool ShowsCapture => _app.Settings.CaptureDots && _app.Capture.InUse;
+
+    private void OnCapture()
+    {
+        var c = _app.Capture;
+        var on = _app.Settings.CaptureDots;
+        MicrophoneDot.Visibility = on && c.Microphone.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CameraDot.Visibility = on && c.Camera.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var parts = new List<string>();
+        if (c.Camera.Count > 0) parts.Add($"Camera: {string.Join(", ", c.Camera)}");
+        if (c.Microphone.Count > 0) parts.Add($"Mic: {string.Join(", ", c.Microphone)}");
+        CaptureText.Text = on ? string.Join("   ", parts) : "";
+        CaptureText.ToolTip = CaptureText.Text.Length > 0 ? CaptureText.Text : null;
+        PlaceDots();
+        Refresh();
+    }
+
+    private void PlaceDots()
+    {
+        // The open notch names the apps instead.
+        Dots.Visibility = _view.Kind is NotchKind.Expanded or NotchKind.Hidden or NotchKind.Sliver ? Visibility.Collapsed : Visibility.Visible;
+        var size = Presentation.SizeOf(_view.Kind);
+        var count = (MicrophoneDot.Visibility == Visibility.Visible ? 1 : 0) + (CameraDot.Visibility == Visibility.Visible ? 1 : 0);
+        DotsMove.X = size.Width / 2 - 8;
+        DotsMove.Y = (Surface.Floating ? NotchSurface.FloatingGap : 0) + size.Height / 2 - count * 4;
     }
 
     // ---- Visualizer ----
