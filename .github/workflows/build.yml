@@ -5,7 +5,7 @@ name: Build and release
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [temp-screenshots]
   workflow_dispatch:
 
 permissions:
@@ -35,19 +35,16 @@ jobs:
         with:
           name: screenshots
           path: dist/smoke
-      - name: Build a trial installer
-        shell: pwsh
+      - shell: pwsh
+        if: always()
         run: |
-          $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
-          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          Remove-Item dist/app/*.pdb -ErrorAction Ignore
-          dotnet tool install -g vpk --version $env:VPK_VERSION
-          vpk pack -u WinNotchApp -v $v -p dist/app -e WinNotch.exe -o dist/release `
-            --packTitle WinNotch --icon src/WinNotch/Assets/WinNotch.ico -r win-x64
-      - uses: actions/upload-artifact@v7
-        with:
-          name: trial-installer
-          path: dist/release/*Setup.exe
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem dist/smoke/*.png) {
+            $b = [Drawing.Bitmap]::new($f.FullName); $w = 660
+            $c = $b.Clone([Drawing.Rectangle]::new(($b.Width - $w) / 2, 0, $w, 230), 'Format24bppRgb')
+            $m = [IO.MemoryStream]::new(); $c.Save($m, [Drawing.Imaging.ImageFormat]::Png)
+            "IMG $($f.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+          }
 
   release:
     needs: test
