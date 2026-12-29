@@ -193,6 +193,32 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'The shelf is sent to the Mac' ($null -ne $t -and (Get-FileHash "$Out\drop\mac\From the PC.bin").Hash -eq $same) "after $t s"
         Pump 500; (Shot '9-sent').Dispose()
         MoveTo $middle ($screen.Height - 100)
+        $null = PumpUntil { (Black 150) -eq 0 } 5
+
+        # Drag a file from the white window onto the Mac's half of the notch. The drag holds this thread, so another one moves the mouse.
+        Set-Content "$Out\drop\Dragged.txt" 'dragged'
+        $data = [Windows.Forms.DataObject]::new([Windows.Forms.DataFormats]::FileDrop, [string[]]@("$Out\drop\Dragged.txt"))
+        $back.Add_MouseDown({ $null = $back.DoDragDrop($data, 'Copy') })
+        MoveTo ($middle + 100) 400; Pump 300
+        $hand = [powershell]::Create().AddScript({
+            param($middle, $file, $screen)
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            function Go($x, $y) { [Windows.Forms.Cursor]::Position = [Drawing.Point]::new($x, $y); Start-Sleep -Milliseconds 50 }
+            [Smoke.Mouse]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 300
+            foreach ($y in 380, 300, 200, 100, 40, 15, 12) { Go ($middle + 20) $y }
+            Start-Sleep -Milliseconds 900
+            foreach ($i in 1..6) { Go ($middle + 20 + $i * 25) (12 + $i * 14) }
+            Start-Sleep -Milliseconds 300
+            $image = [Drawing.Bitmap]::new($screen.Width, $screen.Height); $g = [Drawing.Graphics]::FromImage($image)
+            $g.CopyFromScreen(0, 0, 0, 0, $image.Size); $g.Dispose(); $image.Save($file)
+            [Smoke.Mouse]::mouse_event(4, 0, 0, 0, 0)
+        }).AddArgument($middle).AddArgument("$Out\10-dragging.png").AddArgument($screen)
+        $moving = $hand.BeginInvoke()
+        $t = PumpUntil { Test-Path "$Out\drop\mac\Dragged.txt" } 15
+        $null = $hand.EndInvoke($moving)
+        Check 'Dropping on the Mac side sends the file' ($null -ne $t) "after $t s $($hand.Streams.Error)"
+        Check 'It does not go on the shelf' (-not ((Get-Content "$env:WINNOTCH_DATA\shelf.json" -Raw) -match 'Dragged')) 'shelf.json'
+        MoveTo $middle ($screen.Height - 100)
 
         $mac.Kill(); $mac.WaitForExit()
         $t = PumpUntil { (Find 'PairedState').Current.Name -like 'Not connected*' } 10

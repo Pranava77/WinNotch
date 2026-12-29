@@ -90,6 +90,8 @@ internal static class Native
     [DllImport("user32")] public static extern bool UnregisterHotKey(IntPtr h, int id);
     [DllImport("user32")] public static extern bool AddClipboardFormatListener(IntPtr h);
     [DllImport("user32")] public static extern bool RemoveClipboardFormatListener(IntPtr h);
+    /// <summary>0x80000001 keeps the PC from falling asleep, until 0x80000000 from the same thread.</summary>
+    [DllImport("kernel32")] public static extern uint SetThreadExecutionState(uint flags);
     [DllImport("user32")] public static extern bool GetCursorPos(out POINT p);
     [DllImport("user32")] public static extern IntPtr CreatePopupMenu();
     [DllImport("user32", CharSet = CharSet.Unicode)] public static extern bool AppendMenuW(IntPtr menu, uint flags, IntPtr id, string? text);

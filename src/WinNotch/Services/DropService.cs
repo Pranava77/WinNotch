@@ -198,10 +198,12 @@ internal sealed class DropService : IDisposable
         {
             // While files go both ways, keep showing the one that was there first.
             if (Current is null || Current == t || Current.State > TransferState.Moving) Current = t;
+            Native.SetThreadExecutionState(0x80000001);   // do not fall asleep halfway
             Progressed?.Invoke();
             return;
         }
         if (Current == t) Current = null;
+        if (Current is null) Native.SetThreadExecutionState(0x80000000);
         if (t.Problem is { } p) Log.Note($"{(t.Incoming ? "Receiving" : "Sending")} files: {p}");
         Ended?.Invoke(t);
         Progressed?.Invoke();
