@@ -7,6 +7,9 @@ Add-Type -Namespace Smoke -Name Mouse -MemberDefinition '[DllImport("user32")] p
 $null = New-Item $Out -ItemType Directory -Force
 $Out = (Resolve-Path $Out).Path
 $env:WINNOTCH_DATA = Join-Path $Out 'data'
+# GitHub's machines have Windows animations turned off, and the app respects that. Test what a normal PC shows.
+Add-Type -Namespace Smoke -Name System -MemberDefinition '[DllImport("user32")] public static extern bool SystemParametersInfoW(int action, int param, IntPtr value, int flags);'
+if ($env:CI) { $null = [Smoke.System]::SystemParametersInfoW(0x1043, 0, 1, 0) }
 $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
 $middle = [int]($screen.Width / 2)
 $failures = @()
@@ -79,6 +82,8 @@ try {
     }
 
     Pump 1000
+    $frames = foreach ($i in 1..8) { Black 17; Pump 90 }
+    Check 'The music bars move' (@($frames | Sort-Object -Unique).Count -gt 1) "black pixels: $($frames -join ' ')"
     $p.Refresh(); $before = $p.TotalProcessorTime; Pump 5000; $p.Refresh()
     Write-Host ("info  {0:n1}% of one core while music plays, {1:n0} MB" -f (($p.TotalProcessorTime - $before).TotalSeconds / 5 * 100), ($p.PrivateMemorySize64 / 1MB))
     Check 'It is still running' (-not $p.HasExited) "process $($p.Id)"
