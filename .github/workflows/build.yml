@@ -4,8 +4,10 @@ name: Build and release
 # Directory.Build.props, that version is published and installed copies update themselves to it.
 on:
   pull_request:
+    paths-ignore: [docs/**]
   push:
     branches: [main]
+    paths-ignore: [docs/**]   # the download page
   workflow_dispatch:
 
 permissions:
