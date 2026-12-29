@@ -37,6 +37,11 @@
       </WrapPanel>
       <CheckBox x:Name="ShowClockBox" Content="Show the time when nothing is happening"/>
       <CheckBox x:Name="VisualizerBox" Content="Moving bars while music plays"/>
+      <TextBlock Style="{StaticResource Head}" Text="Mascot"/>
+      <CheckBox x:Name="MascotPillBox" Content="Show the mascot in the notch" Tag="It watches the pointer. Click it to say hello."/>
+      <CheckBox x:Name="MascotHomeBox" Content="Show the mascot beside the music" Tag="Makes the open notch wider."/>
+      <WrapPanel x:Name="MascotList" Margin="0,6,0,0"/>
+      <TextBlock Text="Characters from page-mascot by Kamran Ahmed (MIT licence)." Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="4,2,0,0"/>
       <StackPanel x:Name="Displays"><TextBlock Style="{StaticResource Head}" Text="Display"/><WrapPanel x:Name="DisplayList"/></StackPanel>
       <TextBlock Style="{StaticResource Head}" Text="Behaviour"/>
       <CheckBox x:Name="HoverBox" Content="Open when the pointer rests on it" Tag="When off, click it to open."/>

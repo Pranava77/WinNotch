@@ -16,7 +16,7 @@ namespace WinNotch;
 public partial class NotchWindow : Window
 {
     private const int HotkeyId = 1;
-    private const double WindowWidth = 680, WindowHeight = 250;
+    private const double WindowWidth = 800, WindowHeight = 250;
     private readonly AppServices _app;
     private readonly HomeView _home;
     private readonly TimerView _timerView;
@@ -30,6 +30,8 @@ public partial class NotchWindow : Window
     private PowerService? _power;
     private IntPtr _hwnd;
     private NotchView _view = new(NotchKind.Hidden, false);
+    private readonly Dictionary<NotchKind, (FrameworkElement Page, Thickness Margin)> _pages;
+    private NotchSize _size;
     private bool _expanded, _noticeShowing, _openedByKeyboard, _hotkeyOn, _visualizerOn, _draggingIn;
 
     internal event Action? SettingsRequested, QuitRequested;
@@ -48,11 +50,9 @@ public partial class NotchWindow : Window
         Surface.ClipTarget = Pages;
         SatelliteRing.Stroke = TimerRing.Stroke = (Brush)FindResource("Accent");
         BuildBars();
-        foreach (var (kind, page) in PagesByKind())
+        _pages = PagesByKind().ToDictionary(p => p.Key, p => (p.Value, p.Value.Margin));
+        foreach (var (page, _) in _pages.Values)
         {
-            var size = Presentation.SizeOf(kind);
-            page.Width = size.Width - page.Margin.Left - page.Margin.Right;
-            page.Height = size.Height - page.Margin.Top - page.Margin.Bottom;
             page.HorizontalAlignment = HorizontalAlignment.Center;
             page.VerticalAlignment = VerticalAlignment.Top;
             page.Visibility = Visibility.Collapsed;
@@ -86,6 +86,11 @@ public partial class NotchWindow : Window
         Root.MouseEnter += (_, _) => Hover(true);
         Root.MouseLeave += (_, _) => Hover(false);
         Root.PreviewMouseUp += (_, _) => { if (!Root.IsMouseOver) Hover(false); };
+        // The mascot is in the pill, so leave time to click it before the notch opens. A click is for the mascot alone.
+        PillMascot.MouseEnter += (_, _) => Hover(true);
+        PillMascot.MouseLeave += (_, _) => { if (Root.IsMouseOver) Hover(true); };
+        PillMascot.MouseLeftButtonDown += (_, e) => { _hover.Stop(); PillMascot.Boop(); e.Handled = true; };
+        PillMascot.MouseLeftButtonUp += (_, e) => e.Handled = true;
         MouseLeftButtonUp += (_, _) => { if (!_expanded && _view.Kind != NotchKind.Alert) Expand(); };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && _expanded) { Collapse(); e.Handled = true; } };
         Deactivated += (_, _) => { if (_openedByKeyboard) Collapse(); };
@@ -166,8 +171,18 @@ public partial class NotchWindow : Window
         var s = _app.Settings;
         Surface.Floating = s.Style == NotchStyle.Island;
         Pages.Margin = new(0);
-        foreach (var page in PagesByKind().Values)
+        var character = Mascot.Known(s.Mascot);
+        PillMascot.Character = character;
+        _home.ShowMascot(s.MascotOnHome ? character : null);
+        foreach (var (kind, (page, margin)) in _pages)
+        {
+            var size = SizeOf(kind);
+            var room = s.MascotInPill && Presentation.HasMascot(kind) && !MascotAlone(kind) ? Presentation.MascotRoom : 0;
+            page.Margin = new(margin.Left + room, margin.Top, margin.Right, margin.Bottom);
+            page.Width = size.Width - page.Margin.Left - page.Margin.Right;
+            page.Height = size.Height - page.Margin.Top - page.Margin.Bottom;
             page.RenderTransform = Surface.Floating ? new TranslateTransform(0, NotchSurface.FloatingGap) : Transform.Identity;
+        }
         SatelliteMove.Y = Surface.Floating ? NotchSurface.FloatingGap : 3;
         Surface.InvalidateVisual();
         _app.Clipboard.Enable(_hwnd, s.ClipboardHistory);
@@ -199,6 +214,11 @@ public partial class NotchWindow : Window
 
     // ---- Choosing and showing a state ----
 
+    /// <summary>Nothing to show but the mascot, so it sits in the middle.</summary>
+    private bool MascotAlone(NotchKind kind) => kind == NotchKind.Idle && !_app.Settings.ShowClock;
+
+    private NotchSize SizeOf(NotchKind kind) => Presentation.SizeOf(kind, _app.Settings.MascotInPill && !MascotAlone(kind), _app.Settings.MascotOnHome);
+
     private void Refresh()
     {
         var s = _app.Settings;
@@ -213,10 +233,12 @@ public partial class NotchWindow : Window
             TimerActive: _app.Timer.IsActive,
             MediaPlaying: _app.Media.Current?.Playing == true,
             OverMaximized: s.ShrinkOverMaximized && _cover.Cover == Cover.Maximized));
-        if (next == _view) return;
+        var size = SizeOf(next.Kind);
+        var mascot = s.MascotInPill && Presentation.HasMascot(next.Kind);
+        if (next == _view && size == _size && mascot == PillMascot.IsHitTestVisible) return;
 
         var previous = _view;
-        _view = next;
+        (_view, _size) = (next, size);
         var animate = SystemParameters.ClientAreaAnimation;
         if (next.Kind == NotchKind.Hidden)
         {
@@ -226,8 +248,10 @@ public partial class NotchWindow : Window
         }
         else if (previous.Kind == NotchKind.Hidden) { Visibility = Visibility.Visible; KeepOnTop(); }
 
-        Surface.AnimateTo(Presentation.SizeOf(next.Kind), animate && next.Kind != NotchKind.Hidden);
-        foreach (var (kind, page) in PagesByKind()) Fade(page, kind == next.Kind, animate);
+        if (mascot) MoveMascot(animate && PillMascot.Visibility == Visibility.Visible);
+        Surface.AnimateTo(size, animate && next.Kind != NotchKind.Hidden);
+        foreach (var (kind, (page, _)) in _pages) Fade(page, kind == next.Kind, animate);
+        Fade(PillMascot, mascot, animate);
         MoveSatellite(next, animate);
         PlaceDots();
         UpdateVisualizer();
@@ -251,9 +275,18 @@ public partial class NotchWindow : Window
         page.BeginAnimation(OpacityProperty, fade);
     }
 
+    private void MoveMascot(bool animate)
+    {
+        var (time, ease) = Surface.MotionTo(_size, animate);
+        var x = MascotAlone(_view.Kind) ? 0 : PillMascot.Width / 2 + 1 - _size.Width / 2;
+        var y = (Surface.Floating ? NotchSurface.FloatingGap : 0) + _size.Height / 2 - PillMascot.Height * MascotView.VisualCentre;
+        MascotMove.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, time) { EasingFunction = ease });
+        MascotMove.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(y, time) { EasingFunction = ease });
+    }
+
     private void MoveSatellite(NotchView view, bool animate)
     {
-        var x = view.Satellite ? Presentation.SizeOf(view.Kind).Width / 2 + 17 + 14 : 0;
+        var x = view.Satellite ? _size.Width / 2 + 17 + 14 : 0;
         var time = TimeSpan.FromMilliseconds(animate ? 420 : 0);
         SatelliteMove.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, time) { EasingFunction = new SpringEase(0.78) });
         Satellite.BeginAnimation(OpacityProperty, new DoubleAnimation(view.Satellite ? 1 : 0, TimeSpan.FromMilliseconds(animate ? 160 : 0)));
@@ -269,7 +302,7 @@ public partial class NotchWindow : Window
         _hover.Stop();
         if (inside == _expanded || (inside && !_app.Settings.ExpandOnHover)) return;
         // A short wait avoids opening when the pointer only passes over, and closing on a small slip.
-        _hover.Interval = TimeSpan.FromMilliseconds(inside ? 130 : 380);
+        _hover.Interval = TimeSpan.FromMilliseconds(!inside ? 380 : PillMascot.IsMouseOver ? 700 : 130);
         _hover.Start();
     }
 
@@ -445,7 +478,7 @@ public partial class NotchWindow : Window
     {
         // The open notch names the apps instead.
         Dots.Visibility = _view.Kind is NotchKind.Expanded or NotchKind.Hidden or NotchKind.Sliver ? Visibility.Collapsed : Visibility.Visible;
-        var size = Presentation.SizeOf(_view.Kind);
+        var size = _size;
         var count = (MicrophoneDot.Visibility == Visibility.Visible ? 1 : 0) + (CameraDot.Visibility == Visibility.Visible ? 1 : 0);
         DotsMove.X = size.Width / 2 - 8;
         DotsMove.Y = (Surface.Floating ? NotchSurface.FloatingGap : 0) + size.Height / 2 - count * 4;

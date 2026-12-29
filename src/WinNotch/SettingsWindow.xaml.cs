@@ -40,6 +40,22 @@ public partial class SettingsWindow : Window
         Choose(StyleNotch, s.Style == NotchStyle.Notch, () => s.Style = NotchStyle.Notch);
         Choose(StyleIsland, s.Style == NotchStyle.Island, () => s.Style = NotchStyle.Island);
 
+        Bind(MascotPillBox, s.MascotInPill, v => s.MascotInPill = v);
+        Bind(MascotHomeBox, s.MascotOnHome, v => s.MascotOnHome = v);
+        foreach (var id in Mascot.Characters)
+        {
+            var name = Mascot.NameOf(id);
+            var choice = new RadioButton
+            {
+                Style = (Style)FindResource("Choice"), GroupName = "Mascot", Width = 62, Height = 60, Padding = new(0), ToolTip = name,
+                Content = new Image { Source = Views.MascotSprites.Face(id), Width = 64, Height = 64, Margin = new(0, 4, 0, -8) },
+            };
+            System.Windows.Automation.AutomationProperties.SetName(choice, name);
+            System.Windows.Media.RenderOptions.SetBitmapScalingMode(choice, System.Windows.Media.BitmapScalingMode.HighQuality);
+            Choose(choice, id == Mascot.Known(s.Mascot), () => s.Mascot = id);
+            MascotList.Children.Add(choice);
+        }
+
         var displays = DisplayInfo.All();
         var chosen = DisplayInfo.Find(s.Display);
         Displays.Visibility = displays.Count > 1 ? Visibility.Visible : Visibility.Collapsed;

@@ -21,6 +21,7 @@ public partial class HomeView : UserControl
         PlayButton.Click += (_, _) => media.PlayPause();
         NextButton.Click += (_, _) => media.Next();
         PreviousButton.Click += (_, _) => media.Previous();
+        MascotTile.Click += (_, _) => Mascot.Boop();
         MuteButton.Click += (_, _) => volume.ToggleMute();
         Volume.Moved += volume.SetLevel;
         Brightness.Moved += brightness.SetLevel;
@@ -33,6 +34,15 @@ public partial class HomeView : UserControl
         _second.Tick += (_, _) => ShowPosition();
         IsVisibleChanged += (_, _) => Refresh();
         Refresh();
+    }
+
+    /// <summary>Shows this character, or none.</summary>
+    internal void ShowMascot(string? character)
+    {
+        MascotTile.Visibility = character is null ? Visibility.Collapsed : Visibility.Visible;
+        if (character is null) return;
+        Mascot.Character = character;
+        System.Windows.Automation.AutomationProperties.SetName(MascotTile, Core.Mascot.NameOf(character));
     }
 
     private void Refresh()

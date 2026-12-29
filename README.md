@@ -21,6 +21,7 @@ See it in action on the [WinNotch website](https://pranava77.github.io/WinNotch/
 | Alerts | Charger connected, battery at 20% and 10%, and headphones connecting |
 | Microphone and camera | An orange dot while an app uses the microphone, green for the camera. Open the notch to see which app |
 | Lyrics | The current line, in time with the music. Off until you turn it on, because it sends each song's title, artist and length to [lrclib.net](https://lrclib.net) |
+| Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
@@ -47,7 +48,7 @@ does not update itself.
 
 ## Release a new version
 
-1. Change `<Version>` in `Directory.Build.props`, for example to `1.2.0`.
+1. Change `<Version>` in `Directory.Build.props`, for example to `1.3.0`.
 2. Merge it to `main`.
 
 GitHub then tests the app on Windows, builds the installer, and publishes it under Releases. Installed copies pick it up
@@ -65,6 +66,11 @@ The repository has to be public for updates to reach people, because installed c
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app
 
 Settings, shelf and error log are in `%LocalAppData%\WinNotch`.
+
+## Credits
+
+The mascot characters and the way they move come from [page-mascot](https://github.com/nilbuild/page-mascot) by Kamran Ahmed,
+under the MIT licence. The licence is in `src/WinNotch/Assets/Mascots/LICENSE` and is installed with the app.
 
 ## Known limits
 
