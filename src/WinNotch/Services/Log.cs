@@ -9,6 +9,13 @@ internal static class Log
         ? dir
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinNotch");
 
+    /// <summary>Removes the settings, shelf list and log. Used when the app is uninstalled.</summary>
+    public static void DeleteData()
+    {
+        try { if (Directory.Exists(Folder)) Directory.Delete(Folder, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* leftovers are harmless */ }
+    }
+
     private static readonly Lock Gate = new();
 
     public static void Error(string where, Exception e)

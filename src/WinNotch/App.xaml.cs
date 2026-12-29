@@ -1,4 +1,5 @@
 using System.Windows;
+using Velopack;
 using WinNotch.Services;
 
 namespace WinNotch;
@@ -10,6 +11,16 @@ public partial class App : Application
     private AppServices? _services;
     private NotchWindow? _notch;
     private SettingsWindow? _settings;
+
+    [STAThread]
+    private static void Main()
+    {
+        // Handles install, update and uninstall, then returns when this is a normal start.
+        VelopackApp.Build().OnBeforeUninstallFastCallback(_ => { Services.Startup.Enabled = false; Log.DeleteData(); }).Run();
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -27,9 +38,9 @@ public partial class App : Application
         _notch = new NotchWindow(_services);
         _notch.SettingsRequested += OpenSettings;
         _notch.QuitRequested += _notch.Close;
-        // Also reached when the installer asks the app to close before an update.
         _notch.Closed += (_, _) => { _settings?.Close(); Shutdown(); };
         _notch.Show();
+        _services.Updates.CloseRequested += _notch.Close;
         _services.Start();
         if (e.Args.Contains("--settings")) OpenSettings();
     }

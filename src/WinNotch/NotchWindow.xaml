@@ -22,6 +22,15 @@
         <Grid x:Name="Bars" DockPanel.Dock="Right" Width="20" Height="16" Margin="10,0,0,0"/>
         <TextBlock x:Name="MiniTitle" Foreground="White" FontSize="12.5" VerticalAlignment="Center" Margin="9,0,0,0"/>
       </DockPanel>
+      <DockPanel x:Name="LyricsPage" Margin="10,0,18,0">
+        <Border Width="22" Height="22" CornerRadius="6"><Border.Background><ImageBrush x:Name="LyricsArt" Stretch="UniformToFill"/></Border.Background></Border>
+        <TextBlock x:Name="LyricsText" Foreground="White" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0,0,0"/>
+      </DockPanel>
+      <DockPanel x:Name="NoticePage" Margin="14,0,18,0">
+        <Path x:Name="NoticeIcon" Style="{StaticResource LineIcon}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="NoticeValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
+        <TextBlock x:Name="NoticeText" Foreground="White" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+      </DockPanel>
       <DockPanel x:Name="TimerPage" Margin="9,0,14,0">
         <v:ProgressRing x:Name="TimerRing" Width="20" Height="20"/>
         <TextBlock x:Name="TimerText" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -53,12 +62,19 @@
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Tray}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <RadioButton x:Name="ClipTab" Style="{StaticResource Tab}" ToolTip="Clipboard history" AutomationProperties.Name="Clipboard history">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Clip}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
+          <TextBlock x:Name="CaptureText" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MaxWidth="210" Margin="10,0,0,0"/>
           <Button x:Name="SettingsButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Height="28" ToolTip="Settings" AutomationProperties.Name="Settings">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Gear}" LayoutTransform="0.8,0,0,0.8,0,0"/></Button>
           <TextBlock x:Name="BigClock" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
         </DockPanel>
         <ContentControl x:Name="TabHost" Focusable="False"/>
       </DockPanel>
+      <!-- Green for the camera, orange for the microphone, as on phones. -->
+      <StackPanel x:Name="Dots" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False">
+        <StackPanel.RenderTransform><TranslateTransform x:Name="DotsMove"/></StackPanel.RenderTransform>
+        <Ellipse x:Name="CameraDot" Width="6" Height="6" Fill="#30D158" Margin="0,1"/>
+        <Ellipse x:Name="MicrophoneDot" Width="6" Height="6" Fill="#FF9F0A" Margin="0,1"/>
+      </StackPanel>
     </Grid>
   </Grid>
 </Window>

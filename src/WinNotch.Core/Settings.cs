@@ -18,6 +18,12 @@ public sealed class Settings
     public bool ClipboardHistory { get; set; } = true;
     public bool TimerSound { get; set; } = true;
     public bool Hotkey { get; set; } = true;
+    public bool PowerAlerts { get; set; } = true;
+    public bool HeadphoneAlerts { get; set; } = true;
+    public bool CaptureDots { get; set; } = true;
+    /// <summary>Off by default because it sends song titles to a website.</summary>
+    public bool Lyrics { get; set; }
+    public bool AutoUpdate { get; set; } = true;
     /// <summary>Windows device name such as \\.\DISPLAY2, or null for the main display.</summary>
     public string? Display { get; set; }
 }

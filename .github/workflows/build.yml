@@ -1,0 +1,97 @@
+name: Build and release
+
+# Every pull request is built and tested on Windows. When a change reaches main with a new <Version> in
+# Directory.Build.props, that version is published and installed copies update themselves to it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  VPK_VERSION: 1.2.161   # keep equal to the Velopack package version in WinNotch.csproj
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/WinNotch.Core.Tests -c Release
+      - run: dotnet publish src/WinNotch -c Release -o dist/app
+      - name: Run the app on Windows
+        shell: pwsh
+        run: ./tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: dist/smoke
+      - name: Build a trial installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          Remove-Item dist/app/*.pdb -ErrorAction Ignore
+          dotnet tool install -g vpk --version $env:VPK_VERSION
+          vpk pack -u WinNotchApp -v $v -p dist/app -e WinNotch.exe -o dist/release `
+            --packTitle WinNotch --icon src/WinNotch/Assets/WinNotch.ico -r win-x64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trial-installer
+          path: dist/release/*Setup.exe
+
+  release:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      REPO: https://github.com/${{ github.repository }}
+      VPK_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is this version new?
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $found = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list the releases' }
+          $new = @($found) -notcontains "v$v"
+          "version=$v", "new=$($new.ToString().ToLower())", "first=$((-not $found).ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v, new: $new"
+      - uses: actions/setup-dotnet@v6
+        if: steps.version.outputs.new == 'true'
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack
+        if: steps.version.outputs.new == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          dotnet publish src/WinNotch -c Release -p:UpdateRepo=$env:REPO -o dist/app
+          Remove-Item dist/app/*.pdb -ErrorAction Ignore
+          dotnet tool install -g vpk --version $env:VPK_VERSION
+          # The previous release is needed to make a small update file.
+          if ('${{ steps.version.outputs.first }}' -ne 'true') { vpk download github --repoUrl $env:REPO -o dist/release }
+          vpk pack -u WinNotchApp -v ${{ steps.version.outputs.version }} -p dist/app -e WinNotch.exe -o dist/release `
+            --packTitle WinNotch --icon src/WinNotch/Assets/WinNotch.ico -r win-x64
+      - name: Publish
+        if: steps.version.outputs.new == 'true'
+        shell: pwsh
+        run: >
+          vpk upload github --repoUrl $env:REPO -o dist/release --publish
+          --releaseName "WinNotch ${{ steps.version.outputs.version }}" --tag v${{ steps.version.outputs.version }} --targetCommitish ${{ github.sha }}
