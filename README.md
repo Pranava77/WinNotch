@@ -2,6 +2,8 @@
 
 A notch for Windows 11 that shows what is happening now and opens when you point at it.
 
+![The open notch at the top of the screen, with a song playing, the fox mascot and the brightness slider](docs/images/music.png)
+
 ## Download
 
 **[Download WinNotch for Windows 11](https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe)** (64-bit, about 80 MB)
@@ -10,6 +12,38 @@ This link always gets the newest version. Windows may warn about an unknown publ
 yet: choose **More info**, then **Run anyway**. After that, WinNotch updates itself.
 
 See it in action on the [WinNotch website](https://pranava77.github.io/WinNotch/), or browse [all versions](https://github.com/Pranava77/WinNotch/releases).
+
+## What it looks like
+
+It stays small until you point at it. Here it shows the song playing, with a running timer in its own circle:
+
+![The closed notch showing a song, with a timer ring beside it](docs/images/closed.png)
+
+With lyrics turned on, it shows the current line instead of the title:
+
+![The closed notch showing one line of lyrics](docs/images/lyrics.png)
+
+It can also float as an island, away from the edge of the screen:
+
+![The closed notch as a rounded island just below the top of the screen](docs/images/island.png)
+
+**Timer**
+
+![The timer page, with 4:59 left and a ruler that shows the minutes](docs/images/timer.png)
+
+**File shelf**
+
+![The file shelf with five files on it](docs/images/shelf.png)
+
+**Clipboard history**
+
+![The clipboard page with recent copies of text and a picture](docs/images/clipboard.png)
+
+**Mascots**
+
+<img src="docs/images/mascots.png" width="450" alt="The mascot settings, with 12 characters to choose from">
+
+These are from WinNotch 1.4 on Windows, with sample music and files.
 
 ## What it does
 
