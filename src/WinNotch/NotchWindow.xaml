@@ -31,8 +31,8 @@
         <TextBlock x:Name="NoticeValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
         <TextBlock x:Name="NoticeText" Foreground="White" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
       </DockPanel>
-      <DockPanel x:Name="TimerPage" Margin="9,0,14,0">
-        <v:ProgressRing x:Name="TimerRing" Width="20" Height="20"/>
+      <DockPanel x:Name="TimerPage" Margin="12,0,14,0">
+        <v:MiniRuler x:Name="TimerMarks" Width="58" Height="14"/>
         <TextBlock x:Name="TimerText" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"
                    Typography.NumeralAlignment="Tabular"/>
       </DockPanel>

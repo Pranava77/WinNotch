@@ -143,6 +143,8 @@ public class FormatAndSpringTests
 {
     [Theory, InlineData(300, "5:00"), InlineData(299.2, "5:00"), InlineData(0.1, "0:01"), InlineData(0, "0:00"), InlineData(3661, "1:01:01")]
     public void Remaining_rounds_up(double s, string e) => Assert.Equal(e, Format.Remaining(TimeSpan.FromSeconds(s)));
+    [Theory, InlineData(0, "0"), InlineData(55, "55"), InlineData(60, "1 h"), InlineData(65, "1:05"), InlineData(720, "12 h")]
+    public void Ruler_marks(int m, string e) => Assert.Equal(e, Format.Mark(m));
     [Fact] public void Position_rounds_down() => Assert.Equal("1:05", Format.Position(TimeSpan.FromSeconds(65.9)));
     [Fact] public void Preview_collapses_and_cuts()
     {

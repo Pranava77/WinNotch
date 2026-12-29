@@ -48,7 +48,7 @@ public partial class NotchWindow : Window
         _shelfView = new(app.Shelf);
         _clipView = new(app.Clipboard, () => app.Settings.ClipboardHistory);
         Surface.ClipTarget = Pages;
-        SatelliteRing.Stroke = TimerRing.Stroke = (Brush)FindResource("Accent");
+        SatelliteRing.Stroke = (Brush)FindResource("Accent");
         BuildBars();
         _pages = PagesByKind().ToDictionary(p => p.Key, p => (p.Value, p.Value.Margin));
         foreach (var (page, _) in _pages.Values)
@@ -399,7 +399,8 @@ public partial class NotchWindow : Window
         var t = _app.Timer;
         TimerText.Text = Format.Remaining(t.Remaining);
         TimerText.Opacity = t.State == CountdownState.Paused ? 0.55 : 1;
-        TimerRing.Value = SatelliteRing.Value = t.Fraction;
+        TimerMarks.Show(t.Fraction);
+        SatelliteRing.Value = t.Fraction;
         AlertText.Text = $"{Format.Remaining(t.Duration)} timer finished";
         if (t.State == CountdownState.Running) _countdownTick.Start(); else _countdownTick.Stop();
         Refresh();

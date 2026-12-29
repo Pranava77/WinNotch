@@ -16,7 +16,7 @@ See it in action on the [WinNotch website](https://pranava77.github.io/WinNotch/
 | Feature | How it works |
 | --- | --- |
 | Music | Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps |
-| Timer | 1 minute to 12 hours. Shows in the pill, or in its own circle beside the music |
+| Timer | Drag the ruler to any length from 1 minute to 12 hours. It slides toward zero and says when the timer ends. Also shows in the pill, or in its own circle beside the music |
 | Volume and brightness | Sliders, plus a short popup when you use the keyboard keys |
 | Alerts | Charger connected, battery at 20% and 10%, and headphones connecting |
 | Microphone and camera | An orange dot while an app uses the microphone, green for the camera. Open the notch to see which app |
@@ -48,7 +48,7 @@ does not update itself.
 
 ## Release a new version
 
-1. Change `<Version>` in `Directory.Build.props`, for example to `1.3.0`.
+1. Change `<Version>` in `Directory.Build.props`, for example to `1.4.0`.
 2. Merge it to `main`.
 
 GitHub then tests the app on Windows, builds the installer, and publishes it under Releases. Installed copies pick it up

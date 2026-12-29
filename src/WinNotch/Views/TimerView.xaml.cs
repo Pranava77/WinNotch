@@ -1,5 +1,6 @@
-using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using WinNotch.Core;
 
 namespace WinNotch.Views;
@@ -12,14 +13,7 @@ public partial class TimerView : UserControl
     {
         InitializeComponent();
         _timer = timer;
-        foreach (var minutes in new[] { 5, 10, 15, 25, 45, 60 })
-        {
-            var b = new Button { Content = $"{minutes} min", Style = (Style)FindResource("Chip"), Margin = new(4) };
-            b.Click += (_, _) => timer.SetDuration(TimeSpan.FromMinutes(minutes));
-            Presets.Children.Add(b);
-        }
-        Less.Click += (_, _) => timer.SetDuration(timer.Duration - TimeSpan.FromMinutes(1));
-        More.Click += (_, _) => timer.SetDuration(timer.Duration + TimeSpan.FromMinutes(1));
+        Ruler.Chosen += minutes => { if (minutes != timer.Duration.TotalMinutes || timer.State == CountdownState.Finished) timer.SetDuration(TimeSpan.FromMinutes(minutes)); };
         Go.Click += (_, _) => { if (timer.State == CountdownState.Running) timer.Pause(); else timer.Start(); };
         Stop.Click += (_, _) => timer.Reset();
         timer.Changed += Refresh;
@@ -29,9 +23,21 @@ public partial class TimerView : UserControl
 
     private void Refresh()
     {
+        if (!IsVisible) return;
+        var running = _timer.State == CountdownState.Running;
+        var name = running ? "Pause" : _timer.State == CountdownState.Paused ? "Resume" : "Start";
         Time.Text = Format.Remaining(_timer.Remaining);
-        Go.Content = _timer.State switch { CountdownState.Running => "Pause", CountdownState.Paused => "Resume", _ => "Start" };
-        Stop.Visibility = _timer.IsActive ? Visibility.Visible : Visibility.Collapsed;
-        Lengths.IsEnabled = !_timer.IsActive;
+        Note.Text = "   " + _timer.State switch
+        {
+            CountdownState.Running => $"Ends at {DateTime.Now + _timer.Remaining:t}",
+            CountdownState.Paused => "Paused",
+            CountdownState.Finished => "Time's up",
+            _ => "Drag the ruler to set",
+        };
+        GoIcon.Data = (Geometry)FindResource(running ? "Pause" : "Play");
+        Go.ToolTip = name;
+        AutomationProperties.SetName(Go, name + " timer");
+        Stop.Visibility = _timer.State == CountdownState.Idle ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+        Ruler.Show(_timer.Remaining, _timer.IsActive);
     }
 }
