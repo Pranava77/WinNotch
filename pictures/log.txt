@@ -1,0 +1,19 @@
+dpi aware: True
+resolution: 0
+scale: get 0 min 0 cur 0 max 3 set 3 -> 0
+dpi: 168, 1920 x 1080
+saved closed-music
+saved music
+saved timer-set
+saved timer
+saved shelf
+saved clipboard
+saved closed-timer
+saved lyrics-1
+saved lyrics-2
+saved lyrics-3
+saved island-closed
+saved island
+WinNotch 260,0,1400,438
+WinNotch settings 540,-97,840,1108
+saved settings0
