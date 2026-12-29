@@ -52,6 +52,7 @@ The repository has to be public for updates to reach people, because installed c
 - `src/WinNotch.Core`: the rules with no Windows code in them, such as the timer, what to show when, and full-screen detection
 - `src/WinNotch/Services`: music, lyrics, volume, brightness, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
+- `docs/index.html`: the download page. Its button always gets the newest release
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app
 
 Settings, shelf and error log are in `%LocalAppData%\WinNotch`.

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WinNotch for Windows</title>
+<meta name="claude:search" content="Download page for WinNotch, a notch for Windows 11 in the style of Dynamic Island. A working notch at the top of the page acts out music, lyrics, alerts, volume and timer features. Lists every feature, upcoming features, install steps and the download button, over an illustrated lake at dawn.">
+<meta name="description" content="A notch for Windows 11: music, lyrics, alerts, timers, a file shelf and clipboard history at the top of your screen.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--ink:#10201f;--soft:#47605e;--sky:#bfe6ea;--lake:#0f5c63;--deep:#083b42;--coral:#ff5f45;--line:#cfdedd;--dim:#a1a1a6;--spring:cubic-bezier(.25,1.35,.4,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.55 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,52px)}h2{font-size:clamp(32px,4vw,46px)}
+h3{font-size:19px;line-height:1.3;font-weight:700}
+a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.band{padding:clamp(56px,8vw,104px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.lead{color:var(--soft);max-width:60ch;margin-top:14px}
+
+/* The notch */
+#notch{position:fixed;z-index:9;top:0;left:50%;width:var(--w,256px);max-width:calc(100vw - 36px);height:var(--h,34px);transform:translateX(-50%);background:#000;color:#fff;border-radius:0 0 var(--r,16px) var(--r,16px);transition:width .5s var(--spring),height .5s var(--spring),border-radius .4s,transform .4s;font-size:13px;line-height:1.3}
+#notch::before,#notch::after,.pill::before,.pill::after{content:"";position:absolute;top:0;width:10px;height:10px;background:radial-gradient(circle at 0 100%,#0000 9.5px,#000 10px)}
+#notch::before,.pill::before{left:-10px}#notch::after,.pill::after{right:-10px;transform:scaleX(-1)}
+#notch>*{position:absolute;inset:0;overflow:hidden;border-radius:inherit;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#notch>.on{opacity:1;visibility:visible;transition-delay:.12s}
+#small{display:flex;align-items:center;width:100%;text-align:left}
+.row{display:flex;align-items:center;gap:10px;width:100%;padding:0 14px;white-space:nowrap}
+.row b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.row .end{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.art{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#ff7a5c,#8a3ffc);flex:none}
+.bars{display:flex;gap:2.5px;align-items:center;height:16px;margin-left:auto}.bars i{width:3px;height:16px;border-radius:2px;background:#fff;animation:beat .5s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-duration:.42s}.bars i:nth-child(3){animation-duration:.6s}.bars i:nth-child(4){animation-duration:.52s}
+.paused .bars i{animation:none;transform:scaleY(.25)}
+@keyframes beat{from{transform:scaleY(.25)}to{transform:scaleY(.95)}}
+.dots{display:grid;gap:2px}.dots i{width:6px;height:6px;border-radius:50%;background:#30d158}.dots i+i{background:#ff9f0a}
+.lvl{flex:1;height:6px;border-radius:3px;background:#3a3a3e;overflow:hidden}.lvl i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .4s}
+#big{padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;align-items:center;gap:4px}.tabs button{width:44px;height:30px;border-radius:15px;display:grid;place-items:center;color:var(--dim)}.tabs [aria-selected=true]{background:#2a2a2e;color:#fff}.tabs time{margin-left:auto;color:var(--dim)}
+.pane{display:none;flex:1}.pane.on{display:flex;gap:16px;align-items:center}
+.cover{width:104px;height:104px;border-radius:18px;background:linear-gradient(135deg,#ff7a5c,#8a3ffc);flex:none}
+.song{flex:1}.song b{font-size:16px;display:block}.song span,.dimtext{color:var(--dim)}.song .lvl{margin:8px 0 4px}.song .t{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:center;gap:10px}.ctl button{width:36px;height:30px;display:grid;place-items:center}.ctl svg{width:20px;height:20px;fill:#fff}
+.side{width:150px;display:grid;gap:14px}.side div{display:flex;align-items:center;gap:10px}
+#clock{font-size:46px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.item{background:#232326;border-radius:12px;padding:9px 13px}.chips button:hover{background:#333338}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}.item{min-height:72px;overflow:hidden}.item span{display:block;color:var(--dim);margin-top:4px}
+
+/* First screen */
+header{position:relative;min-height:min(860px,100svh);overflow:hidden;background:linear-gradient(#8fd0dc,#d9f0ec 58%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(104px,17vh,160px) max(5vw,16px) 0}
+header>svg.scene{position:absolute;left:0;bottom:0;width:100%;height:58%}
+header>div{position:relative}
+header p{max-width:47ch;margin:18px auto 0;font-size:19px;color:#173c40}
+.get{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:12px 26px;border-radius:16px;background:var(--coral);color:#260601;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 2px 0 #c43a24;transition:transform .15s}.get:hover{transform:translateY(-2px)}
+header .get{margin-top:28px}
+header .meta{font-size:15px;margin-top:14px}
+#mac{font-weight:600}
+.task{position:absolute!important;left:0;right:0;bottom:0;height:50px;background:#e9f5f4e6;display:flex;align-items:center;justify-content:center;gap:16px;color:#17393c;font-size:13px}
+.task i{width:24px;height:24px;border-radius:6px}.task time{position:absolute;right:16px}
+.win{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:0!important}.win u{background:#0b7fc4}
+
+/* Features */
+.show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 28px;margin-top:44px}
+.show button{display:block;width:100%;text-align:left}
+.screen{position:relative;display:flex;justify-content:center;height:150px;border-radius:14px;margin-bottom:16px;overflow:hidden;background:var(--c);transition:filter .2s}
+.show button:hover .screen{filter:brightness(1.06)}
+.pill{position:relative;display:flex;align-items:center;gap:9px;height:36px;padding:0 13px;background:#000;color:#fff;border-radius:0 0 16px 16px;font-size:13px;white-space:nowrap;max-width:88%;align-self:flex-start;transition:height .35s var(--spring)}
+.show button:hover .pill{height:44px}
+.pill .end{color:var(--dim);margin-left:14px}
+.play{position:absolute;left:14px;bottom:12px;font-size:14px;font-weight:600;color:var(--k,#fff)}
+.show p,.more p{color:var(--soft);font-size:16px;margin-top:4px}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;margin-top:64px}
+.more li{border-top:1px solid var(--line);padding:20px 0}
+figure{margin:0;background:var(--sky)}figure .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+figure img{display:block;width:100%;height:auto;border-radius:14px}
+
+/* Upcoming: the inside of a very large notch */
+.next{background:#fff}.next>div{background:#000;color:#fff;border-radius:0 0 clamp(32px,6vw,80px) clamp(32px,6vw,80px);padding:clamp(56px,8vw,96px) max(5vw,20px);margin:0 clamp(8px,2.4vw,40px)}
+.next .lead,.next p{color:#b4b4ba}
+.next ul{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:44px 28px;margin-top:44px}.next li{grid-column:span 2}
+.next li svg{width:28px;height:28px;color:var(--coral);margin-bottom:12px}.next li p{font-size:16px;margin-top:4px}
+.next li.w{grid-column:span 5}.next li.w h3{font-size:24px}
+
+.set{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}
+.set ol{counter-reset:s;margin-top:28px}.set ol li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;padding:14px 0}.set ol li::before{content:counter(s);font-size:26px;font-weight:800;color:var(--lake);line-height:1.15}
+.set .get{margin-top:24px}
+.know{align-self:start;border-top:3px solid var(--ink);padding-top:20px}.know li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft);font-size:16px}.know b{color:var(--ink)}
+footer{background:var(--deep);color:#d5eceb;padding:36px max(5vw,16px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer b{margin-right:auto;font-size:20px}footer a{padding:10px 0}
+@media(max-width:900px){.show{grid-template-columns:repeat(2,minmax(0,1fr))}.next ul{grid-template-columns:repeat(2,minmax(0,1fr))}.next li,.next li.w{grid-column:auto}.next li:last-child{grid-column:1/-1}.set,figure .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.show,.more,.next ul{grid-template-columns:minmax(0,1fr)}.side{display:none}.cover{width:88px;height:88px}#clock{font-size:36px}.chips button{padding:8px 10px}#big{padding-inline:14px}.task i:nth-of-type(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+<symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></symbol>
+<symbol id="tray" viewBox="0 0 24 24"><path d="M4 13 6.5 5h11L20 13v6H4zM4 13h5l1 2.5h4l1-2.5h5"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="M8 5H6v15h12V5h-2M9 3.5h6v3.5H9zM9 11.5h6M9 15h6"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3 6 13.5h5.5l-1 7.5L18 10h-5.8z"/></symbol>
+<symbol id="batt" viewBox="0 0 24 24"><path d="M3.5 8h15v8.5h-15zM21 10.8v2.9M6.5 11v2.5"/></symbol>
+<symbol id="phones" viewBox="0 0 24 24"><path d="M5 14.500V12a7 7 0 0 1 14 0v2.500M5 13.500h2.500V19H5zM16.500 13.500H19V19h-2.500z"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.800"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M3.500 14h5M9.500 8h5M15.500 16h5"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M5 4h14v10l-5 6H5zM14 20v-6h5M8.500 8.500h7M8.500 12H12"/></symbol>
+<symbol id="chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.500 6 7.200 6 10.500a6 6 0 0 1-12 0c0-3.300 2.500-6 6-10.500z"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+</defs></svg>
+
+<div id="notch">
+  <button id="small" class="on" aria-expanded="false" aria-controls="big" aria-label="Open the notch"></button>
+  <div id="big" aria-label="WinNotch demo">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="music" aria-label="Music"><svg class="i"><use href="#music"/></svg></button>
+      <button role="tab" aria-selected="false" data-tab="timer" aria-label="Timer"><svg class="i"><use href="#timer"/></svg></button>
+      <button role="tab" aria-selected="false" data-tab="shelf" aria-label="File shelf"><svg class="i"><use href="#tray"/></svg></button>
+      <button role="tab" aria-selected="false" data-tab="clips" aria-label="Clipboard history"><svg class="i"><use href="#clip"/></svg></button>
+      <time class="now"></time>
+    </div>
+    <div class="pane on" data-pane="music">
+      <div class="cover"></div>
+      <div class="song"><b>Midnight Drive</b><span>The Sample Band</span><div class="lvl"><i id="seek"></i></div><div class="t"><span id="at">1:05</span><span>3:34</span></div>
+        <div class="ctl"><button aria-label="Back to start" id="prev"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button aria-label="Pause" id="play"><svg viewBox="0 0 24 24"><path id="playicon" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button></div></div>
+      <div class="side"><div><svg class="i"><use href="#vol"/></svg><div class="lvl"><i style="width:62%"></i></div></div><div><svg class="i"><use href="#sun"/></svg><div class="lvl"><i style="width:70%"></i></div></div></div>
+    </div>
+    <div class="pane" data-pane="timer"><div id="clock">5:00</div><div class="chips"><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="25">25 min</button><button data-min="0">Stop</button></div></div>
+    <div class="pane" data-pane="shelf"><div class="items"><div class="item">Invoice.pdf<span>Drag it out later</span></div><div class="item">Beach.jpg<span>Stays in Pictures</span></div><div class="item">Notes.docx<span>A link, not a copy</span></div></div></div>
+    <div class="pane" data-pane="clips"><div class="items"><div class="item">Meet at 6, gate 4<span>Text</span></div><div class="item">Screenshot<span>Image</span></div><div class="item">Report.xlsx<span>File</span></div></div></div>
+  </div>
+</div>
+
+<header>
+  <svg class="scene" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#8cc4c9"/><stop offset="1" stop-color="#b9dedb"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#3f929a"/><stop offset="1" stop-color="#6fb3b4"/></linearGradient><linearGradient id="g3" x2="0" y2="1"><stop stop-color="#79c0c6"/><stop offset="1" stop-color="#1b7079"/></linearGradient></defs>
+    <circle cx="1090" cy="120" r="62" fill="#ff8a6e"/>
+    <path fill="url(#g1)" d="M0 210C130 150 210 90 330 130s170 90 290 40 190-130 330-70 200 110 300 70 140-50 190-40v390H0z"/>
+    <path fill="url(#g2)" d="M0 300c90-70 190-110 300-60s190 80 320 60 200-40 330-10 180-60 290-80 150 10 200 30v280H0z"/>
+    <path fill="url(#g3)" d="M0 345h1440v175H0z"/>
+    <path fill="#ff9d84" d="M1050 352h80l-14 10h-52zM1040 372h104l-22 9h-60zM1062 392h64l-10 8h-40zM1048 414h88l-24 8h-40z" opacity=".85"/>
+    <path fill="#0f5c63" d="M0 330c60-20 130-14 190 20s150 44 210 80 60 60 70 90H0z"/>
+    <path fill="#0a454c" d="M0 330c40-12 80-14 120-4-20 50 50 90 90 120s50 50 60 74H0z"/>
+    <path fill="#0f5c63" d="M1440 372c-80-10-150 20-210 56s-110 60-140 92h350z"/>
+    <path fill="#062f35" d="M52 338l22-86 22 86zM58 300l16-74 16 74zM116 350l17-66 17 66zM121 318l12-56 12 56zM1352 396l19-78 19 78zM1357 360l14-62 14 62zM1300 418l14-54 14 54z"/>
+  </svg>
+  <div>
+    <h1>A notch for Windows 11</h1>
+    <p>Your music, timers, alerts and files sit at the top of the screen, and open when you point at them. Try the one above.</p>
+    <a class="get" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe"><svg class="i"><use href="#down"/></svg>Download for Windows</a>
+    <p class="meta">Version <span class="ver">1.1.0</span>, 80 MB, 64-bit. <a href="#install">How to install</a></p>
+    <p class="meta" id="mac" hidden>WinNotch runs on Windows only, so open this page on your PC to install it.</p>
+  </div>
+  <div class="task" aria-hidden="true"><i class="win"><u></u><u></u><u></u><u></u></i><i style="background:#f3b63f"></i><i style="background:#17747d"></i><i style="background:#ff7a5c"></i><i style="background:#3c5a99"></i><time class="now"></time></div>
+</header>
+
+<main>
+<section class="band" id="features"><div class="in">
+  <h2>Everything it does today</h2>
+  <p class="lead">Press any of these and the notch at the top of this page shows you.</p>
+  <ul class="show">
+    <li><button data-demo="media"><span class="screen" style="--c:#17747d"><span class="pill"><i class="art"></i>Midnight Drive<span class="bars"><i></i><i></i><i></i><i></i></span></span><span class="play">Show me</span></span><h3>Music</h3><p>Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps.</p></button></li>
+    <li><button data-demo="lyrics"><span class="screen" style="--c:#ff7a5c;--k:#3a0c03"><span class="pill"><i class="art"></i>And the road begins to sing</span><span class="play">Show me</span></span><h3>Lyrics in time</h3><p>The line being sung, as it is sung. Off until you turn it on, because it looks songs up on lrclib.net.</p></button></li>
+    <li><button data-demo="charge"><span class="screen" style="--c:#8fd0dc;--k:#083b42"><span class="pill"><svg class="i" style="color:#30d158"><use href="#bolt"/></svg>Charging<span class="end">64%</span></span><span class="play">Show me</span></span><h3>Charging and low battery</h3><p>A short alert when you plug in, and again when the battery reaches 20% and 10%.</p></button></li>
+    <li><button data-demo="phones"><span class="screen" style="--c:#f3b63f;--k:#3d2700"><span class="pill"><svg class="i"><use href="#phones"/></svg>Headphones<span class="end">Connected</span></span><span class="play">Show me</span></span><h3>Headphones</h3><p>See their name as soon as the sound moves to them.</p></button></li>
+    <li><button data-demo="privacy"><span class="screen" style="--c:#083b42"><span class="pill">Video call<span class="dots" style="margin-left:14px"><i></i><i></i></span></span><span class="play">Show me</span></span><h3>Microphone and camera</h3><p>An orange dot while an app uses your microphone, green for the camera. Open the notch to see which app.</p></button></li>
+    <li><button data-demo="volume"><span class="screen" style="--c:#c9d8d5;--k:#10201f"><span class="pill" style="width:200px"><svg class="i"><use href="#vol"/></svg><span class="lvl"><i style="width:62%"></i></span></span><span class="play">Show me</span></span><h3>Volume and brightness</h3><p>Sliders inside, and a small level when you press the keyboard keys.</p></button></li>
+  </ul>
+  <ul class="more">
+    <li><h3>Timer</h3><p>From 1 minute to 12 hours. It counts down in the notch, or in its own circle beside the music.</p></li>
+    <li><h3>File shelf</h3><p>Drag files onto the notch and drag them out later. Your originals never move.</p></li>
+    <li><h3>Clipboard history</h3><p>Your last 30 copies of text, images and files. Kept in memory only, and it skips anything a password manager marks private.</p></li>
+    <li><h3>Hides when you need the screen</h3><p>Gone in full-screen games and videos, and a thin strip over maximized windows.</p></li>
+    <li><h3>Light on your PC</h3><p>In our Windows test it used about 1% of one processor core while music played, and close to nothing when idle.</p></li>
+    <li><h3>Updates itself</h3><p>New versions download in the background and install while you are away.</p></li>
+    <li><h3>Notch or floating island</h3><p>Join it to the screen edge or let it float. Pick the display, open it by pointing or clicking, and switch off any feature.</p></li>
+    <li><h3>Works from the keyboard</h3><p>Ctrl + Alt + N opens it. Tab, the arrow keys and Escape do the rest.</p></li>
+  </ul>
+</div></section>
+
+<figure class="band"><div class="in"><figcaption><h2>The real thing, on Windows</h2><p class="lead">The notch on this page is a copy made for the web. This is the app itself, playing its built-in sample song.</p></figcaption><img alt="WinNotch open on Windows, showing a song with its cover, seek bar and controls, and a brightness slider" width="660" height="212" src="data:image/png;base64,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"></div></figure>
+
+<section class="next" id="upcoming"><div><div class="in">
+  <h2>Coming next</h2>
+  <p class="lead">What we plan to add, in no fixed order and with no dates yet.</p>
+  <ul>
+    <li class="w"><svg class="i"><use href="#cal"/></svg><h3>Next meeting</h3><p>A countdown to your next call, with a Join button, from Google or Outlook calendars.</p></li>
+    <li class="w"><svg class="i"><use href="#bell"/></svg><h3>App notifications</h3><p>Messages and mail from your other apps, shown in the notch.</p></li>
+    <li><svg class="i"><use href="#mix"/></svg><h3>Volume for each app</h3><p>Turn the music down without touching your call.</p></li>
+    <li><svg class="i"><use href="#timer"/></svg><h3>Pomodoro</h3><p>Focus and break rounds in the timer.</p></li>
+    <li><svg class="i"><use href="#note"/></svg><h3>Quick notes</h3><p>Write something down without opening an app.</p></li>
+    <li><svg class="i"><use href="#chip"/></svg><h3>Processor and memory</h3><p>See how busy your PC is.</p></li>
+    <li><svg class="i"><use href="#drop"/></svg><h3>Album colours</h3><p>A notch that picks up the colours of the cover.</p></li>
+  </ul>
+</div></div></section>
+
+<section class="band" id="install"><div class="in set">
+  <div>
+    <h2>Install it in a minute</h2>
+    <ol>
+      <li><div><h3>Run the installer</h3>You need Windows 11 on a 64-bit PC. If you have version 1.0, uninstall it first.</div></li>
+      <li><div><h3>Get past the Windows warning</h3>WinNotch is not code-signed yet, so Windows may say the publisher is unknown. Choose <b>More info</b>, then <b>Run anyway</b>.</div></li>
+      <li><div><h3>Point at the top of your screen</h3>Settings are in the notch and in the tray icon by the clock.</div></li>
+    </ol>
+    <a class="get" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe"><svg class="i"><use href="#down"/></svg>Download WinNotch <span class="ver">1.1.0</span></a>
+  </div>
+  <div class="know"><h3>Good to know</h3><ul>
+    <li><b>Windows keeps its own volume popup.</b> It shows as well as ours, because Windows has no supported way to turn it off.</li>
+    <li><b>Brightness on external monitors</b> needs DDC/CI switched on in the monitor's own menu.</li>
+    <li><b>Lyrics</b> send each song's title, artist and length to lrclib.net. Everything else about your music stays on your PC.</li>
+    <li><b>Updates</b> come from GitHub. An update restarts the app, which clears clipboard history.</li>
+  </ul></div>
+</div></section>
+</main>
+
+<footer><div class="in"><b>WinNotch</b><a href="https://github.com/Pranava77/WinNotch">Source code</a><a href="https://github.com/Pranava77/WinNotch/releases">All versions</a><a href="https://github.com/Pranava77/WinNotch/issues">Report a problem</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],notch=$('#notch'),small=$('#small'),big=$('#big');
+const icon=(n,c='#fff')=>`<svg class="i" style="color:${c}"><use href="#${n}"/></svg>`,bars='<span class="bars"><i></i><i></i><i></i><i></i></span>',art='<i class="art"></i>';
+const words=['Streetlights fall in a silver line','And the road begins to sing','Windows down and we feel fine','Morning is a distant thing'];
+let open=false,demo='media',pos=65,playing=true,left=0,line=0,back,closing,opening,level=62;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const views={
+  media:()=>[256,34,16,art+'<b>Midnight Drive</b>'+bars],
+  lyrics:()=>[420,34,16,art+`<b style="margin:auto">${words[line%words.length]}</b>`],
+  charge:()=>[300,44,21,icon('bolt','#30d158')+'<b>Charging</b><span class="end">64%</span>'],
+  phones:()=>[300,44,21,icon('phones')+'<b>Headphones</b><span class="end">Connected</span>'],
+  privacy:()=>[270,34,16,art+'<b>Midnight Drive</b>'+bars+'<span class="dots"><i></i><i></i></span>'],
+  volume:()=>[270,40,19,icon('vol')+`<span class="lvl"><i style="width:${level}%"></i></span>`],
+  timer:()=>[190,34,16,icon('timer','#ff9f0a')+`<b>Timer</b><span class="end">${left>0?mmss(left):'Done'}</span>`]
+};
+function draw(){
+  const [w,h,r,html]=open?[600,200,32,'']:views[demo]();
+  notch.style.setProperty('--w',w+'px');notch.style.setProperty('--h',h+'px');notch.style.setProperty('--r',r+'px');
+  if(!open&&small.dataset.html!==html){small.innerHTML=`<span class="row">${html}</span>`;small.dataset.html=html}
+  small.classList.toggle('on',!open);big.classList.toggle('on',open);small.setAttribute('aria-expanded',open);notch.classList.toggle('paused',!playing);
+}
+const rest=()=>left>0?'timer':'media';
+function setOpen(v){clearTimeout(opening);clearTimeout(closing);if(open!==v){open=v;draw()}}
+function show(d){clearTimeout(back);clearInterval(show.t);demo=d;setOpen(false);
+  if(d==='volume'){level=30;show.t=setInterval(()=>{level=Math.min(80,level+10);small.querySelector('.lvl i')?.style.setProperty('width',level+'%');if(level>=80)clearInterval(show.t)},180)}
+  if(d==='lyrics'){line=0;show.t=setInterval(()=>{line++;draw()},1900)}
+  draw();back=setTimeout(()=>{clearInterval(show.t);demo=rest();draw()},d==='lyrics'?7800:3600)}
+notch.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(closing);opening=setTimeout(()=>setOpen(true),120)}});
+notch.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){clearTimeout(opening);closing=setTimeout(()=>setOpen(false),350)}});
+small.addEventListener('click',()=>{setOpen(true);$('.tabs [aria-selected=true]').focus({preventScroll:true})});
+addEventListener('pointerdown',e=>{if(open&&!notch.contains(e.target))setOpen(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&open){setOpen(false);small.focus({preventScroll:true})}});
+$$('[data-demo]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.demo)));
+$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.tab))}));
+$$('[data-min]').forEach(b=>b.addEventListener('click',()=>{left=b.dataset.min*60;demo=rest();$('#clock').textContent=mmss(left||300)}));
+$('#prev').addEventListener('click',()=>{pos=0;song()});
+$('#play').addEventListener('click',()=>{playing=!playing;$('#play').setAttribute('aria-label',playing?'Pause':'Play');$('#playicon').setAttribute('d',playing?'M7 5h4v14H7zM14 5h4v14h-4z':'M7 5v14l12-7z');draw()});
+const song=()=>{$('#at').textContent=mmss(pos);$('#seek').style.width=pos/214*100+'%'};
+const now=()=>$$('.now').forEach(t=>t.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+setInterval(()=>{now();if(playing){pos=(pos+1)%214;song()}if(left>0){left--;$('#clock').textContent=mmss(left);if(!left){demo='timer';setTimeout(()=>{demo='media';draw()},4000)}if(demo==='timer')draw()}},1000);
+now();song();draw();
+if(!/Windows/.test(navigator.userAgent))$('#mac').hidden=false;
+// Keep the version label right after each release. If GitHub cannot be reached, the number above stays.
+fetch('https://api.github.com/repos/Pranava77/WinNotch/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(/^v\d/.test(r?.tag_name))$$('.ver').forEach(v=>v.textContent=r.tag_name.slice(1))}).catch(()=>{});
+}
+</script>
+</body>
+</html>
