@@ -27,11 +27,6 @@ function Black($y, $name) {
     $image.Dispose()
     $n
 }
-function WaitFor([scriptblock]$test, $seconds) {
-    $clock = [Diagnostics.Stopwatch]::StartNew()
-    while ($clock.Elapsed.TotalSeconds -lt $seconds) { if (& $test) { return [Math]::Round($clock.Elapsed.TotalSeconds, 2) }; Start-Sleep -Milliseconds 50 }
-    $null
-}
 function Check($what, $ok, $detail) {
     Write-Host ("{0}  {1}  ({2})" -f ($ok ? 'pass' : 'FAIL'), $what, $detail)
     if (-not $ok) { $script:failures += $what }
@@ -42,7 +37,15 @@ function MoveTo($x, $y) { [Windows.Forms.Cursor]::Position = [Drawing.Point]::ne
 $back = [Windows.Forms.Form]@{ FormBorderStyle = 'Sizable'; StartPosition = 'Manual'; BackColor = 'White'; ShowInTaskbar = $false }
 $back.Bounds = [Drawing.Rectangle]::new($middle - 400, -40, 800, 500)
 function Pump($ms) { $end = [DateTime]::Now.AddMilliseconds($ms); while ([DateTime]::Now -lt $end) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 15 } }
-function PumpUntil([scriptblock]$test, $seconds) { WaitFor { [Windows.Forms.Application]::DoEvents(); & $test } $seconds }
+# Gives the seconds it took until the test was true, or nothing if it never was.
+function PumpUntil([scriptblock]$test, $seconds) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    while ($clock.Elapsed.TotalSeconds -lt $seconds) {
+        [Windows.Forms.Application]::DoEvents();
+        if (& $test) { return [Math]::Round($clock.Elapsed.TotalSeconds, 2) }
+        Start-Sleep -Milliseconds 50
+    }
+}
 
 MoveTo $middle ($screen.Height - 100)
 $back.Show(); $back.Activate(); Pump 500
