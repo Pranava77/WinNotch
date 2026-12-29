@@ -2,6 +2,15 @@
 
 A notch for Windows 11 that shows what is happening now and opens when you point at it.
 
+## Download
+
+**[Download WinNotch for Windows 11](https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe)** (64-bit, about 80 MB)
+
+This link always gets the newest version. Windows may warn about an unknown publisher, because the app is not code-signed
+yet: choose **More info**, then **Run anyway**. After that, WinNotch updates itself.
+
+See it in action on the [WinNotch website](https://pranava77.github.io/WinNotch/), or browse [all versions](https://github.com/Pranava77/WinNotch/releases).
+
 ## What it does
 
 | Feature | How it works |
