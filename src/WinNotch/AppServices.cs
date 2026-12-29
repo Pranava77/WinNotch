@@ -18,7 +18,8 @@ internal sealed class AppServices : IDisposable
         Brightness = new(ui, demo);
         Capture = new(ui);
         Lyrics = new(Media, () => Settings.Lyrics, demo);
-        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive);
+        Drop = new(ui);
+        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && Drop.Current is null);
         Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
     }
 
@@ -30,6 +31,7 @@ internal sealed class AppServices : IDisposable
     public LyricsService Lyrics { get; }
     public UpdateService Updates { get; }
     public Shelf Shelf { get; }
+    public DropService Drop { get; }
     public Countdown Timer { get; } = new();
     public ClipboardService Clipboard { get; } = new(new ClipboardHistory());
 
@@ -39,6 +41,7 @@ internal sealed class AppServices : IDisposable
         Volume.Start();
         Capture.Start();
         Brightness.Start(Settings.Display);
+        Drop.Start();
     }
 
     public void SaveSettings() => _store.Save(Settings);
@@ -46,6 +49,7 @@ internal sealed class AppServices : IDisposable
     public void Dispose()
     {
         Updates.Dispose();
+        Drop.Dispose();
         Capture.Dispose();
         Volume.Dispose();
         Brightness.Dispose();

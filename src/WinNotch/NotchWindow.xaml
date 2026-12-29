@@ -31,6 +31,14 @@
         <TextBlock x:Name="NoticeValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
         <TextBlock x:Name="NoticeText" Foreground="White" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
       </DockPanel>
+      <DockPanel x:Name="TransferPage" Margin="10,0,16,0">
+        <Grid Width="22" Height="22">
+          <v:ProgressRing x:Name="TransferRing" Thickness="2"/>
+          <Path x:Name="TransferIcon" Style="{StaticResource LineIcon}" TextElement.Foreground="White" LayoutTransform="0.5,0,0,0.5,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <TextBlock x:Name="TransferValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="12.5" VerticalAlignment="Center" Margin="10,0,0,0" Typography.NumeralAlignment="Tabular"/>
+        <TextBlock x:Name="TransferText" Foreground="White" FontSize="12.5" VerticalAlignment="Center" Margin="9,0,0,0"/>
+      </DockPanel>
       <DockPanel x:Name="TimerPage" Margin="12,0,14,0">
         <v:MiniRuler x:Name="TimerMarks" Width="58" Height="14"/>
         <TextBlock x:Name="TimerText" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"

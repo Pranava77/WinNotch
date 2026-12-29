@@ -90,6 +90,8 @@ internal static class Native
     [DllImport("user32")] public static extern bool UnregisterHotKey(IntPtr h, int id);
     [DllImport("user32")] public static extern bool AddClipboardFormatListener(IntPtr h);
     [DllImport("user32")] public static extern bool RemoveClipboardFormatListener(IntPtr h);
+    /// <summary>0x80000001 keeps the PC from falling asleep, until 0x80000000 from the same thread.</summary>
+    [DllImport("kernel32")] public static extern uint SetThreadExecutionState(uint flags);
     [DllImport("user32")] public static extern bool GetCursorPos(out POINT p);
     [DllImport("user32")] public static extern IntPtr CreatePopupMenu();
     [DllImport("user32", CharSet = CharSet.Unicode)] public static extern bool AppendMenuW(IntPtr menu, uint flags, IntPtr id, string? text);
@@ -105,6 +107,19 @@ internal static class Native
     [DllImport("dxva2")] public static extern bool DestroyPhysicalMonitor(IntPtr mon);
     [DllImport("dxva2")] public static extern bool GetMonitorBrightness(IntPtr mon, out uint min, out uint current, out uint max);
     [DllImport("dxva2")] public static extern bool SetMonitorBrightness(IntPtr mon, uint value);
+
+    [DllImport("shell32", CharSet = CharSet.Unicode, PreserveSig = false)]
+    private static extern string SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token);
+
+    /// <summary>The Downloads folder, also when it was moved to another drive.</summary>
+    public static string DownloadsFolder()
+    {
+        try { return SHGetKnownFolderPath(new("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero); }
+        catch (Exception e) when (e is COMException or System.IO.IOException)
+        {
+            return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        }
+    }
 
     public static string ClassName(IntPtr h)
     {

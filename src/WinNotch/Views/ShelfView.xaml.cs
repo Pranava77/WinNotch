@@ -6,25 +6,44 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using WinNotch.Core;
+using WinNotch.Core.Drop;
 using WinNotch.Services;
 
 namespace WinNotch.Views;
 
 public partial class ShelfView : UserControl
 {
+    private static readonly Brush Blue = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)), Grey = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x5E));
     private readonly Shelf _shelf;
+    private readonly DropService _drop;
+    private readonly DispatcherTimer _messageTimer = new() { Interval = TimeSpan.FromSeconds(6) };
+    private string? _message;
     private Point? _pressed;
 
     /// <summary>True while files are being dragged out, so the notch stays open.</summary>
     internal bool DraggingOut { get; private set; }
     internal event Action? DragFinished;
 
-    internal ShelfView(Shelf shelf)
+    internal ShelfView(Shelf shelf, DropService drop)
     {
         InitializeComponent();
-        _shelf = shelf;
+        (_shelf, _drop) = (shelf, drop);
         shelf.Changed += Refresh;
+        Ring.Stroke = Blue;
+        drop.Changed += () => { ShowMac(); ShowTransfer(); };
+        drop.Progressed += ShowTransfer;
+        drop.Ended += t =>
+        {
+            _message = t.State == TransferState.Failed ? t.Problem : t.State == TransferState.Cancelled ? "Cancelled" : t.Incoming ? $"{t.Label} is in Downloads" : $"Sent {t.Label}";
+            _messageTimer.Stop();
+            _messageTimer.Start();
+            ShowTransfer();
+        };
+        _messageTimer.Tick += (_, _) => { _messageTimer.Stop(); _message = null; ShowTransfer(); };
+        SendAll.Click += (_, _) => drop.Send([.. shelf.Paths]);
+        CancelTransfer.Click += (_, _) => drop.Cancel();
         ClearAll.Click += (_, _) => shelf.Clear();
         MakeDraggable(DragAll, () => [.. shelf.Paths]);
         Scroll.PreviewMouseWheel += (_, e) => { Scroll.ScrollToHorizontalOffset(Scroll.HorizontalOffset - e.Delta); e.Handled = true; };
@@ -35,11 +54,50 @@ public partial class ShelfView : UserControl
     {
         var n = _shelf.Paths.Count;
         Empty.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Filled.Visibility = n == 0 ? Visibility.Collapsed : Visibility.Visible;
-        Count.Text = n >= Shelf.Capacity ? $"{n} files, the shelf is full" : n == 1 ? "1 file" : $"{n} files";
+        Scroll.Visibility = n == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ShowMac();
+        ShowTransfer();
         Tiles.Children.Clear();
         foreach (var path in _shelf.Paths) Tiles.Children.Add(Tile(path));
     }
+
+    private void ShowMac()
+    {
+        SendAll.IsEnabled = _drop.Connected;
+        SendAll.Content = new TextBlock { Text = _drop.Connected ? $"Send to {_drop.MacName}" : $"{_drop.MacName} is not connected" };
+    }
+
+    private void ShowTransfer()
+    {
+        var (n, t) = (_shelf.Paths.Count, _drop.Current);
+        Count.Text = _message ?? (n >= Shelf.Capacity ? $"{n} files, the shelf is full" : n == 1 ? "1 file" : $"{n} files");
+        // With an empty shelf the bar has nothing to offer, but it still tells how the last transfer went.
+        FilesBar.Visibility = t is null && (n > 0 || _message is not null) ? Visibility.Visible : Visibility.Collapsed;
+        DragAll.Visibility = ClearAll.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SendAll.Visibility = n > 0 && _drop.MacName is not null ? Visibility.Visible : Visibility.Collapsed;
+        TransferBar.Visibility = t is null ? Visibility.Collapsed : Visibility.Visible;
+        if (t is null) return;
+        Ring.Value = t.Fraction;
+        TransferText.Text = $"{(t.Incoming ? "Receiving" : "Sending")} {t.Label}, {Format.Bytes(t.Done)} of {Format.Bytes(t.Total)}";
+    }
+
+    // ---- Dropping files in ----
+
+    /// <summary>With a paired Mac, offers two places to drop: the shelf on the left and the Mac on the right.</summary>
+    internal void ShowDropChoice(DragEventArgs e)
+    {
+        if (_drop.MacName is null) return;
+        DropChoice.Visibility = Visibility.Visible;
+        MacText.Text = _drop.Connected ? $"Send to {_drop.MacName}" : $"{_drop.MacName} is not connected";
+        MacChoice.Opacity = _drop.Connected ? 1 : 0.45;
+        var mac = DropsOnMac(e);
+        MacBox.Stroke = mac ? Blue : Grey;
+        KeepBox.Stroke = mac ? Grey : Blue;
+    }
+
+    internal void HideDropChoice() => DropChoice.Visibility = Visibility.Collapsed;
+
+    internal bool DropsOnMac(DragEventArgs e) => _drop.Connected && DropChoice.Visibility == Visibility.Visible && e.GetPosition(this).X > ActualWidth / 2;
 
     private Button Tile(string path)
     {
@@ -55,6 +113,14 @@ public partial class ShelfView : UserControl
         AutomationProperties.SetName(remove, $"Remove {name}");
         remove.Click += (_, e) => { e.Handled = true; _shelf.Remove(path); };
 
+        var send = new Button
+        {
+            Style = (Style)FindResource("IconButton"), Width = 22, Height = 22, HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top, Margin = new(-4, -4, 0, 0), Visibility = Visibility.Hidden,
+            Content = new System.Windows.Shapes.Path { Style = (Style)FindResource("LineIcon"), Data = (Geometry)FindResource("Up"), LayoutTransform = new ScaleTransform(0.6, 0.6) },
+        };
+        send.Click += (_, e) => { e.Handled = true; _drop.Send([path]); };
+
         var body = new Grid { Width = 78, Height = 80 };
         body.Children.Add(new StackPanel
         {
@@ -62,14 +128,22 @@ public partial class ShelfView : UserControl
             Children = { icon, new TextBlock { Text = name, FontSize = 11, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 6, 0, 0) } },
         });
         body.Children.Add(remove);
+        body.Children.Add(send);
         var tile = new Button
         {
             Style = (Style)FindResource("Chip"), Height = double.NaN, Padding = new(6, 4, 6, 4), Margin = new(0, 0, 8, 0),
             Content = body, ToolTip = path,
         };
         AutomationProperties.SetName(tile, name);
-        tile.MouseEnter += (_, _) => remove.Visibility = Visibility.Visible;
-        tile.MouseLeave += (_, _) => remove.Visibility = Visibility.Hidden;
+        tile.MouseEnter += (_, _) =>
+        {
+            remove.Visibility = Visibility.Visible;
+            if (!_drop.Connected) return;
+            send.Visibility = Visibility.Visible;
+            send.ToolTip = $"Send to {_drop.MacName}";
+            AutomationProperties.SetName(send, $"Send {name} to {_drop.MacName}");
+        };
+        tile.MouseLeave += (_, _) => remove.Visibility = send.Visibility = Visibility.Hidden;
         tile.MouseDoubleClick += (_, _) => Open(path);
         tile.KeyDown += (_, e) => { if (e.Key == Key.Delete) _shelf.Remove(path); else if (e.Key == Key.Enter) Open(path); };
         MakeDraggable(tile, () => [path]);

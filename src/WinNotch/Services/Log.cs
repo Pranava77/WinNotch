@@ -18,7 +18,9 @@ internal static class Log
 
     private static readonly Lock Gate = new();
 
-    public static void Error(string where, Exception e)
+    public static void Error(string where, Exception e) => Note($"{where}: {e}");
+
+    public static void Note(string text)
     {
         try
         {
@@ -27,7 +29,7 @@ internal static class Log
                 Directory.CreateDirectory(Folder);
                 var file = Path.Combine(Folder, "log.txt");
                 if (File.Exists(file) && new FileInfo(file).Length > 512 * 1024) File.Delete(file);
-                File.AppendAllText(file, $"{DateTime.Now:s} {where}: {e}{Environment.NewLine}");
+                File.AppendAllText(file, $"{DateTime.Now:s} {text}{Environment.NewLine}");
             }
         }
         catch (Exception x) when (x is IOException or UnauthorizedAccessException) { /* nowhere left to report to */ }

@@ -12,6 +12,14 @@ public static class Format
     public static string Mark(int minutes) =>
         minutes < 60 ? $"{minutes}" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60}:{minutes % 60:00}";
 
+    /// <summary>A file size the way Windows counts it: 512 KB, 3.4 MB.</summary>
+    public static string Bytes(long bytes)
+    {
+        if (bytes < 1024 * 1024) return $"{Math.Ceiling(bytes / 1024.0):0} KB";
+        double n = bytes / 1048576.0;
+        return n < 1000 ? $"{n:0.0} MB" : $"{n / 1024:0.00} GB";
+    }
+
     private static string Clock(long s) =>
         s >= 3600 ? $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}" : $"{s / 60}:{s % 60:00}";
 

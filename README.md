@@ -23,6 +23,7 @@ See it in action on the [WinNotch website](https://pranava77.github.io/WinNotch/
 | Lyrics | The current line, in time with the music. Off until you turn it on, because it sends each song's title, artist and length to [lrclib.net](https://lrclib.net) |
 | Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
+| Send to your Mac | Drop files on the notch and choose the Mac, or press Send on the shelf. Files from the Mac arrive in Downloads and on the shelf. Needs [Xotch](https://github.com/Pranava77/Xotch) on the Mac and both on the same network |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
 | Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
@@ -33,6 +34,18 @@ shortcut. Right-click the tray icon for Settings and Quit.
 
 `WinNotch.exe --demo` runs it with sample music, so you can look around without a player.
 
+## Connect your Mac
+
+1. On the Mac, open Xotch's settings, choose **Shelf & Clipboard**, and press **Connect a PC**.
+2. On the PC, open WinNotch's settings, find **Send files to your Mac**, and pick the Mac. If it is not listed, type the
+   address that Xotch shows.
+3. Check that both show the same six digits, and confirm on both.
+
+You do this once. After that they connect by themselves whenever both are awake on the same network. Files go straight
+from one computer to the other, encrypted, with no account and no server in between. Guest and office networks often stop
+computers from seeing each other, and then this does not work. The details are in
+[PROTOCOL.md](src/WinNotch.Core/Drop/PROTOCOL.md).
+
 ## Build it
 
 You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -40,7 +53,8 @@ You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 ```
 dotnet test tests/WinNotch.Core.Tests
 dotnet publish src/WinNotch -c Release -o dist/app
-pwsh tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke
+dotnet publish tests/WinNotch.Peer -c Release -o dist/peer
+pwsh tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke -Peer dist/peer/WinNotch.Peer.exe
 ```
 
 The app is `dist/app/WinNotch.exe`. The last line runs it, moves the mouse, and checks the screen. A copy built this way
@@ -48,7 +62,7 @@ does not update itself.
 
 ## Release a new version
 
-1. Change `<Version>` in `Directory.Build.props`, for example to `1.4.0`.
+1. Change `<Version>` in `Directory.Build.props`, for example to `1.5.0`.
 2. Merge it to `main`.
 
 GitHub then tests the app on Windows, builds the installer, and publishes it under Releases. Installed copies pick it up
@@ -63,9 +77,10 @@ The repository has to be public for updates to reach people, because installed c
 - `src/WinNotch/Services`: music, lyrics, volume, brightness, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
 - `docs/index.html`: the download page. Its button always gets the newest release
-- `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app
+- `src/WinNotch.Core/Drop`: sending files to a Mac, shared by the app and its tests
+- `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app. `WinNotch.Peer` stands in for the Mac
 
-Settings, shelf and error log are in `%LocalAppData%\WinNotch`.
+Settings, shelf, the paired Mac and error log are in `%LocalAppData%\WinNotch`.
 
 ## Credits
 
