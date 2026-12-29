@@ -17,6 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="../WinNotch.Core/WinNotch.Core.csproj" />
     <PackageReference Include="System.Management" Version="10.0.*" />
+    <!-- Mostly unused API definitions; precompiling them only doubles the download. -->
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
     <Resource Include="Assets/WinNotch.ico" />
   </ItemGroup>
 </Project>

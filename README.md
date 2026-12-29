@@ -30,6 +30,9 @@ dotnet publish src/WinNotch -c Release -o dist/app
 makensis -DVERSION=1.0.0 installer/WinNotch.nsi
 ```
 
+For the small installer, publish with `-p:SelfContained=false -o dist/app-small` and add `-DSMALL` to `makensis`.
+It needs the .NET 10 Desktop Runtime on the PC.
+
 The app is then `dist/app/WinNotch.exe` and the installer is in `dist`.
 
 ## Where things are

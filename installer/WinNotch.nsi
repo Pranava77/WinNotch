@@ -5,11 +5,19 @@ SetCompressor /SOLID lzma
 !ifndef VERSION
   !define VERSION "1.0.0"
 !endif
+; -DSMALL packs dist/app-small, which needs the .NET 10 Desktop Runtime on the PC.
+!ifdef SMALL
+  !define APP "app-small"
+  !define SUFFIX "-small"
+!else
+  !define APP "app"
+  !define SUFFIX ""
+!endif
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\WinNotch"
 !define RUN "Software\Microsoft\Windows\CurrentVersion\Run"
 
 Name "WinNotch"
-OutFile "..\dist\WinNotch-Setup-${VERSION}.exe"
+OutFile "..\dist\WinNotch-Setup-${VERSION}${SUFFIX}.exe"
 RequestExecutionLevel user
 ; Fixed folder on purpose: the uninstaller removes it whole, so it must never be a folder someone else uses.
 InstallDir "$LOCALAPPDATA\Programs\WinNotch"
@@ -50,7 +58,7 @@ Section
   !insertmacro CloseApp
   RMDir /r "$INSTDIR"
   SetOutPath "$INSTDIR"
-  File /r "..\dist\app\*.*"
+  File /r "..\dist\${APP}\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\WinNotch.lnk" "$INSTDIR\WinNotch.exe"
   WriteRegStr HKCU "${UNINST}" "DisplayName" "WinNotch"
