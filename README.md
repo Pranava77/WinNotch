@@ -124,7 +124,7 @@ The repository has to be public for updates to reach people, because installed c
 - `src/WinNotch.Core`: the rules with no Windows code in them, such as the timer, what to show when, and full-screen detection
 - `src/WinNotch/Services`: music, lyrics, sound, microphone, brightness, weather, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
-- `docs/index.html`: the download page. Its button always gets the newest release
+- `docs`: the website. `index.html`, `site.css` and `site.js`, with no build step. Its buttons always get the newest release. The design rules are in `docs/DESIGN.md`
 - `src/WinNotch.Core/Drop`: sending files to a Mac, shared by the app and its tests
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app. `WinNotch.Peer` stands in for the Mac
 
