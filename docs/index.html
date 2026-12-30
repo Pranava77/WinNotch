@@ -1,524 +1,489 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WinNotch for Windows</title>
-<meta name="description" content="A notch for Windows 11: music, lyrics, alerts, timers, a file shelf and clipboard history at the top of your screen.">
-<!-- Tailwind classes, compiled into the next block so the page loads nothing but its font. -->
-<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-1\/4{bottom:25%}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-1\/4{left:25%}.left-4{left:1rem}.right-1\/3{right:33.333333%}.right-4{right:1rem}.top-0{top:0}.top-1\/2{top:50%}.top-1\/4{top:25%}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:.25rem}.ml-3{margin-left:.75rem}.mr-auto{margin-right:auto}.mt-0{margin-top:0}.mt-10{margin-top:2.5rem}.mt-16{margin-top:4rem}.mt-2{margin-top:.5rem}.mt-20{margin-top:5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[16\/10\]{aspect-ratio:16/10}.\!h-40{height:10rem!important}.\!h-48{height:12rem!important}.h-1{height:.25rem}.h-12{height:3rem}.h-3{height:.75rem}.h-32{height:8rem}.h-4{height:1rem}.h-48{height:12rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-\[60\%\]{height:60%}.h-\[80\%\]{height:80%}.h-full{height:100%}.w-3{width:.75rem}.w-32{width:8rem}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-\[200px\]{width:200px}.w-\[2px\]{width:2px}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-5xl{max-width:64rem}.max-w-\[1440px\]{max-width:1440px}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.rotate-12{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-12{--tw-rotate:12deg}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1\.5{gap:.375rem}.gap-12{gap:3rem}.gap-16{gap:4rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.gap-x-12{-moz-column-gap:3rem;column-gap:3rem}.gap-x-8{-moz-column-gap:2rem;column-gap:2rem}.gap-y-10{row-gap:2.5rem}.gap-y-4{row-gap:1rem}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-white\/5>:not([hidden])~:not([hidden]){border-color:hsla(0,0%,100%,.05)}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[1px\]{border-radius:1px}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:.125rem}.rounded-xl{border-radius:.75rem}.rounded-b-md{border-bottom-right-radius:.375rem;border-bottom-left-radius:.375rem}.rounded-b-xl{border-bottom-right-radius:.75rem;border-bottom-left-radius:.75rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-8{border-width:8px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-\[\#333538\]{--tw-border-opacity:1;border-color:rgb(51 53 56/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.border-white\/5{border-color:hsla(0,0%,100%,.05)}.bg-\[\#00a4ef\]{--tw-bg-opacity:1;background-color:rgb(0 164 239/var(--tw-bg-opacity,1))}.bg-\[\#030807\]{--tw-bg-opacity:1;background-color:rgb(3 8 7/var(--tw-bg-opacity,1))}.bg-\[\#050f0e\]{--tw-bg-opacity:1;background-color:rgb(5 15 14/var(--tw-bg-opacity,1))}.bg-\[\#061210\]{--tw-bg-opacity:1;background-color:rgb(6 18 16/var(--tw-bg-opacity,1))}.bg-\[\#081a17\]{--tw-bg-opacity:1;background-color:rgb(8 26 23/var(--tw-bg-opacity,1))}.bg-\[\#091a18\]\/80{background-color:rgba(9,26,24,.8)}.bg-\[\#0b2421\]{--tw-bg-opacity:1;background-color:rgb(11 36 33/var(--tw-bg-opacity,1))}.bg-\[\#17747d\]{--tw-bg-opacity:1;background-color:rgb(23 116 125/var(--tw-bg-opacity,1))}.bg-\[\#1a1b1e\]{--tw-bg-opacity:1;background-color:rgb(26 27 30/var(--tw-bg-opacity,1))}.bg-\[\#333538\]{--tw-bg-opacity:1;background-color:rgb(51 53 56/var(--tw-bg-opacity,1))}.bg-\[\#3c5a99\]{--tw-bg-opacity:1;background-color:rgb(60 90 153/var(--tw-bg-opacity,1))}.bg-\[\#4a4c50\]{--tw-bg-opacity:1;background-color:rgb(74 76 80/var(--tw-bg-opacity,1))}.bg-\[\#4db6ac\]{--tw-bg-opacity:1;background-color:rgb(77 182 172/var(--tw-bg-opacity,1))}.bg-\[\#f3b63f\]{--tw-bg-opacity:1;background-color:rgb(243 182 63/var(--tw-bg-opacity,1))}.bg-\[\#ff5f45\]{--tw-bg-opacity:1;background-color:rgb(255 95 69/var(--tw-bg-opacity,1))}.bg-\[\#ff7a5c\]{--tw-bg-opacity:1;background-color:rgb(255 122 92/var(--tw-bg-opacity,1))}.bg-\[\#ffb74d\]{--tw-bg-opacity:1;background-color:rgb(255 183 77/var(--tw-bg-opacity,1))}.bg-\[\#ffd580\]{--tw-bg-opacity:1;background-color:rgb(255 213 128/var(--tw-bg-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-\[\#0a1c1a\]{--tw-gradient-from:#0a1c1a var(--tw-gradient-from-position);--tw-gradient-to:rgba(10,28,26,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-\[\#0f2e2a\]{--tw-gradient-from:#0f2e2a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,46,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-\[\#ff7a5c\]{--tw-gradient-from:#ff7a5c var(--tw-gradient-from-position);--tw-gradient-to:rgba(255,122,92,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-\[\#041512\]{--tw-gradient-to:#041512 var(--tw-gradient-to-position)}.to-\[\#061210\]{--tw-gradient-to:#061210 var(--tw-gradient-to-position)}.to-\[\#8a3ffc\]{--tw-gradient-to:#8a3ffc var(--tw-gradient-to-position)}.to-black\/30{--tw-gradient-to:rgba(0,0,0,.3) var(--tw-gradient-to-position)}.fill-none{fill:none}.stroke-\[\#30d158\]{stroke:#30d158}.stroke-\[\#ff5f45\]{stroke:#ff5f45}.stroke-current{stroke:currentColor}.stroke-2{stroke-width:2}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-24{padding-top:6rem;padding-bottom:6rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-16{padding-bottom:4rem}.pb-4{padding-bottom:1rem}.pt-10{padding-top:2.5rem}.pt-12{padding-top:3rem}.pt-32{padding-top:8rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.text-\[\#083b42\]{--tw-text-opacity:1;color:rgb(8 59 66/var(--tw-text-opacity,1))}.text-\[\#10201f\]{--tw-text-opacity:1;color:rgb(16 32 31/var(--tw-text-opacity,1))}.text-\[\#17747d\]{--tw-text-opacity:1;color:rgb(23 116 125/var(--tw-text-opacity,1))}.text-\[\#260601\]{--tw-text-opacity:1;color:rgb(38 6 1/var(--tw-text-opacity,1))}.text-\[\#3a0c03\]{--tw-text-opacity:1;color:rgb(58 12 3/var(--tw-text-opacity,1))}.text-\[\#3d2700\]{--tw-text-opacity:1;color:rgb(61 39 0/var(--tw-text-opacity,1))}.text-\[\#8fd0dc\]{--tw-text-opacity:1;color:rgb(143 208 220/var(--tw-text-opacity,1))}.text-\[\#9dbdba\]{--tw-text-opacity:1;color:rgb(157 189 186/var(--tw-text-opacity,1))}.text-\[\#a1a1a6\]{--tw-text-opacity:1;color:rgb(161 161 166/var(--tw-text-opacity,1))}.text-\[\#bfe6ea\]{--tw-text-opacity:1;color:rgb(191 230 234/var(--tw-text-opacity,1))}.text-\[\#ff5f45\]{--tw-text-opacity:1;color:rgb(255 95 69/var(--tw-text-opacity,1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/60{color:hsla(0,0%,100%,.6)}.text-white\/90{color:hsla(0,0%,100%,.9)}.underline-offset-4{text-underline-offset:4px}.opacity-30{opacity:.3}.opacity-40{opacity:.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-\[0_3px_0_\#c43a24\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_3px_0_\#c43a24\]{--tw-shadow:0 3px 0 #c43a24;--tw-shadow-colored:0 3px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#c43a24\]{--tw-shadow:0 4px 0 #c43a24;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.shadow-\[0_4px_0_\#c43a24\],.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur-3xl{--tw-blur:blur(64px)}.blur-3xl,.blur-\[100px\]{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[100px\]{--tw-blur:blur(100px)}.blur-\[80px\]{--tw-blur:blur(80px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.\[counter-increment\:s\]{counter-increment:s}.\[counter-reset\:s\]{counter-reset:s}.before\:content-\[counter\(s\)\]:before{--tw-content:counter(s);content:var(--tw-content)}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-\[\#ff7a5c\]:hover{--tw-bg-opacity:1;background-color:rgb(255 122 92/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:\!h-48{height:12rem!important}.md\:\!h-64{height:16rem!important}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:gap-16{gap:4rem}.lg\:gap-24{gap:6rem}.lg\:text-6xl{font-size:3.75rem;line-height:1}}</style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
-<style>
-:root{--spring:cubic-bezier(.25,1.35,.4,1)}
-body{font-family:'Onest',sans-serif;overflow-x:clip}
-
-/* The notch */
-#notch{position:fixed;z-index:50;top:0;left:50%;width:var(--w,256px);max-width:calc(100vw - 36px);height:var(--h,34px);transform:translateX(-50%);background:#000;color:#fff;border-radius:0 0 var(--r,16px) var(--r,16px);transition:width .5s var(--spring),height .5s var(--spring),border-radius .4s,transform .4s;font-size:13px;line-height:1.3;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
-#notch::before,#notch::after,.pill::before,.pill::after{content:"";position:absolute;top:0;width:10px;height:10px;background:radial-gradient(circle at 0 100%,#0000 9.5px,#000 10px)}
-#notch::before,.pill::before{left:-10px}#notch::after,.pill::after{right:-10px;transform:scaleX(-1)}
-#notch>*{position:absolute;inset:0;overflow:hidden;border-radius:inherit;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-#notch>.on{opacity:1;visibility:visible;transition-delay:.12s}
-#small{display:flex;align-items:center;width:100%;text-align:left;background:none;border:none;color:inherit;cursor:pointer}
-.row{display:flex;align-items:center;gap:10px;width:100%;padding:0 14px;white-space:nowrap}
-.row b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.row .end{margin-left:auto;color:#a1a1a6;font-variant-numeric:tabular-nums}
-:root{--faces:url(data:image/webp;base64,UklGRqZYAABXRUJQVlA4WAoAAAAQAAAADwMAbwAAQUxQSKElAAAB/yckSPD/eGtEpO4TsmzbrdsG9wAybV95/gMmwCR9/kb0fwLiD/6oPiKyKiLz+Wt8IkIR/BLOjAGVKk13axN0qYjUJFWlKr5Zkg5Ukalob4ykF2xASckAIlJ0sKQEhkxVTblVB5QENIGtBQeW8jpYGIbAVh09V8WYXQ3CnjJtilW1BWB7CpDs6AHrgYY7n+vFZEu6NNhyTbYf19MVB2tB9C+Q62gtPIAENEDHFulczqoGsAEfsPy4pwWLoQrAmV0VUmZTVZvubF5O2y83UZeNHGMBn08O2F4m2CIkK0JdBDBEFVt2Vdl2EbYVh7YVh7KlGN+S9IxZkmqI8FGEbcX41u7p3nwd3LeuSe10b7q6t9pPd3nzsLr38GXp6KtqP91Xl3a7+w9kOA7YNm7I/ceORVA52m9EMHDbSMos5+4CnkHwCMni5pc0SqU2yD77h9UXQKW96CH+mVFHIriqVnH6lzFzMV3upPCoZWk//VR1LAzcCcLtbR170Xvqb4hknjaODGxz0ZiXwUX09ZEgKvyEBtMmnO+Uu7Nhl4vyEXitQorfFyWPKLg1Zs/fYQjSE2KrcK+QtsKFvkl09dfpQfSqqRr/pckbtm3L5ETbtu3HeVV1d9wTJLi7DM49Awz3AOOG27i7uzGu9z3YuPPc2I2O4K5z424hQyCKJHRIurvqOs/jR11d3bnOgvvxiYgJwCPbtmvbino/96I1JoErLSyoAGWjFFSAusisRVpp6nz3DGPNNZc4L76yImIC+KfaFax2Vtj/dmbHAAu1CgLsfxtSr+iKOf+6E5jVxgzb8/AdUE/yGxVmBhbAeoyYc/Kdqy4+gCTVQ4lX/+h39164F9aLXmRVO+o9+p9dSkCIDCTUU9weXWYDr7361Z94OdFqECL7vH//Camv719W8t9A+RpX/i/7P/vXp3Y+/farDkO9RCOnQoox2mFvmYF0SvS/+pW0Y5HSDF9jL/2+8PoFSzt+/uRf/rr4xymf2u3AvwwdjPUQu/DaRlRQiLE4aGfSIWf7A/qiB1FgGz/g/9Pri64bdOLnz9jnG2XUJj+kVfplV6qHhNZXo1FZRLbci5yQs+8uxALAlGYuGQ4vXsonBAu2ThSEWU768qSsS63y+VWw7gp291RQullfeeBdk1A3CkEZ2bWnhrIKLPZt/Ba3yZk/yUWnwIPfi79oZSvRGTR+ATCwcXDwhhdh1YleXNixU1A/CwIU1NWgAAOs3P7Cgi4VAJQPX3igmUZDJT//LlOFYOrKm7Noi04XWJhzE8pFrZ9kysKe4I2n/+kL24HGK7D+Jy+47uf7ohc7vQjFLy6AfBbEpMN2A8Jo4ooVs5IBhPYBx3kYRQaTX3XMDCyXwMej6FbiZ9+dVAYbxembBka1BHHCY4MhDx+AFaqVFQAhh74x7Tx391XfbEh7Akc+5e7e+hShJfKiKoLp2xEFAvLMwug9TPXiYGOvPh5qSwH0xaQZV/vglcdPQFaFLfnGKclF51GNpCpFZn/hweR/X598/vT20QKnGDYH+fyd/ZmHV0XUIWv1MaoAInEwmbrPagyuAVPyesgiFHO3mRYtA9WFWzmJFvKG/sfbosZDzJ3HiMkLvf13oUrgiC9gJEYNycfHFCPVQWMD1Uy8uEsiOdWS8FTRIwO/8JGGcfv3zkFVBH7krVaMMG+mUy2Kt3xiS8r2wJ/faMpD9nsEtQjjgjXquOKVpMcu358koBh5DK+QqbH9xKgXkPq/fpBGHrzmsgXIUg1MkWK/Qy+//babjk+qX9d54RFSAXi7/5QPB43NWR2iBUTUC/thFZWinHZDiGxy0C5zwprHb7t+NTYeUmKTd2w/t6/1j79ftzJqHHqkNC76mZEUAcKsKQ1aQyvXApg89YrAwa2WkbzJBV8EVUh8O/pIi6E+VCHY5egtacko+04kZCFm/I4HzULcARTx1PcNNQPvfudMRMGtqKopNptHFvErOLPhuUt/f0UkrCtZZIO3Hr1b44ANBrb9w0FuGYnzy+BUtvs+ThiTs2itBAiPjUsaXb2mpa0/9aaZdKZHz/rZUo1DYqcvf/cTVC48c300DuoFhVAYi8I+ZSGLUGyz8+6bz19vgojtlcufXPBfDywAU+wN1rzJWwFI3nh2b1IFMg652/22FYhORfbclbYMSOGhSSgHY79fPtUZAdyG7iPC7rfISbG524YEdlppzpjKqdvkYOWmh5TInQbc8IvzMOtGNqYAm737mI2IsYw+wieMfKOuvamRqFQivQIbg9s9y00S4JCK1xOyUojv/u4MWm4OVrDwQ4yjDj18Ni3AsQZHbUtPEpoKNobPboiEHQ9/1ZZTGePye8/5y2KkXhA4LLUjlWVj5g7B1QHG5B8cO4RT3dhhcsKoTMXxhBwC73l80A+Qisdumz03Lj35uNIoSma1Q/PWIjFW4WxHhvI30mokgScV3PYGCKqSwEJXZkz6xAfm0pLJZIXvv2WybKz8votK4am4c7LUnZ6+iOQOOBAbZ2JZBb73GUYKUZliX3t71J0otpnsrVBQ6SXzNhyH/AUnXHbPxa/DelhIPuHoY/ftw0uQKhx3K2D5DX+4iGD5GX/ykVHwkvl9VCo0BOZUN+ZRGqPGxp+lHAq+weqAseiu+fGZpXuKymUPvWc147tVDs4rXIwaven/sSNSh2DKFmBBowQ4/K6dvW1Gpcqpe6N8/npeUXZB6R8kdGWcMWTOKIIV66OMjC+d1DKjUw5EGmtIXYVymFYQXZo3n8N7jEL4mXd+mdCrVKAjP7U7MUmia+GRBlz0PQi5iS2eS+VokFAyZ9TC6HQpkOj6hZ2xDAJ/BHvz1ySMRKVx3u2nplGcObApfp3izPWQj4LHtg9+JhCwggEd+txvXgYohCACm5zj3jYJQEKwJ9maf3ZVwwEBOJ7umyx1dftfQ0KMlvy9hHwCryiTCXUADklrb6bbwG0gAFU5aOlt8t5ifMaHhkeGRvx4Qm+S2P27B9Mm0K0c0ekeQxj55UxCZgWf8VbsRmKoLcQmP/zRu3cAdajVxlQlHKL/gKJ+UvNmNqdS4FaF+Uk7Ue0EHIRYb1LytpA2bqXQDXHE/dz1Mdjjtqv/5r72Pw+fJQBx+FJvtQ0xutiGlEtY8FklRndU+pGELoyThsypdEAxnZ2R1Hedt4MY3YFUXHaXpVGkGU80E4CjCiTnjKXmvcTY9YV2qyzLVrlia1kvMvjoqqltGd13gUMM/uDBBOUkFVd0qMKpXBwJ+pK7r77kdUiu9kKcatGR/PYJUu3waQVmxeHtQT/SlvnUGWQ4f0IU3YcWO27MLru/+dXQ8iLwjwcX3fPw3IHd5+HG6vyJrkycgxzQKOK8I3gXgZNDoquntp0SlYv5Qfu332gLeHngrSFVWfsjhuWQjpsX1UO8ceeZRQJEu++37yi894g5L5+aPt4wCJmANKBk8z2Jysnn7+oBUToE/o3+4UP/0lLD+PmH20V5+Fn//z6BAI+03dZutZNPCciyXCv6B1D9NsYZq2D2j3acREsEPKkAyocPIxpjFVOnkqnSrD1kEl1a2m/nFEYRc59sjAYEfLNNqJcdOFxOW4Cy+d3P0+Wt789JkhSKG7wG6xkW2nxyacMF4HpuG9pmvYYJG1OaApGwRYB2Y9OCnHjFjJKx5v3f/7YA/npY26Iaf3hPa5Mb5ukkCFD270+OE/SE9ALqNhfwvn4yXI+ulU5jOm0C1Z5cthNujMPEWSgPY/P5SXStcuJrGb3gWMYYyglb1qyrOGlvDDsgpOKWI9abP7U/tNY+9+jcS94zGTOAv5KeqZIZB99pjOrhmsPmENVjJk8GIWPoW41xgtMvlA0cQNcK4OM/Fk18aPrhSVA2v/3FM45pPZhKKfbBaycfiADJJPTNYJFByjQafahuYQrqyBDwDlRKjDEynkrFZLLdpDEWjANJowRODWV3xNmIXMXmG7pIJwIorpphVK5tTZG2g6Rt+6N6giW2+fy3Xo1Gw8MB3zxpJ5L1DkMTQKIOZhOSBBObpkyUmtsjNNo0dCYA16rvfb3JKDIXu0xIqhs0CQclm5oeAhn203VShejwbmxcwBoZkRij2GkTVxXFLY00BsTMjNabFEU3IJ2WkncoKLF35kx6orw45J1bUya6jW02Pvr1TVevMFaMgNNlJJsqE4ME5YGvtyGi+4CShKkDPLhXIDjz9TYlA1EKBGxYEaQOO+Uph6LCh9AVnV4lnC7TcGQol2ngY4kzdsUqxFYvBB8LTK+fs8ly6kRQKV1UO5rYEkUD9QLWO2y6jxDoPljLJx+0MT1SFh5kDNACLFI5xgcp8jC2mNtmHBO6dlQRkFmaulEO0QQEMCzLalYEscTrpwpJWxLdCEBdNB3c8TycKYixRrZFFYHDnXGcXL+m05kQAAkHexAj3gtmb0UrGCAk8ApQaLP1rB4R+A4Cd/dKwrJhFIDc1uxPyAI2k2tMUguvGOekDevntAIgpaQje9MDtdtk6BVjFdXOugE8km0fXQYBwdZ4RcHXvRyHkI3zfJLTlabAEeBFQtsZWkP+zqqAjE5R6VUg0LN4HvaMQ5MQ9awA9/unmfJYn3FMCtHpHcI1Z0O8bsY2z4uctWZ1DsOjJY3gEDp9G6mVT9nNVMy1VOFszM4XsjG2X5lKwEkGIZx2lq40z0329HJGNVVb7pgmZed2w/3hIyybIzjXrcKzmIXAx3DtZGov5i6Qj5YqeMAqIYDz/LPkNhnEK0I/EpouyNStvToXMYiPwTFm9LklU0q2/risRJmg5h2pDYLFjSngDhe5h9U34aPM7RD/DSGLtvPCOWKnkC2ZqPwjyiAMUBm32crCQAZq3Izj4M5cjlpAcMdZNGjXwTLGKITTDVjzHJ4HrAJ1h8PkgmQJMTATU2XiLMFzCXzTWwigpOGKzrQwvxjPzfhLy+jWYbGV3kzIDJ2xMqRNZAMTYnHxTRbrBwZIzjSVjTKVLdGH143Ab3G6lp0BZ2BRivsR9y9E3d3pxHluFdk+hRh7oxneecITF1yQGgXrxqNka2w9GMP9Mdxyk/Jr3tqIXe1s+a39yitpwRkGuiNuAQf30PoBWTrjKkBwNkqZpMiz4MMI3EeR7c7E1u3k+NRI8LGYNVdwtmhInsujbUvuFTqxNfF1L4f/PHbEgWSwSnh+AZ4LgdP9mStSJcRd7R8PW26BfVrmY3KhLOMrCFk5/z4YAF1qx9402jk3W8ogjilB2RiQkDB1hlHtjL2j0aUcCmNmKaz+O35dWPGcMdawKhsFHGcBRp6JBUuCM7qDfM4fP7U6tu0tP/5MkzEQ6qceezIj0/xn36vMYidYYQGBFK4/N0QyN04OiXUUW346lpOHx36uSM0d3O2F74ray1p8DBC2K6Uyrqb+YtLDIY0mh8Nq4u8LlYGWLsbHsr5DwAEeIle3FXe7gzsy94lv/cFRNL185+Wb+wMgYRpuHAr5BL4fPwkkjA7sIRWguNc7YsjBFtMWNnxsq7H0RXNQRoTvLwrRHW8wPWL4xX2N2sEzgI9hDKZlEEgKcHgqAwKXEStkY8CWTtRBnNO2DGzk7jHkAgVwwNID2SAuE5UdUrttIGvs4zh03/wv5Bt4i7cfJKFrkaI9EeQTf7pntAzaxgEtsc5iOx5KyMf4zA/MwcPt7sRi4fcJ9VsB4FU2IECcoDRlDP54BlGfXH+5UsfJFAm11MkemfBLxeuAW8FHUTaagB0pgFQsfpCUi3HpYOEdGwXJQDI4yEnFg5NRLpY2/akjaKsMu0XwVNxz4CrVTjvyXfm0zQlE24d8xaSNB+V0Sq4C3MMDXyHU7gk3QMVoIRAAq6lDIHhY9RheO9fSY5/u8PGxwmGj27L3Dpnf59y4NnQIkB1ICEIKZMZtS81zISy8QglJINHgZKwCB+dHBLL1L6/fNiCoQ6qwV5C6bHz/s/XrO3vzsa1r7EzKxTRz7ylBdC9ZccgWSAWfJ9TLWbgyODhW0g4bFUASTzyu1I13iGdTAHAH14AMZA9uPE+GrscfsI7XvAqRbzw9GtUC+yo9rNoa5WJpj2PKwFyAZNgvU/c1eyfLSHFgPs8LxOb9nolC40yGnXV9hIgfjdVLT/xDjnjFW9pG/YeexTu6DBIb9QYFcFYNk/vC8NUkJwGyJBCLbPBi7dV4PtGu+FuIVchuwTti88cEstUH+5IqQjPgrpCkot38IcoIpg+QC2DeTJRH4AQ3Rk9hlqTlEik9OU+qlY1cg1NvHczPp/aOhNN9GGMjQ51UIvP+iXgbzvnDhTtbBZDtya552FI+iO+OKHmx21Cn5qMny8biNZY2eLUHKk0mAghZk34MD0+Mykc+t5XoukWhNGXDXCzc7N5FHTYBAekLnBH/AEWdcM5tG+im8hn+fqNSzZzAuIaDKZBuCLktce9ic1UunFQJrimNjKPd+NsicjiFK35yVSBXscfsqKrgZNmOHQfYjYxgopcddU0BxcbsTMQOg2lsGxuE1YpWOgerVQq3XBsitU+4a03hNWPIqyR1pAIMAqnSaFvlEHKZ2HGjJC/koFmgc29LOeH2ub800iEQx4sfXFyQ8Z44o4c0AhbSlaYDsbEnltOJRMAJWZvqxOBZBN7kbWoowT2Vbb+3H9UpxPnrJ9UuvMW3vb8dVCfX4NNUOggRlsPULXgF4r//08uMfRtRlNmTQSSd0XjZzKS8nr9ffgwETMPzcXYFECqIRQBkLmm48jI8Gyt32z42B4uD1n7LK1LIoeDj3qrD6dJXblarIm7x1+2S1S0AjdM+HINqZKvvp1ExSj9D2Bdwhvt5WL0Se9BlCu3Vgj13lRvuQFZKzT1dZxzwJC4j5GKaNB8hBBRQAWSqtAULp3qTEJWLOLYvCRL2BxzkOgblAOvja0I2mU1Kk+Zi9SnwnXC/AO6BVKcPfeTqe/GOrJUdcKGs4m1/OBLVSmnazmgULcA9GbQC3PbDslq6cyNxo+PhkStMuTDQj0SXYVHBmcWYUCkmTCTbZPu4uNN4WX9UFgPUWMgeUJP6Fuz0TggEh9xCAJI2IHkNp7xyn0tCAiRkLWw3VenzcV0Do17aZos4imBV2uvqBPazlJGNtOZ60A1Izu8I2RQBZ/xltJIi9EPIRj5rvjohpyRmzfE8RuqEAcwOb+N1EQcvRQSpTSuFk6Q1n9738BYPQw+wLt0X+omfF+rmBxajzUMAqV1qmu++SbJ8uH8jo9tsiQWk4sk5KJfk4FVJcGFxmCrgHe1WPsyYgAA5KzonTSHPxeiiUTa6jTxXm8C/JocAmiKkU8dqWR0i8bgFLinxLiQL6biwPuInEupkTDkCMa4yd9COFmrPfh0N5WLtJ+cmVYXjnvQuiky08jm6T9IJFhY4ZCjlOCvXKpdKBzIRyAaEg3smDyVb0RMRzBoseYq6Bg554FkLtHBHnTWQa9V9n8NbdP2tRaIzA5ieLbdlaKdHp6PaKBCP3qUVurJQVgWdzY33NMEy0SNNS3TrFhuxuECWB9Z6DMcdEjC0w9xiDH33Bzx4Js7SVRVNd4Tq1c/hGUTuWh6ycDbIzui3vWBeE4yN7vGZUAfZHCAbcC06bNcHl4bWdxBdCkg6c5UlSSu2/P0UtYGNj/hcMta5yF5rb/e7/SeSp6UbZgZGD5sDVnlj6VyUB/ydyoAEsAhgY7/pepxc7Pm7vcPZdpH8seWWg9uSG3hetFu6GFFT2cAlTlv2BpC9ydYs8XHLX34RWqlKpmZiA3ApQJy1h+JFkuohNvnSTzf+2GlF6k5xCVlWINkzx1z5vZ8d0a8cwuo7JqYujnoFpFcSauXMuWI4AEEpgwpyo9uKa0m5IC4Wzp26OIkcxa896eW+snH3n5XqYnzDR7Ah9yfu4BIZ2N37i6pmeEV3f2IONaHvyAOaP7hQjOG4RR2nXXMXc07YCeXw8CJ15Z4M0w//vNWrKW/8qD8CCLyjlCtVzvkmIp8088tI4OtEIPmn5iXLwzlcqTu8Lfb97g+RS40dBtslafTjHUXr6FdhNWnMsAUP4N2FqTekysMllww+NLs2AWg2N3NGTeWO4ARwEK44cdayJogcw+Xt4OrIgFu6qp9DMTavwPyAA9pWhTTBFV1zCOlN27rlg/khm7blvm4AK9c/2Ml2YBJ93eFd3hz+BfcGfu4jCbJFAKvsc0S4PNQDBo8+bN+rLHZkMpUxp6aJf2OXzamvTKk1KO+Qe4vKsIo+jBwD5TzAnXlyBN7K548gjOlW540hCXDWra6A2jMOdZH35jjr2t3ZFuWTWlc9493dncJNX+Wqbw8PDYdpwEZfsgtaJRcE1YRbL1mxE+ogPdmo++DGQK2l8sRtBoMjOauDKworfnIugRyNg17TAFFjSx95K6qRHTF9DzoQoO6aCoEM8PJ+8hIYRVpHyRBZF3HHWVFd5Salz/J+kQh7HL70LSThsL3M3MOaD62cTm0axUBjlDrV9bc2LdRINE9+9eGnFUmAeGBdwLX2je+48Q1YBmLTxX3JJGldpJIMpHYa3A5lgdLMKSRqKu0p/UlkLlaOGGkdpFTEEVBOll7+3hjQLFwcm3d58CIo2D9+yJgjWXCG2jPSJUZt27E1lNIoCVPXHGxYKDiQ4qUYNbaBnyw58tFfrQwOIJel4kxuv/z8N2L1C/zY28Y6DtOQIcYR/wlFfRZFaxXmoHUkCqRIgeHojK5cPHH/vTQofU9UwT3/hTt5+ycbCWF1tTiFwF12hD+ZeqAfklRy9/mhqA8WH7ciFeG8ExEUQE4ifI+iRmKPY75jxYKTrey4NQOSGit/rsZjU9/bpxw+tEo+imvJ4CRAhrI99GFCJsDQMhrJcT+CQBjzLFgaGV1ImYBx42m3UzT2GHedfg0i8xD/5dVlEC8Ym/fdp3iXsfdwUshJW9J0XE/EUCPnjw/8ZOgxjClcs8Kq7R4Gf3Dw9qhGUBA82o9va7YvmrrZ5wnDAQL1FxPvD2mU9dBXgUBq+6KpKB+evvJZhQQ5AgQgH9/mH5evZXR3QLngDP/Ht85cTTa0/3bmxWvpiccXCSC3oW8TaiamPfz+LC62gfctuQWrETB94O5J7QpRKeamkO0pxrbf0TTqLmBsfIvXSR1RzAAiEhkah3m0cQMLAWWUiMX5B2L5KLb+1VqPI2ZofBzkQIztlvuK762PabTcFYATNLZof37TWWtDWjfeYWmDQ9wApFo5b5BTd9muVyEcqUZSRSL53ZPNuVrw/p1aIfloolsJstkRZTuO+FspVLfSmH4+RawN4LF/zXIS4GRZ8FlPVAcwkzhMRebiJLZE+UCAvc5d48Qk09hCdfJWdF/271tAoIeqYbOXFGkscLP6FOmJvvsGEQF4bQTsvX6y2hFYeVxEiNrLrHXYeilwudnACSQLrvEAOZnc1/rvLIg8Dd3aNqLXxFMj3H0fJrIt+EYZRyklRekEWfTYR94WYI+T3rAjEF02hjK5Cnz4yg9vCIXRU8W0ZxmzWE7p9EYx30zgzroWvKpkymZkWfCuSSNDovbO8sSrcWpvbDqDh1crJQGilg4kbzz5e//VgESuZn7rjRRFjL7OPNEIT/3yJ+DkGzjB+6t8iFgIyPZmeBLvwheAEGDiPgfsu91ciNLYDBbe+bGdAwSjx4qZA1VqJCY6PXRoyJI7+BkBvKNsri1QFkrFBH70ELFmkcXvWzOMq34Yz166/yeeplm6QDVwIKUmV2w3780gMhbXfeeM52koeVdZczMt/Lefj5C3mPP7O5Q6KqWZHRbui87/K6kLPGVDZ2BFCWy63TZv2D8J4R0WbufedN99y4BCjFmgvIzN5rg6unU2QD2Epashsa4LnKjilifJNpV/nn3OTCy61yYG7MaZ55LIdPlHbnzg7FX9ISYHzeKm5E6DR046A5DI2hUv+96Pbm6JbkPXAbmtvu53v4ci5QXGyYrujoa2bE/hh29+Bu/mtDhblYyS5n++th0YNUVsfP+z0AgmenDg1VPLCscJbIqvI71JPH4TDY9+gUcV/OqzKBuMq555/nYKj14Ljx64ZeXInRi5BgWW/+6GcnIRugm7Bdx95q+flimQu1vg3m+/fJl5F+up+Ms7HoVAJPdg1z4bEjVO7Lm/mNF18MhJ4esd/sGtRgDkHRjGvv86+YLVJnqSPoNTKVNj82bSOsKLgIfPuZNG4wLBjd+8hES+LhmLzn+Ihq27JNbg7397DgPPJkVPgZPee+qDbaNTxoAtB+Q++PTN51+1mhDphR69j4NnlXSdBdjglqebMZKroCoIC78XiMnr8gzhO48rdiOKLyHn2M9vOzQUAEcQDEYQJxW3fQfUkzgDVWUmNp7DOro9iYtOOmsVAV0xFQaev+K3V7bMyTo6xiX/fr0HrSt4lDeechXBSWRuBTDj060YaQYQIqE6fW0CUIjx1PsgcMKfn+nZyPB8v3+2iVxltDA0fhrdWxHQOvNUwF/eHlJaqLykfOLn35bWWgg7n/nhx5uaqOcoxEm3/+rTQwICGUh26OXNdg+BALz1r8Sw38XRZ0OI5B9Au/w2lloFN3gKZ+wUINAT1bB/fbxdChEMdQxNZ+2HQ0OMr3qfsfVzz+eDgIVhhU/+B0I+Sv/g4+72GE1yjZMjIKUGt/xwWGRqAfgCYuDjR6ymwAWCEMREiHm62c6Geoy5c8KvHwhEygCxcfb7VmK9BDWa/OOPn9gpXpGKx7aPVjq9UA0Ouq1dUoet7ix4M4XokYHPeDsCRNpCJsTGbzDGixcMusj/7x2QqR0gQMtPIPQGGUz/0ZoJtDFpDAHUgScarDz5e2tR2oK8pPTq402iMhIQgUQgZlFfn/eYorS3vnv/JtIeSMXCM04nqYcYHPCDJ0eTLfnUWYTYEwj80UfiENnslM0LMfJ0A+KVK9JTSjPruj39rn6jdwaO8eH3AJmtDu34xAayTKAHoYDd3/f6ORCl3tSTBVhx9mkPUjhdeWFNfeN8Y1Tph3Lx0pEWvVT4Lt85lOTuwAOLXm2unmH0fa/19n8ewYvi7I8st9QTpMmfGI6hdBbAmfPVqaZMdiqE02L7wdQAVoIDJPuZBY2DpCykmQ+OrH4DZG8Y1w769wnZrCvApoe8Zs85+BaDZTdf+deFFNH5TKo5c/vJAnXIaoY89dSSwaTeYfC5z01tKQC2wAFSam702g1RjzA2uCg9rZSSyvTwNOO+d90WYk+wvt+l0qpp6KZwUS8JfNVbkTECsupAbHybMB7kEXjf6sXLADmybMkzD2yEegWYImyw+VHvez6K4MTD/ScvvW0JBE/0Siv6++b0BeHjQwAXP/nk0yNSr5D1/frYGAs6t0BqsWU/vVHMPm/Fg49IKZA90J626F33WS8InOKtCGALW5SNPxJ6ReDAVqusgiAQl4jtg7AxSELkKKaf9+i9DwBxS7B44P77Hn0X1jtARtz+P7YnQ+ApGUhrT/4yZtHpmbJCcUIzsG6XLF68/IXoPUIWfnfiSBCAAbCBV6BEX8J7gJj03Tuvv+kmStklB5UDj35pgfILHBKHy5JwNvrrCL1B1n+rD7VahdRb/IY+U3f5ikMvvfqqqzl+9dVXXXf6HNRDsLTrX+etfTCRSq7+P709JXqnBO2hZoHQOsjiJUtXrBpK6g2Bb/pgQaVk08hIy59ZJc+PviPPPue8886riJyMxc2/JHvZlNtaq9euReKGoFHat02WeoKl95y62qiUA6zc8/hfWW/w6dNvipYGt2SCHO18dewh8jnn7bS6EdUhBxBw8HLmZ062nmIWiscDOeruMcboPcHab5m35OGM9EKzPeNPH4zKrtj2tXMl6prWXLmwlZvFo7d+JoAQXAnMiNscf1qIPUBMO3u7kSrZnSH1HTVjpbwXNGYvXqxkw2GXD0+d+XQPMb524mCBcAARmik8/7Y16h0IIeW0447TCxXXe90jxYMGieAGUvGRyy03zdpliwn1cW8tKlfHvBRnHLasZaNgL3SS+g6b+aw8P0uv/qpEHfCp+11s5C/rj0vWuHGjp9bI5L7eId/me9OSAHV060Dqu3AJ6h0vwgfd/GgfTSHs6rv561F5hcbcjaf2mSBCBiGSPaTy+b6y9LzYZ8piqCArQBowYa+/kr8YeP+ByapOp7DdxDU9wBpavbIlVcQzKbUH1a+eQXjdm4MAHxfXEoZeuvkG/VcX3Dp4xmrPyixMnTahYdQ2lUMWontOTN1sKQKQaexMAzhbTluVH77FWzYyqiVuSUUK8x/27FTQXjtculec9lQODdFDZ79q+wYC97Eg3Fk9eTi9ZOub++jT8o4LaclH7i7LrMD7+htmSDck8Fgikdd6/mSgpjGt90jMT9vuNstUdTw9M2lgbW6yIpYjrdIZ1Q2ZOSmV7bakHhHmbbt+Q8JCMDRanh7dU/K1nl6yhQlDT7Wkzkn39pJGysvLEIKEuNKd5A5SRkb/M08UAownMpTP9U1YkzJTsI02mlRYLdzj6jjQKDNDlspYunuH7A+A4yl5olc2Jkyb0DAZRV8zIATCx8fwcDslL9uDkZfoVvjzq6JxSWwPyrLylJAQtXVIImcFtZZPbBi1TO017WajnR3Tpw00ujMtyURP5dAaKyw3SCR3l3Oj45C8V1hRhGBIHhVMApJnnsOttif3uDb5SzXagyMJx3Ou5OXaiOUETv09L8o1y/sLqQ7u5cgLLiknyUwD/c0gtO5wj+2hlvPFXX0gD1NRFEHWARZiTJ4cPsIXcpkajUZfQHKje2xH4yu9uKqk2SysLqlstRJZC0ghBFlX20NyL8vSv7ghCCKZJIEbpuDuOHj4gi6ZLMjHZJUFV3KPyBdmw0cwE/XAU0rJswInISFRQ3fcnZdyTQFSwhASzkt9gRj7pk43fLGOXNQFcHLDcRC1dDn/3XT+ex6+Mnb+6f9/+v+f/v/nPQEAVlA4IN4yAABwowCdASoQA3AAPmEskUYkIqGhKVdrCIAMCU3fjHsbuABmDKYwrzP/a/3z0fLA/qP7X5p+yvsry+ecvzn7Q/8N+ynun/T3sBfrF+xfrc/tj7rv3N9Qn7XftB7wP/W9Wf9d/3f5AfIH/Wv8///+wu/eT2B/239Ob91PhE/tH/S/cz4GP2y///sAegB/9+rv6g/1z8ZPeN8U/Tf7z+VnnX+L/Of3v+1/tb/dvbuyn9iuaL7l/q/7z+8XsT3k/Lv/E9QL8c/nn+m/u+/U7T/pPQC9g/q/+s/xH71f5j0sv8z0X+wX/K+3z7Af5X/U/99+dXx3/kf+d4qf4v/O/tb8AX8t/tP+2/xP5e/S3/Tf9z/Mfmd7X/zr/Jf9j/Pf639tPsG/lX9M/3n95/y//1/zH/////3d/+z3L/tJ/5/cu/W3/f/nockKKEPw6eMwhG590outoDI7AIZDdN9tnkeqna83zs2vBw6qdKK4p2xq1TVTuZdvwlyPVTX33xuPzFGwg/stuPx7jBnU89iTTFTVJnudsQqI6sW/ystyOQPNVywmdXCMc4d+P4woRq0yWimC5rdjHwyhe5hIL8PEG8ofyHJ8StMt4hRePwzT/dRr9PXWPRZ6wnhHp0LH8kvqrH99OVX3xfcx5qY8Fd3oOj8o/gToZTEBEstc4cHD6ceoNzzUOqa9C7KodGT97SNb6u1etxLZid6eiqvgt/w3BdgVQofKUVUu2sKpDY4VmGNi/zXXj5rKGtjrAEFb3FWqYO4ttLeYtTbdaywHxR1BoNqBB/8m6DHK4bJFKGl8MPm2HFSge096EH9RPAvmc0isIsFq8Bd1Z6v/shN9Zuy0xirxJ3C4k2bMJIPYvXECORlQfIN9Giebpq+en3yWs4UqBmqXYNWFyjURNSTvWzHhNTeNXlym0oukCv7zQjf0ke1uFPmLeyvquDJ7/52DYMmgRHiUQda89hmLuKekXyF1JHEsXYrj1RXZ8rx3ZIf3cbcB8CgHquMiuy2V/rwyYkgbasrsT2u8WsouFleFgTtCOnJQyChDMpmAb9e8wVVY0Qe5optxqmJFYE+jDQLoSl6jKULL4dFsz3fBhwYLkxCKtuttVyVURi3Ky6dCo9rWgN/pwUtB6Aql9mOIcOsdqVnQm0e9bM7qSwMZLizyRGFn95eRQlbJnlsGeXcwUekODsGvgmlVVH6mwlqCeDoSgEFJh5ZhH/f6CK/bpsul87rLWo70nq9oeh2doXCW+HqeHe4hCevBu19/JHFKos+iDl+P7PacM0SqB4GVNt8SFFisdMXWO2gZGrqbYznAiZ7C6YglJDtrvnrHWqwbm74SQVhDVL1VQA4OCZ9vhvEAjCFhHEpvkKrUdXir0d3tsE8NSJUjLhBTTivod0TEaYx19TfO4nSGPHokfRvyopa/D8Y8VTzhpI4Xp9Xe/5PYD20wR68mb8M8o/Wv4oc/VCe4ugUA56+4tw6xiUepvxihRj7Fo0X3VghhMA/eNTfvAXylOMjQ6Pvp7QDV0vdm2eXYog4mndgRcSlOElSMnkttselnFWUWs4TEyMvgV208QlxUvvOEs0uOwYzNyN8ciPSfrTQ7yX0CkBkD1xmVZfRylf0tu25/aVYGf1pKNV/qrzYHId4xkkEa834WucDeAeB4WhUdn0GFxG3Tnmj5ock64OfS8+t7YkuKv488Pe2eaNINK2mzoadQyhKXp6Z9VkNzfhLkelb6GkzAMjNzfejtEsk2zyRtyHLgMZMQgAD++Ol37WwkSZuL5gDBnB+7/Kl7ZLQ78aB7DC1SDEc4quFylHs0YSDkNM/C4s83L/oNCtuIIefpr8RUb1dFvyPnSKZsqyWyhgmJqIfboAp35qe988FESeXUFqPzmAMt/A4zmb6Tmy5Wn5J8E+h39O+aadd4Benw2sjaTc6iJMhk1OitgtG7Bc6TnbuvQPd+6fvDpY7q/0DStexkwvv2Tbwi3pIEqrgVjq5dAagmm7rzJW2ahCvArWkNaCt56nGfzdpuEMIQsAeVEnf6NoZ1vRohuzUWIhO04yCGi14EDddDqEwz8U6j/P7SBGVuHsmAz6Yby6D/dB3E+KwAAEP/18A2v8VXj6E4BGgCskLz3Xw8sjn3fg/fenFN4K8O6kXv/yCCJNkflHtoe87WYcCOqstNimlOwHVL8DHqFewsf//4QT//pxyZpnluW54dXAypUMiiixzrQyLdq/joI6bPj61HiSF+Q9QSlzzO7SKg8Pf7d6KxxDcXxk1QJpap/oOkuU/zQb98v6jnrmASIhdTrv3fxAoAA8X6wPwPOpVt9xE3/n4F1ZUQVB5iShqfD0Hrdbtz36TktnTM8i4ioSrWTIHnrcRbhR/8DSPi/v7RKCZn/vnAlcxHoUuNMlNVnHRwBH1P3Ox8R3xWEwAMFMPxXp5O9es2cJ6Z4iKGV01EICWjfXkb0YhrpfJYVAPr9ZKQFpBcgGnGw0zdSL9y5fm5Esg8/xDaCf3KUnPpTIfhfeGgmRg+8U70ThleAGmL50YBYxKX1hK8i4Wa8tmd20gN+0knwG/HR2Vm4iKZYYYAfzsmRNZ3EEmbL6HHcovm3uC9LhWfk5uqbpAQbPr0edMhmb/7K45JKDknq0taYd9gZoQQm/77yJkVBkx618QkjPRMOsF+RgcD+6A8KI85M6GDOf98DAt6R5luECpT2IVdFg3od6dNRg4Jnx+hELXEdiX+T++po/DPf680/vPGodref5QkEB2YkWBQAzvC59Eh0eTBjWubDWY9UqEZQ557gSZnVXGZ0Bq4O6EZ07tYjZ+e4Hr9QLq1jkmKm19+rVPUreBm+nczHakB0lGpfL4wEXYQCJ1aVIMIIWhJBvEINiYh8uYF206oh1fJn1rE5+lvDEsI/1l4lwbCp5Rf2cnhsd2GBjIhQDAYRldiDj+3NPaQOQjySADoNBhcSRothzLGQ97rH447KHw4bkENF0hLvWrt2un0aC2NN7uaImOkZvphJxL4FjrjNWDuOKTj5QPXUpmRN8lWZsZGDZcvU3VWv1atNo146hVInGgNChQb3kA4EUOVySHZ84goWCX04VDJTLn461yKfswUUOwCSUWRjP/9MmcLK2BM3L4Mvk1CPi/JsliPlaBwUCxAbIHsc2JvnTbOfRIsB4rJNDlyz0hBmkqSQxure5hKPZkpxYFZamX4zvHLPUqdXGDfj5HDniufDsFenONbXaBbMDSdvH+cUKWh3CsSb4N+LjLGCvbyGq/9eoU7H6RUgt+cjhQOftDkk/DcTb2bElSXhU7IlAyysUnjVLHcS47VcRu4UUVbkjbzPZCdEbnEPHsVi/3WXJZ+w9I7M8BhXRC9sqoRFS2bhDZsygN/6StjUn1HldR4Ll9WJrUKV7P55pN7CyUkfuCvbLfbhde+8tiKeAHW2OX7GuHyDjl0Jg3G096ClJ8c51+bIPh2AU2/tZxH7ynu0Q+o239bu2PRhtlRVQZ/pv6TmHfbmkzZeF30EKCj7xbow6F0Gu91QZfWOWLxXVmHWRAEWf6/S3SdGGvEL14MsY5c/b4ZWO/Mqun9/6v5Y2oDHTBtsxRx8AtQdYMQZlLlPD/5STKZEdws276+XSeGsblOuy+uTya0svg4MVh2eSO0ZGoDvLpVxiawooiKFGFD9osxMbqBtD9CzpMXyvh2IYXcVWAPenAM/5rPiMlKSjRGTB26yStXmZ91oCfzkRIDivTdnu4IAuB3vozDPuqb5KsY1XDjyVXLM4WxdDR/Ma7CCyr+rwD6vELDmjH7g4xsVrBEHN4/V7b0D6QBEXMDFUBZDVAE4Tkk02UyEt+C5Oucj8m/gpsu3gPUisjzmEzZReLwvI693bI+26c3VoEidVEVLFVn2ezWe43iD0P25//IjSnKbK6y8JDpsYrWgikjHQXPh2mMQCbqiIyqgIsoV9YJV/yzT1fwjsa7f4NQ26VKfkwYia+b1BlQf9WPgrgdmm+xpVPV/mAP1vKAmGJa8+K/5UYLB44S+hyYdsa4pWUW9fPW6bH+n7QtOhD5IiZY/yN2EDDmohtmhLrH+ipBgIhyo/k95S3i1fD6WU2BuIQemIbpiwg4iQouYr4Lv4akQrSc6Wldn9U6dxNFalfjnvbc9FKRqnzLEMCRHiMDEdoT7IuRti4Fm5oIkU3j3/laG+FzhruquOGfQJvEMP1kLxM/XJH3irbe7zxZ5ac55oK35O0IH1W4GxsWen/b+3gTopvpcOXOLKgPy6dd5W5X8aahp+D0GXd/9YnRO6ghfCDXFsgLiiad+qBlEswpxE2Z4G9s0WH+TsNSz2sgOfw233cX0G/kJ/IGDf9lLgdFbCyGW4OsbYxlQdXorBcSflLpGWbn//axWuoD1OKfhrxHNrU+6jFBs+khg8aM1UyMPTHyHMcu4iSarj3TuFh/arjAb7EeVEdk4uAUrPBsjTaygkT6B4EkNe/yWCAG+7+L56Hjtw/5yaab5GkHfj1t2DO1d0Vp1KSbQhepMNIMQBnM2c94viXW9YRoFYfsXLunvEjVN/wJoVYY1eW8mDC1BnZXiwEs6wgL12GzGq7WOX5fxgTfRMOH+Uw4Zn+SczYT+Vk1w6u4quYKqX0jd0/+gauE0RRqpVhCvxBsO0o9KElOuUGWFI49APWqy+sSdkZQzbHfwtCI/g7lxxZWpH51d9fQnKvdSnhCNHnx9vWLOFsOPVFz5MGdcNzjNyRSIMigv5ngVWU9I55q/BzbZpD4x8E5uU/R1QYvihoyugngglfgRGL0iCakiVo0yi/6yEf2s8MZyCH/2Z4CSj5D/NgYXyASEg4kBilJn2AeHEpaEU8WUFAqNXjNXrN86yPFEhnRCrxeZTIEqDmWsbXuqLLQTOWXSzVe5goRFwCzLJxtusYcgjTR9DVO9CPwmVtP1CSn82jemLP3mbxpEsNa8zRh3x88B0ed9qDqsC5N9hDaie9Yb/k3qSDbe9XgNFsjZnonFNkjzdRnVWtWJht+0i9AfwUN9TP3o/u+Ri+FN/S6Yjbw3LdPW8U7MblaL54a8Ry4vx0C19PJ1qNeffM7F1a7qi4hPhaxDchXQvEYNOpq330TBhjY/sKPcw5b6n59wD+6cerzAzdhO3LXnp+Db63YxfC2hvwoqwHpMm+r+0m/0rdu2SW3qyoxeERdQq7qJ1vTJ8qR2bNMUy3RJYcl5KUe0DJhKDyWEkGQrXkCmfUWVUH7XdFDkimmiBf7xKMD6oACnA01x6N+nG6DryMnURLDJVfU1m8ywQlgeCmYMD9N5SKnV0iI9tDkWcf6aDlOPXOl6OsDehMKOipO1V6b+3WatSGkrPc88gRg5xvYXFaeR/hRgYvTH8Yg3/DUrRgy36LAlNpXQXPQeEahINjblEL5ipZU2ri7k1MOFVDGCmDB2/1Vw9z7yMLN3CmYQpr+3fMNBMxWm4O3AZb5XjFSKieXREmxcvCuy1zDmFlw2vnV0TgU+dDqeqNns9ezBLayGdZtYFopCNLzlx7dvjF1gATVZd5jXavXiXCZUgAPb5VDw+0GyiPyw2ck/EPlcvpylfvbnamo7DbIVQW/sUAbXPW4kXVqQNz7bFoRY0e9fHPBOKcFZ66/lWVQkxZUqhPLZNXf6Mg/lhV+T4/J+NeauIn6+H0tFrjM8Y64QHZdB9ihd0+F6QCziohhmXBwnvK/eGffs43E9Wd+RJAR9bkUHaU5zO5iOq+GEr+j6IaySccsJIZGR4KJYZ57rZgd52REXPUFkBwISmUSR+HCvuM33Y/hHLCujo5pH3gQjiEeJV/qs5Ru5rKMVWTbmfKf+pcA7xMp1yzK/+n8badyLeKee0o9tTTSthsbN9k6PMtxBinzNIxQG7b3Rp5ayXKLD9lrz64WdtjSYbC0lJRboCiPcsoH3+tpnXg9pi5NBLv27vrnSRzoULXnU1vvdN/RZeSr3aa1XEhQlTWDqEuwC5ci0uElRsF7wGvh/5eicjohi5IkvnZLWUrgbMCc/2J0scm6tg//5Db5tWSzfMzCwIZkaoduHS611vfhTfUvXm/1docXevWpQ+H8kzuylgdHSx3lpfDnficP+eTnu/1QhvQIAFgDQSn+IJsrbAHAs3mHDFYFRR8YJs0lNirXPDZSgP+eubTrj/OhjCsEzgQ46pyYhteBmWCU/ob8aJennwh4b+ImyNozmbCnsWnnrDDY0A2a4GblT89luFqjZGNI8FToXA1S+a2CRhNB4lRykyQmKvkjjmhZT76on6OtHDTt5AzK38be2vOOBx4d7NBjgs6Yiqg5x3/0kFoH+voWNl2ecG119yDzWXVj983ufaGHAbllSqpNXDQyLLML6lZW8zUg5yFC5XFrUJluABvIjbTZydPRpetNC6EviuwC7JULOhB/nawuUWYQYg19hFiVjZeY9k7yKKRxr5IsSIdi6cy+QYoI04aRf7AuP2MQpFoCHJrFyC9X+/bbYoSXuObnDMFmoEo1ALZaOjUlTkCiBLJ8BFdU8zrKU6bIY0seCdjsIE9E4950q2+64NsG/8eyGMH+DrfZPniVDRyB8eAuwW9WCRBEWEocbQWQp7mz+mPUdg9RJRCFatavR4LdmPiD0OFSo0ETBWbZLa3eFui21ltmRJbt6f2vRWMfMR7Zk1zn9Lwk7DAZm2DAsWAfwSkt51I3MB5v/I2Mxr+H+GbdKV0pFaTdB5rmY0EV6Z+pVSOF5C9I0HTqRH8IxYvxvGjoQp28p3cOueoB1TJz1WEaknxqwcJQg+3dtbiUAOKqi/hAEVnrn1cpN/KWam1+ui2doNavYPd8UB8dJWJGUx5xlSvwZJkPmSf+dFES1/0mrrjsmfFEa19px6G7cwsiU5kT7UD4hrM6OPfPvcCXfCmyhYzaYY6C7gheFwTRoJTAl0kH3/xB54rkfpf3AI1qipA3RQzb3P8v5Ay0ATiudSCoW+ootU51k2xvUnzpr7BFF9Kzogqtb5hkmr/37Ani96NanknPKmlVmomoovLEspD+k/qCszsGePvYgoEf02hx78WsvxB5mQj07bjnQ8INC1nrJVYGiH91DfTnUvVj5emNR1Z+mo6JUf6e3nU7AfgFjpa/zCdS6igRShcyRAdG1sTmiXSXffnNro403gyOQRellbuDXP8+cfzo28QMxI6Ju5VbmvMuss1T0ewuvgqwPpZea4lbnelPFCQbjMjp/58WE0GOpWR+Jt4zSKfbUiWNeAy/OLIm78p7IUH2yUL3izWH5yRfIJI8ZiVlharOdGjMi5PomOMWSFFVmjE+zwK4O6L9q+7qA8G+611zf5CYSmbKfJlY/cw66EfZAy+TOEwlm/n96O81VDLYAfkVvaNwV1LTQqe08ug4nwWP50RGpMwpFrwW/BjfHY7aMUBz19UJKou+uz6rOU0xf98TyWrMc07jO9KhEFk5L5P1a3hGphLXw61TZXTBY46ZMgcZ2RKUSpu57Iou+Q2JigjJ9epIigPnbvxKYk55leJB4uIMqJTjwDt26lYFlcxwrVvPttOsYFgqbjpSfPndKGUJJnQCQlq+aMfXDDbB7p9GE7UEfmxt4A7ERq3er4+nDLNQKaYvc5+XPrANNHPF/JZri/b0ErDR/JM9vdLECT4lRNN63A0ucRaLDuLXNSKh3DKeJs5hVmHdsil3ubgtCcQTDUB7LF9KbX8mi0FpO5UmyqYtFWwY6ccFubaKmavuw9450/SO/5bKil/UWWfguVHK0AiIps99MxYvQcSIdtj1HK5AhUgSCPVQE5ByY0jFmBUaw4rJj23BI686CsGQrHCZu9Oe3SwPWH0ptI5y1cejw6K+7LytlksXemqxjFtdfH8lYV3BnRmC1fNweabrBb8LG78WnfjsaJk7E7l6jwA5RtVwVDbEJFjODgDjBbRzxMKDC8jjKb5SmftZeqDK8X6v0ci/rHG7yLxDQdAIuQtDbOUThH7yjIezfjSlkBok3intyOoptmiAZxO3L4q2uNAWYl5n/ohhfG0EmOo1efE0k+8sE2cngudDQvSabTzWLZzQKxk/EJPLUcrBDz2WtMy2Bb3UQw59PFkoEMFk3On/tuFqV1crkQVNKmDfeWmooPjkybzqCxznI7ZMps2ACoH4usriWFqI4gk4Y1bHS1LxOng9QDWgWP/mT/7RncUOVNZ899dTA4E0M1oMhflT2vrzknq+9N2+JdQBFFl2jtGSmEc1XXzF+9FMCTE1z7nPnD0DqmaW9SuB2oKlpX7ghwbTKxk4QCixuW5/iNacFWCNfSEjy7Etoqax6yRbf8o/yvP03Nf93nOUdiKhzaWPx8wdbLleu+XVlJqXGncDOzs0p2E6oy+vtifJqOSRTUWHFrjyYJTT2fEZMXI/dQ3PkDEIt0btPo6ec6rf6QZh56gSaWST+8zuELNTpvK9vHtyQjGZm+aq5xK5w8xH03DZCgPCpVl/RUASpMW4Crk++NxtuqrVvReMlfrT7xwa82VCZd90upjYPhXgHJda4t0p/cBAEvDRUtFdxFki95OhAZ2SXEjf8cibl0ZPCbAoWTk50+eXPEYLefsTvvKyHcY5zUrAsLeGhQ7VFaFMxQI2VJYy44+u1RfLt9c++vX6yBPQWrpWS6N0PuB4qTVdqCDkv/A95SdjkgDkCpp1HmmUPpsfbUugMVF06ZYhxqAbD/v/38i4BfiLx2klKIWpT2tHV8UZjjPUdU0O7p/dEZM0mbKBjQ5CsAmj28jZ3vDjZaUMeHjR4bDDJYyu7BJ5G44PG23uVPCGdPk/RHMvbK2NzcCJHHq4yoVXMhcrCOafs6FDa0/NU9fD/Hek6rHSAxgE9ho7V8gc6KWxBlwg102/eHR3t92bVs/PSZfH9uP+JKde9wEeJWXDihGupAhN8pOTsb+T4a2/qGDth3oQxvtgjW5WzX32WQ2DM43r5ZACNPmU8xMtNZLnF1uBpe+bfDv5ijFLXNjr96pXxbn3f9rklMh6KJHuo+DcyWxziqwNetnI3mJ4V27/ll1aX1cRzjcRHKyUdbWc04rRrWo2yoWlRiBd39bN2L2YnDkxkUU6ffhFdTmgCYsT73yCc0pXkDIOVLAwlTpg1AT3HzP5Z1C3btShghbluQfjbYnfWmipyCcBEib8rK1y2dYqv54AtQtqqy2jUgM0cgC9Tc8PrWKoHDlSj7SDxUFpJGUc7k87vK1GK59V9Ryb4wFxgOeNuBMyOmpqLi1HBvrI1eNbhHx6q1g8BXOs3IjsISwbaWlXx9NKqe2sxETNLwJQr1QSdJBeqQ/V5L0WmjLbrcCuuYTWwW28d8ouAQ/yAzQkSv/4cm6fHROyrhh7qWbzYdhxmNgF1eQQO59UC/AAVDCSWEY3L4KLN8ZqJ40RVi9pvaslBsfcv2jpZ2Qdk3GN9kiFoeYowlgzLSw46JfN4tlCuvZ00iGeUXb9Zi6MdcmxPSdSOH29f5dF5gKYamBVXFO20b76VSyk6K9KXc5bM6vcgHKcZqaYOvzIc7mP+wUkileAGcCq6QuWlTFTJ/6drV13Z6dq/P/WZCqkDzSUK00HXHvbaKrb4AtYpwA+r18LB/IqrEoBeSfSs3H6juyz3LUAjG0/prZrtoUgFDcYbBWteMDDdDkiqDm7HTUlTJ4UqfxF6F07AVvveOTHQ/7FlAAe/NMS27xhuaIWgTrOneIUY5rjIQ5QXgAw6IW9vOWsf48spPlXs6XObKCUbDzC17FH15VAS/+DC8zEEi8YtVHWiE1BgkHlcOUUlkFzjVoUBxL+fsXwla9Qww5eZtwkNSi1+mjTUDTMCg4o+oLPyvVfqmGyuQQKqVTVh2QB/3xcl+eS8Tf44MSNv5xep6G6LCQYgNGTTWJVguc1K7cUTP+myNweDE4fhqXy5j1Fh8yVQZHdpCJ9fF8qmcg70BxXSQPSQt/6N6h31oK30snGnH6WCyw11PNSxVZUZeYcfGPllyTWPIzE/drA4WPVFWvNFWQPpiI8a2hvYdGcgH5wnMEKLuqPgJZFqNJrxKgZj8aYcX+2l35FH8JtZaba1tKNIYT7lfJm1UCN2KoHgBHIatMGYf33NnMvv+YW2Lb5082tIrv8+mwmwd4qIu6D+DmDsOp7NZQEN0JiSph42RQePxwP49tjFja0IfNW+XDUidcTbLC9sV/ORAyIZqPboij98tA/EipyFKxX60PBuRFQcnWnRzn//RMHBIdYxKoDDG6GfSNFNkR98Mfic2uBgAV+XvYhHcI7d74YTwlcWMgtr3FoTZIiKci+YFgkMiBnJOLcn+RhVhs0xMP0dCNFNWjhso7OYVtC6jEg55HzlpvmWaDy78isDWkQuNrdlUobAHYSQ9iIRvmrj8OmsNRXsa4i0NjQGXdbAQ1emAYcesC7mhncVl5MJFR8ebm3ncvgcPdTebIy/1GQnSUHrVZvEhHj1ha/PHq2kyzG95a/9+R5Qq85UK5MinsNbfv/jFxONmha4zyGRasCOjO7ulq84u2yV6NM8pv4jfFgyF60siwqhHVD3K4uiMq8sPK/YreSpIGnrYHftognYV5K+YoQ4LdgW+VwDf/4afrmp/nMWEGR3k8Epm22mwvkLPlG73l5q2K6/vglc25SbUkphPsdUNxlfibl74esV/tLPHQQTcjspKBzdICZpd6fx4gZyWxjtP5CzQDueel/kSPs34bflvJ07zSlQWRLezfJPBMe2w4sH0hE4fz57KimbIhn+n4e624pBCE5caTRa/HJoB3KOIsncMtIQHIuJcVjxNvvif8Bx1NL3TIjpU6efdqBfHZ4EAto6r8JOeBvVPfpsZgCdW/kvyKSxQGHHMsqHSidZ70pnNc25LjVmBY1pv1Vg0dRsnZaCMHtm4JweOFhC+JBA53E2fkIht3QAptmjEiPyQyoXmwB96dR0noZHDWpFR2YMvzKlaobScGUPtjZtnm2fco29mdXXLUzyX3HB79edbHdzvlAQiq6wTs9ZgISQkp15KNxAx19R0wHAk5NW9XnuePQDaIh9TWEXflcsW89dQraU/XaruDmNm2LJAxTG78VO5DkavlcJ35+zbzekgtb9IgIJdLcugmSQtJM3N8vFTBTHEND6ke04lDplrSP7zCFITbowlpBnV+OHqxI/UusNFNbVAbAEAXeDeg+9RhEK18TOWWPr1QuY0xwQZjDP9bYAYQ/Vli+abKaVj6+aaKGTxo6zeowFUHPjCnwX2eJ8T1FHaUqZGEsvEufNtSGLUxtDUecB1zdYKeq4x3ughqRHl7zSxH4bO18P2vFMtQtKN+F8EXyn+zdFiZhkO+DUeehBy24qNRxcziRkBgDY6nXxc3ECVnB8KiQORKnfTAD3sfVpeIe/aM0AJwV0hPiyWO/yCEfhYSItawbuP6rc5XwmDT4eq5ffl292ZRkyJa2PXyHeAksbfGZ4FqRCpbyDBW2vS+coVk6nFQbzLNEJWixl+IekfeS4bVGy8GK+Py44gBOIEfRjFm4HxF0GcA5MOetZ6FMA22BRgKBZJaKMFZaAZeFS5rxMlF3losdOQ+bdC2zrHk8yDVU0bEiquqZPn96/bW1gz/P45cd3GF2jx3At18LsSVOi/xs3H8oJljAcVTdOlpW/swcddbYGy4brHbn0EwIZ3WsiNNQvxtkuCfDKH4YlW2gj4GuOMSKbnvlPY58T8tJzqNkY8I9si99zlF8q4SidSJd5nQmqPI2IOHIZk2sA2V/KWaNUkR9EuqdAvKyQAdatV4mjDCcuk3HnAMh57DFxOE/eVIUp+mWXNGIK6wUufqMjcsVBYgrkJuJX2mHB1auERdIQad/yjVygYEo3vqC74d5dYx3ZkbQ0MRqYShvfaa8S8RzJFKRn1YSJCQXidLSd0KLRDSTOC3NeSmzkMj8VmK+/jG/KW6ohrQ5oe0IOvXQrwN7TDphjkIle+r6L2c8g2bOXzZwV9X1lxK8FXW01pQkwumFqElB4jkWjOzCxf+Nzgt62QON515NF2WT5YWqaFETn3vAy4RUWGbBMWvcJo63HHaUlRUUX41fchr0Kz96vtINl0GCUlUhn5pp3n4vIN5HeLSKrbp5dRSbz9j5bk+NFqxVxpasu7fFw7Da1J/CO0tJ7DRu4n6CG75L0QnQ80LxT4Me0TfHDUDIBLtpybq5S7NpXQUMTQ5rLz4LH1B7awtFxgsYKxcwJW6OAzpaJTTAfPgsEx2zZ9Dg/vdpEssIjYIt6KjmC/xbm5/6A8dUsMniff7NRWPv1gTOqK8EqJvgQOKyr94ogRuuHZ/CgLf/ETC2Ydgn4MjFptoTa4hRM7RHBvrRdHjFu6dIQe0VVYNVPbcm6kDSlrkcHONdDKCNtveOumfkTySFKXM2WpwIA8HsNkyC9E9K00zWD57HO82b9lyLIPCk3QwdtmZSg2IwtQ5kQFXKh5E0s5lS4Gz7lKLdDR0k3KLtsJgt0yWy82eC+jffnXRZmvmVOrNsKu2cJomNm0WnPiUx9RZpDCztX/8axWP7iwGOYrLM/tXKwMOipqWN7nWQu8p++U/+VWVr5zL8yhnjbDv/rzkiTA+grP6cYb6apmWexDPAjnJzmFoxfmg7A9/q65UDYRSSsnVjaaJAoxoaDrAGoOhEzodZBONRmuKb7OfzSYYhSFlccNCsVqTXcK9XeYPRrdFtIcxGNk06xLI/CEhV0YX5weGDLXaq07DJaNr/iA+X5yt1imyRkDAhxvE3IyPSJ5U2c0ds3lXexzsAI48J/urZHwFB6RQHSpbIM8v6V3yWy6oF/qxf300BkxK34VUkKlTdeLwjli61oKfZZ1uzzazdj7h20lhvwxdcrouDUKeu7rbEoTJGb0gDO4E43DXM+JI835q/llbIxcKwMEPtSEUiUJi7EinZaHYUxif5yCY0zZItBKlcplWuM9RwEsELrbxg/hW+daC1lcGZBnylB9etlMTQEtiLTiOXx5DUuh+At+kcHqy4R8LlrnSMtK78WHHkQy8cKsUiP+48CZOxt6uUkvC/bAJGzHOmV6KCgUJygwKGhW1XBCkRboZCm7NE55z6AIJVLbqFSfQIxCB1V7pnC1qhM8aaKlEJ9iK4GO5Af5OgGxoq3KrA837v5uPV7cOAcaMtaTNtU1FD9EhWeGgsXzUhgnSozozws2kt45r7SU/eLqaV7SCevjMzriP+IN9wjMBsy61R368TubFIcwFMww5BXZ4I2ddiwzZq61IGOZWaLTKZjIHjJju/jIkh/Yh7WcqlbSfEplITBCTY51WvYDIPZO5NErAP+BW0trXc428K5AyjimUZJQEHsJXlGqk/EWqKKvNesWr0PsiRHD8Uv96/qpcqHvgv7LZeoZ36k8DavMs8CMWKQ3DGalaWFHsLNq88fkAne2BADsx3cP/j45eZBEaQa+JclUVVbBqJCVb7KUoKC5KUz0WGbylzE5wSMNmEtJg4OJz8Nf0xck+nYSQeffKT33QDxQQ/yD3aX5qmYTce+9cLX9luGPL4NteM4xv8BCf0CZB+VyjMkyC7I5e3RUSxMX8lGsRTNcbyWtb5ay/IbNzQ/n/f/TC+qyeKKq63Vg8zuuygqBuw693vna7968F9LDkr80i/e08M9RTeDkjKxD6oFrwrL7ngmulNNPtu326qJu00WsD7hAKx1oZ87OafnrhylddrjWOYt/xazPeeMwA7jQHW2b8PRQeNiPnC4nwhvX0eA8cSaWlqqwDl/bbhMJlJ025p86MjJIOz0edGu87bHyG2kqY58ZajtxayystYU60cNqAUG9FUcYTZDVwa/xc6jNVr5ut2o/82g32fzomq2izny7W6Gx9RGDMwDV+sATA2VGbwzwvfZsHD1ZAilGRQZP6lz3gx63u+yCxbdPPDwdg9AUN1BSg5n5XW1pfJ8RRVglK74iq5Jp42rSyuiZ51y6uJGe4EiwIQKLepWgpS0fjL785KFpmdflq/JN68wxtkSzhCy6vRfRKTxudCavoUmscEFXuPtvMIdldNdshLADVtb/TvKBaC2PdUO+ISc5o99ODtWYWh2SVfrTSTLaL0Zf4soKGe78QGTTXJUeylQEWzXEHCQ8S4zu8Tl2r2LamWZk5LBdGCXeHD0QmUxBKXv64U7NyDHWgg3sleS7BMkJnuG1e5DW+xSo656h/b6XuWqxBTDF4R/cQvAGmx2YBE1bYl2rY1FoAjKeBQuQm7PLwCR2TJtAk6tPxvnOPX44kQ5XM7cWCj2s2U7gFQAV7v7ni8KNvmKg8qGQDKsg5JSEMaihOrPNPivPn0XRXPWe/kd3QaaJDoli3LCOF2R2X1naC06JEkKWgxifgQD9hl9ddC3rQ1rS5xBrGlm6a4Y1/WYo1Ntfd1yNWEaeJyJLSBkxgQKIeK+C+dN/XTEr8J8PrWQ591W4zTRtd0W1GxlY94hoYdVuXjHhNRjGlI3+P2yuQ5ZAIM6AimBAS7C5Hl//hA2ZbGceFcipJ5dw2nxr2yiqYhny1HXqluBOI/kUZeFF7SdnSs5zdr9ympJck6/FV9dYczkuNBIxt9IsORnMiCE9FrrhO9c2FQxZL2Vs4JN5D/Ohoa/nLOQ609IqGUj7yRkcdJif8lyrIOlIZYHJZjstQxr9ABvrMq+jVVhF/0TNA/Iz+xKvHxj0svnEx41y1nWOP3djvR1jeohy52oeZGr1tt1ntdW1woIuTUQNPujixmQ1EBWrPcwrZrdEyGesW5bl+YvB72qcLf63LYF2fBX7+0oXjOl6Mal1nctjZBME9fpCbDm8y+1G2DhVOs5p3nRzO3ljBpY/diVinB+VqTHT9TIr9M3Oz39Ehg4XIuPwg4SpOtcIHOGMXs/fhRh+FEl5TNE0wrXiBfjLb5bjKRHldpP8QJeQm77ecO22vZkJ14I458qs6l0dZmh8+Ogeq6EybA2Ksg4sXLRLlFcqF7jTu+xmUEtydp+f/dXUtEt4jTY12FqPx15A5mDMjhePJXtRFC/eLHGnjqXvk7f0x58YrFP1X3VHAXmsrmcFGB//Qz0Nja9Rh4w7aGEvRSKoSKEHRT6SxjCSw+/4ijmVz+/34q8327DaV779HmZvDm8eVl4iajAaSf3nfCOtHA5i0Cs61/e6uPXCwXAAdxneXfhMaP82Qu4NQkIsLZB9S4NN4gEF2TzF2P0TyP6g9VY1bX7Vrxhiz86WXzY2iOxEt6we5m0Pv87rpjFw8483qrJilrp1YZvxx0w6+/GQVCQQv8FbN187In/MPdaXzcu5Awnh189blABuzqxEO5NArcfQ46o1z3kW0e3z9deLKac38iQxky/ncwARVvffJSg1cqlMflViV/R+TPGBV7GVBERD1NiOKqFdj2RqnlCuGJeSLAqDQNj8SpZI/9XkSs0o7/0XRDzxlXemTDcpgMNmotT6qZvx3Qizj4gpFi/taLqN6wEg95+XZltPnDo2ow1ms8xo8jt8TE4vRNiwlaWo32RyqLGoIuviV0pnt5hg002w7tsm1MabvwO6rG1HzdeS5V3bu/K4vqxEFLfwkRdqO9ish5c8Sy9QIGH7gFV8L5qpQ0ZsCNhYXiKf8iv+bKO5F0hv5DQrAI77sEyVWa6MML+j5ecpHfG/BLzcFfF9ni7K1yANPL/6G00jiWPd1mjqHRTa9vP9TrADFenWo7sCjmIxFaga55kpfSG6PWQITK6vqTP0difZO9AH1gtzxfOF1LPddXIOV23vwt1nqDkxjKnQVn9+MPWFtselsSsbWg37W72tUk61euiQiqPMnUxYYt/MHxzMsgmOHIY0ajir4jBnKpKgXxNSjeVgsZUChWi9oaIr/dBHJ3L9kGG/RGx219v8ilnUur0lQ7oUC5EdpkiFLU0TrhHJy+A9pf56LIFjL+zxH2E6SJPRW2HEDd4ntulwB25aQDQVawDIWIS9bTanZjrOv4NKKGY9SqYYAAXZfPzQg0PC0F0iyBJs020hllrf5pTLu+tP57HsgkwtZQnIIKxjUPUGiE9lfxEuT2HBdDuaEYAwJxgRgFRJmFKBFEXaAG5gpjQO6crBqbI5SGkds7AOMRAsZB/HJVCJ2O0RLzPRhoTkNCoMsZNZElS8B8tKTmRy1j01GU2xApPntu8KsNKrfvFgPqdLtDyK3uir25G3jyRRMJVWKSeRPZRvTMabCkGESDQ5NlAAr9Akve4dnuge5mAiFnAcZSqsa7UXd7DDNSIyu4cnoJnwN3oaBmp168C4+WquPBlQ6XVVENHK6ZlQHPjtDvLTGhJsU/9ImMLZKyFDOH/A73J+pxLcrVoz8XXE3m4OOGa8yC31+PdRIqjQCZUKixylUmm6vueG5pLlj2ie/lk+N3wShcW3JT3i4bn/m6ABDuHqiZj1J3PtB3wFHLN1Q67uQfPwNq1s4shSmA1NKnVnBPTug17xFztTVf/qzJNCtpYiL4QHBjfR7r31UkbzOs1nWtM2FF3SHAsSTrd7S/8CU5dfRZ/ONkZHZ15P0ABRIERhlPaiB6txX09HMXZFFSQQZPSIj8tQK/Fm7Kq9jRrt2v9KXNsLmUFyzuHBG44MICHfUJlcJh9b75k+8wsZsR9ZuEnqf04wKa10Tag9X5FbgRGkr779mk+jebtpQs2Cx2uleowKAvBPVRCdC9ZaOtE0K8DT3jQkHLtL4riwWeheZQ2eQm73m08cDw8qwl8zULWp6ChB7zfW3/ljj6M/K7Lqm99OdvjobzHK/6Pjo5dQrizxQ3P0z9xtYLPjZOc7x4b5jr1sdofiOAsv+mQCPatTMsYEg/4lFllmaNrTb98Z/pS8a9J05g0i2EkQrMSHwKoFhmEtd3Sd2isyLqRJBiz8sEa73fTPgPeiNC99nxeQRQ7Db6tYKvW8EdC4NT8t2TVlv4OiWDFqgWOzBcwqe0qp05PpYpyRvqzgp3TvO0N653KfGfrzVE0LP2cpnJZXoJVbWOEjpWq4rWz4L7cBpv0BNK1ZJ03z9g04iBWMNEh8+jmJhyAHTNwqbhSMmNAQujqiero/mZ5BfZX9UusPbo1tJkR/0Bo81gZAHe6ER+jz5d/c/wxl0d0+TDhN8WEZEU71BOBRPNl5G4aNYoSQooCTq6HkiF8odhaoKs3nEWD5ieZ6znkO/qjYPS5f4eum52zM8FZ9qvaOsgGQmPBv7VRZinpAH4tpnHKq2sgs4wR16bWgWviFhGaEanDMn0Nmy6oLQo1z95nLv7DOd4yqVKA1XjZMek4xkjm3Ot2ys29IfQvw3/zS1hx17rKqiVekBSXAngtiQjE1kWHCRRrg8QX/2Jb8W5lHCLBHUOgk/A2vFj3tOqRLEFKuXa7v2isVOaWX7kmZNbANkYrzzwyanNsXHS6Zw+aLPkl/Xl+X3OSOAyKTF8M6r9n1i97iFno/1cnAm7oCa8ELd8+MNezNWEAbOlNBDkzrT3wWdEN1nEAA9BrQBFAAAAAAAAAAAAAAAAAAAAAA==)}
-.fox{width:30px;height:30px;margin:3px -4px 0 -6px;flex:none;background:var(--faces) 0 0/700% 100%}
-.fox.love{background-position:100% 0;animation:boop .42s ease-in-out;transform-origin:50% 90%}
-@keyframes boop{18%{transform:scale(1.1,.86)}45%{transform:scale(.95,1.08)}72%{transform:scale(1.03,.97)}}
-@media (prefers-reduced-motion:reduce){.fox.love{animation:none}}
-.cast{position:absolute;right:16px;bottom:-14px;height:88px;width:528px;background:var(--faces) 0 0/616px 88px}
-@media (max-width:767px){.cast{width:176px}}
-.marks{display:flex;gap:5px;align-items:flex-end}.marks i{width:2px;height:9px;border-radius:1px;background:#5a5a63}.marks i:nth-child(4n+1){height:12px}.marks i.on{background:#ff9f0a}
-.art{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#ff7a5c,#8a3ffc);flex:none}
-.bars{display:flex;gap:2.5px;align-items:center;height:16px;margin-left:auto}.bars i{width:3px;height:16px;border-radius:2px;background:#fff;animation:beat .5s ease-in-out infinite alternate}
-.bars i:nth-child(2){animation-duration:.42s}.bars i:nth-child(3){animation-duration:.6s}.bars i:nth-child(4){animation-duration:.52s}
-.paused .bars i{animation:none;transform:scaleY(.25)}
-@keyframes beat{from{transform:scaleY(.25)}to{transform:scaleY(.95)}}
-.dots{display:grid;gap:2px}.dots i{width:6px;height:6px;border-radius:50%;background:#30d158}.dots i+i{background:#ff9f0a}
-.lvl{flex:1;height:6px;border-radius:3px;background:#3a3a3e;overflow:hidden}.lvl i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .4s}
-#big{padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px}
-.tabs{display:flex;align-items:center;gap:4px}.tabs button{width:44px;height:30px;border-radius:15px;display:grid;place-items:center;color:#a1a1a6;background:none;border:none;cursor:pointer}.tabs [aria-selected=true]{background:#2a2a2e;color:#fff}.tabs time{margin-left:auto;color:#a1a1a6}
-.pane{display:none;flex:1}.pane.on{display:flex;gap:16px;align-items:center}
-.cover{width:104px;height:104px;border-radius:18px;background:linear-gradient(135deg,#ff7a5c,#8a3ffc);flex:none}
-.song{flex:1}.song b{font-size:16px;display:block}.song span,.dimtext{color:#a1a1a6}.song .lvl{margin:8px 0 4px}.song .t{display:flex;justify-content:space-between;font-size:13px;color:#a1a1a6;font-variant-numeric:tabular-nums}
-.ctl{display:flex;justify-content:center;gap:10px}.ctl button{width:36px;height:30px;display:grid;place-items:center;background:none;border:none;cursor:pointer}.ctl svg{width:20px;height:20px;fill:#fff}
-.side{width:150px;display:grid;gap:14px}.side div{display:flex;align-items:center;gap:10px}
-.pane.on[data-pane=timer]{flex-direction:column;align-items:stretch;justify-content:center;gap:0}.trow{display:flex;align-items:center;gap:10px}.trow small{color:#a1a1a6;font-size:13px;margin-right:auto}.trow button{height:36px;border-radius:18px;padding:0 16px;font-weight:600;background:#ff9f0a;color:#000}.trow #tstop{background:#26262b;color:#fff;padding:0 8px}.trow [hidden]{display:none}
-#ruler{display:block;width:100%;height:62px;margin-top:4px;cursor:ew-resize;touch-action:none}
-#clock{font-size:42px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button,.item{background:#232326;border-radius:12px;padding:9px 13px;border:none;color:#fff;cursor:pointer}.chips button:hover{background:#333338}
-.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}.item{min-height:72px;overflow:hidden;text-align:left}.item span{display:block;color:#a1a1a6;margin-top:4px}
-
-/* SVG symbol overrides */
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-
-.screen{position:relative;display:flex;justify-content:center;height:100%;min-height:160px;border-radius:14px;overflow:hidden;background:var(--c);transition:filter .2s;align-items:flex-start}
-.show-btn:hover .screen{filter:brightness(1.1)}
-.pill{position:relative;display:flex;align-items:center;gap:9px;height:36px;padding:0 13px;background:#000;color:#fff;border-radius:0 0 16px 16px;font-size:13px;white-space:nowrap;max-width:88%;transition:height .35s var(--spring)}
-.show-btn:hover .pill{height:44px}
-.pill .end{color:#a1a1a6;margin-left:14px}
-
-@media(max-width:600px){
-  .side{display:none}.cover{width:88px;height:88px}#clock{font-size:34px}#big{padding-inline:14px}
-}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WinNotch: a notch for Windows 11</title>
+<meta name="description" content="A notch for Windows 11: music, sound for each app, timers, a file shelf and clipboard history at the top of your screen, one hover away.">
+<link rel="canonical" href="https://pranava77.github.io/WinNotch/">
+<meta property="og:title" content="WinNotch: a notch for Windows 11">
+<meta property="og:description" content="Music, sound for each app, timers, files and alerts at the top of your screen. It opens when you point at it.">
+<meta property="og:url" content="https://pranava77.github.io/WinNotch/">
+<meta property="og:image" content="https://pranava77.github.io/WinNotch/images/music.png">
+<meta property="og:image:alt" content="WinNotch open at the top of a Windows desktop, with a song playing and the fox mascot">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">
+<link rel="icon" href="images/icon.png">
+<link rel="preload" href="fonts/bricolage-grotesque-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-400_600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>
+  // Remember a theme picked with the toggle; otherwise follow the system.
+  try {
+    const saved = localStorage.getItem("winnotch-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch {}
+</script>
+<script src="site.js" defer></script>
 </head>
-<body class="bg-[#061210] text-gray-200">
-<div id="page">
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
-<symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/></symbol>
-<symbol id="tray" viewBox="0 0 24 24"><path d="M4 13 6.5 5h11L20 13v6H4zM4 13h5l1 2.5h4l1-2.5h5"/></symbol>
-<symbol id="clip" viewBox="0 0 24 24"><path d="M8 5H6v15h12V5h-2M9 3.5h6v3.5H9zM9 11.5h6M9 15h6"/></symbol>
-<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3 6 13.5h5.5l-1 7.5L18 10h-5.8z"/></symbol>
-<symbol id="batt" viewBox="0 0 24 24"><path d="M3.5 8h15v8.5h-15zM21 10.8v2.9M6.5 11v2.5"/></symbol>
-<symbol id="phones" viewBox="0 0 24 24"><path d="M5 14.500V12a7 7 0 0 1 14 0v2.500M5 13.500h2.500V19H5zM16.500 13.500H19V19h-2.500z"/></symbol>
-<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
-<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.800"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
-<symbol id="cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V7M16 3.500V7"/></symbol>
-<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/></symbol>
-<symbol id="mix" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M3.500 14h5M9.500 8h5M15.500 16h5"/></symbol>
-<symbol id="note" viewBox="0 0 24 24"><path d="M5 4h14v10l-5 6H5zM14 20v-6h5M8.500 8.500h7M8.500 12H12"/></symbol>
-<symbol id="chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500"/></symbol>
-<symbol id="drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4.500 6 7.200 6 10.500a6 6 0 0 1-12 0c0-3.300 2.500-6 6-10.500z"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 3h5"/></symbol>
+<symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13 6.500 5h11L20 13v6H4zM4 13h5l1 2.500h4l1-2.500h5"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M8 5H6v15h12V5h-2M9 3.500h6v3.500H9zM9 11.500h6M9 15h6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.800"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 10h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11.500h2a2 2 0 0 1 0 5h-2M8.500 3.500v3M12.500 3.500v3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.500 1.200A3.500 3.500 0 0 1 17 19zM15.500 5.500 16.500 4M19 9l1.500-.500"/></symbol>
+<symbol id="i-phones" viewBox="0 0 24 24"><path d="M5 14.500V12a7 7 0 0 1 14 0v2.500M5 13.500h2.500V19H5zM16.500 13.500H19V19h-2.500z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 6 13.500h5.500l-1 7.500L18 10h-5.800z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 0 0 7 0"/><circle cx="9" cy="10" r=".600" fill="currentColor"/><circle cx="15" cy="10" r=".600" fill="currentColor"/></symbol>
+<symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.600.300-1 .900-1 1.600v.400M12 17h.010"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6.500l5.500 5.500-5.500 5.500"/></symbol>
 </defs></svg>
 
-<div id="notch">
-  <button id="small" class="on" aria-expanded="false" aria-controls="big" aria-label="Open the notch"></button>
-  <div id="big" aria-label="WinNotch demo">
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="music" aria-label="Music"><svg class="i"><use href="#music"/></svg></button>
-      <button role="tab" aria-selected="false" data-tab="timer" aria-label="Timer"><svg class="i"><use href="#timer"/></svg></button>
-      <button role="tab" aria-selected="false" data-tab="shelf" aria-label="File shelf"><svg class="i"><use href="#tray"/></svg></button>
-      <button role="tab" aria-selected="false" data-tab="clips" aria-label="Clipboard history"><svg class="i"><use href="#clip"/></svg></button>
-      <time class="now"></time>
-    </div>
-    <div class="pane on" data-pane="music">
-      <div class="cover"></div>
-      <div class="song"><b>Midnight Drive</b><span>The Sample Band</span><div class="lvl"><i id="seek"></i></div><div class="t"><span id="at">1:05</span><span>3:34</span></div>
-        <div class="ctl"><button aria-label="Back to start" id="prev"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button aria-label="Pause" id="play"><svg viewBox="0 0 24 24"><path id="playicon" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button></div></div>
-      <div class="side"><div><svg class="i"><use href="#vol"/></svg><div class="lvl"><i style="width:62%"></i></div></div><div><svg class="i"><use href="#sun"/></svg><div class="lvl"><i style="width:70%"></i></div></div></div>
-    </div>
-    <div class="pane" data-pane="timer"><div class="trow"><span id="clock">5:00</span><small id="ends">Drag the ruler to set</small><button id="tstop" aria-label="Cancel timer" hidden><svg class="i"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><button id="tgo">Start</button></div><canvas id="ruler" role="slider" tabindex="0" aria-label="Minutes" aria-valuemin="1" aria-valuemax="60" aria-valuenow="5"></canvas></div>
-    <div class="pane" data-pane="shelf"><div class="items"><div class="item">Invoice.pdf<span>Drag it out later</span></div><div class="item">Beach.jpg<span>Stays in Pictures</span></div><div class="item">Notes.docx<span>A link, not a copy</span></div></div></div>
-    <div class="pane" data-pane="clips"><div class="items"><div class="item">Meet at 6, gate 4<span>Text</span></div><div class="item">Screenshot<span>Image</span></div><div class="item">Report.xlsx<span>File</span></div></div></div>
+<nav class="notch" aria-label="Main">
+  <span class="ear ear-l" aria-hidden="true"><span class="ear-slot">
+    <span data-for="top"><span class="mascot" data-character="fox"></span></span>
+    <span data-for="live"><span class="art"></span></span>
+    <span data-for="sound"><svg class="i"><use href="#i-vol"/></svg></span>
+    <span data-for="pages"><svg class="i"><use href="#i-apps"/></svg></span>
+    <span data-for="mac" style="color:#4DA3FF"><svg class="i"><use href="#i-file"/></svg></span>
+    <span data-for="yours" style="color:#FFD60A"><svg class="i"><use href="#i-smile"/></svg></span>
+    <span data-for="features"><svg class="i"><use href="#i-apps"/></svg></span>
+    <span data-for="next" style="color:#FF9F0A"><svg class="i"><use href="#i-next"/></svg></span>
+    <span data-for="privacy" style="color:#30D158"><svg class="i"><use href="#i-lock"/></svg></span>
+    <span data-for="faq"><svg class="i"><use href="#i-ask"/></svg></span>
+    <span data-for="install"><span class="live"></span></span>
+  </span></span>
+  <span class="ear ear-r" aria-hidden="true"><span class="ear-slot">
+    <span data-for="top" data-turn><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+    <span data-for="top" data-turn data-ear-timer>24°</span>
+    <span data-for="live"><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+    <span data-for="sound" style="color:#FF453A">Mic off</span>
+    <span data-for="pages" data-module-label>Music</span>
+    <span data-for="mac">To Mac</span>
+    <span data-for="yours">×12</span>
+    <span data-for="features">All</span>
+    <span data-for="next">Soon</span>
+    <span data-for="privacy">Local</span>
+    <span data-for="faq">FAQ</span>
+    <span data-for="install" style="color:#FF9F0A">3 steps</span>
+  </span></span>
+  <a class="name" href="#top"><span class="dot" aria-hidden="true"></span>WinNotch</a>
+  <a href="#sound" class="hide-small">Sound</a>
+  <a href="#mac" class="hide-small">Your Mac</a>
+  <a href="#features" class="hide-small">Features</a>
+  <a href="#privacy" class="hide-small">Privacy</a>
+  <a href="#install">Download</a>
+  <button class="theme-toggle" type="button" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  </button>
+  <button class="menu-toggle" type="button" aria-label="Sections" aria-expanded="false" aria-controls="notch-menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14"/><path d="M5 15h14"/></svg>
+  </button>
+  <div class="notch-menu" id="notch-menu">
+    <a href="#live">While it's closed</a>
+    <a href="#sound">Sound</a>
+    <a href="#pages">Inside the notch</a>
+    <a href="#mac">Files to your Mac</a>
+    <a href="#yours">Make it yours</a>
+    <a href="#features">Every feature</a>
+    <a href="#next">Coming next</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#faq">Questions</a>
+    <a href="#install">Download</a>
   </div>
-</div>
+</nav>
 
-<header class="relative pt-32 pb-16 px-6 overflow-hidden flex flex-col items-center text-center bg-gradient-to-b from-[#0a1c1a] to-[#061210]">
-  <div class="relative z-10 max-w-2xl mx-auto">
-    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-      A notch for Windows 11
-    </h1>
-    <p class="text-lg md:text-xl text-[#8fd0dc] mb-8 leading-relaxed max-w-xl mx-auto">
-      Your music, timers, alerts and files sit at the top of the screen, and open when you point at them. Try the one above.
-    </p>
-    <a id="hero-download" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe" class="inline-flex items-center gap-3 px-8 py-4 bg-[#ff5f45] hover:bg-[#ff7a5c] text-[#260601] font-bold text-lg rounded-2xl shadow-[0_4px_0_#c43a24] hover:-translate-y-0.5 transition-transform">
-      <svg class="w-6 h-6 fill-none stroke-current stroke-2"><use href="#down"/></svg>
-      Download for Windows
-    </a>
-    <p class="text-sm text-[#9dbdba] mt-6">
-      Version <span class="ver">1.3.0</span>, 80 MB, 64-bit. 
-      <a id="hero-how-to-install" href="#install" class="text-[#bfe6ea] hover:underline underline-offset-4">How to install</a>
-    </p>
-    <p class="text-sm text-[#ff5f45] mt-2 font-medium" id="mac" hidden>
-      WinNotch runs on Windows only, so open this page on your PC to install it.
-    </p>
-  </div>
+<div class="wrap" id="top">
+<main id="content">
 
-  <!-- Large softly lit Windows laptop -->
-  <div class="relative w-full max-w-5xl mx-auto mt-20 pt-10">
-    <div class="relative aspect-[16/10] bg-[#1a1b1e] rounded-t-3xl border-8 border-[#333538] shadow-2xl overflow-hidden flex flex-col">
-      <!-- Laptop Screen / Wallpaper -->
-      <div class="flex-1 bg-gradient-to-br from-[#0f2e2a] to-[#041512] relative overflow-hidden">
-        <!-- Warm window lights on wallpaper -->
-        <div class="absolute inset-0 opacity-40">
-           <div class="absolute top-1/4 left-1/4 w-32 h-64 bg-[#ffd580] blur-3xl transform rotate-12"></div>
-           <div class="absolute top-1/2 right-1/3 w-48 h-48 bg-[#ffb74d] blur-[80px]"></div>
-           <div class="absolute bottom-1/4 left-1/2 w-64 h-32 bg-[#4db6ac] blur-[100px] opacity-30"></div>
-        </div>
-        
-        <!-- Fake Notch on Laptop Screen -->
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-8 bg-black rounded-b-xl flex items-center justify-between px-3 shadow-lg">
-           <div class="flex items-center gap-1.5">
-             <div class="w-4 h-4 rounded-sm bg-gradient-to-br from-[#ff7a5c] to-[#8a3ffc]"></div>
-             <div class="flex gap-0.5 h-3 items-end">
-                <div class="w-[2px] h-full bg-white/80 rounded-full"></div>
-                <div class="w-[2px] h-[60%] bg-white/80 rounded-full"></div>
-                <div class="w-[2px] h-[80%] bg-white/80 rounded-full"></div>
-             </div>
-           </div>
-           <div class="flex items-center gap-2 text-white/90">
-              <svg class="w-3 h-3 fill-none stroke-current stroke-2"><use href="#timer"/></svg>
-              <span class="text-[10px] font-medium tabular-nums">5:00</span>
-           </div>
-        </div>
-      </div>
-      <!-- Taskbar -->
-      <div class="h-12 bg-[#091a18]/80 backdrop-blur-md border-t border-white/5 flex items-center justify-center gap-3 relative">
-         <div class="grid grid-cols-2 gap-0.5 w-6 h-6">
-            <div class="bg-[#00a4ef] rounded-[1px]"></div>
-            <div class="bg-[#00a4ef] rounded-[1px]"></div>
-            <div class="bg-[#00a4ef] rounded-[1px]"></div>
-            <div class="bg-[#00a4ef] rounded-[1px]"></div>
-         </div>
-         <div class="w-6 h-6 rounded bg-[#f3b63f]"></div>
-         <div class="w-6 h-6 rounded bg-[#17747d]"></div>
-         <div class="w-6 h-6 rounded bg-[#ff7a5c]"></div>
-         <div class="w-6 h-6 rounded bg-[#3c5a99]"></div>
-         <div class="absolute right-4 text-xs text-white/60 tabular-nums now"></div>
-      </div>
-    </div>
-    <!-- Laptop Base -->
-    <div class="h-4 bg-[#4a4c50] rounded-b-xl shadow-xl w-full mx-auto relative">
-       <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-[#333538] rounded-b-md"></div>
-    </div>
-  </div>
-</header>
-
-<main class="max-w-[1440px] mx-auto px-6 py-24">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-    
-    <!-- Left: Bento Features -->
-    <div class="lg:col-span-8">
-      <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-4 text-white">
-        Everything it does today
-      </h2>
-      <p class="text-lg text-[#8fd0dc] mb-10">
-        Press any of these and the notch at the top of this page shows you.
-      </p>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Music (Large, spans 2 cols on md) -->
-        <button data-demo="media" class="show-btn text-left md:col-span-2 group">
-          <div class="screen !h-48 md:!h-64" style="--c:#17747d">
-            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/30"></div>
-            <div class="pill mt-0">
-              <i class="art"></i>
-              Midnight Drive
-              <span class="bars"><i></i><i></i><i></i><i></i></span>
-            </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-white">Show me</span>
+  <!-- Hero: the notch, open, and working. A copy of the app's pages made for the web. -->
+  <section class="hero" aria-labelledby="hero-title" data-ear="top">
+    <div class="stage-wrap">
+      <div class="stage demo" role="group" aria-label="WinNotch, open. A working copy with sample music and files.">
+        <div class="demo-bar">
+          <div class="demo-tabs" role="tablist" aria-label="Pages of the notch">
+            <button type="button" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" aria-label="Music"><svg class="i"><use href="#i-music"/></svg></button>
+            <button type="button" role="tab" id="tab-sound" aria-controls="pane-sound" aria-selected="false" tabindex="-1" aria-label="Sound"><svg class="i"><use href="#i-vol"/></svg></button>
+            <button type="button" role="tab" id="tab-apps" aria-controls="pane-apps" aria-selected="false" tabindex="-1" aria-label="Favourite apps"><svg class="i"><use href="#i-apps"/></svg></button>
+            <button type="button" role="tab" id="tab-timer" aria-controls="pane-timer" aria-selected="false" tabindex="-1" aria-label="Timer"><svg class="i"><use href="#i-timer"/></svg></button>
+            <button type="button" role="tab" id="tab-shelf" aria-controls="pane-shelf" aria-selected="false" tabindex="-1" aria-label="File shelf"><svg class="i"><use href="#i-tray"/></svg></button>
+            <button type="button" role="tab" id="tab-clips" aria-controls="pane-clips" aria-selected="false" tabindex="-1" aria-label="Clipboard history"><svg class="i"><use href="#i-clip"/></svg></button>
           </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Music</h3>
-          <p class="text-[#8fd0dc]">Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps.</p>
-        </button>
-
-        <!-- Mascot -->
-        <button data-demo="mascot" class="show-btn text-left md:col-span-2 group">
-          <div class="screen !h-48" style="--c:#8a4a2b">
-            <div class="pill mt-0">
-              <i class="fox"></i>
-              <i class="art"></i>
-              Midnight Drive
-              <span class="bars"><i></i><i></i><i></i><i></i></span>
+          <p class="demo-status"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg>24° <time data-clock></time></p>
+        </div>
+        <div class="panes">
+          <div class="pane music" role="tabpanel" id="pane-music" aria-labelledby="tab-music">
+            <div class="cover" aria-hidden="true"></div>
+            <div class="song">
+              <b>Midnight Drive</b><span>The Sample Band</span>
+              <div class="level" aria-hidden="true"><i data-seek></i></div>
+              <div class="times"><span data-at>0:56</span><span>3:34</span></div>
+              <div class="controls">
+                <button type="button" data-restart aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+                <button type="button" data-play aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
+              </div>
             </div>
-            <span class="cast" role="img" aria-label="A fox, a cat, a bunny, a frog, a dinosaur and an astronaut"></span>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-white">Show me</span>
-          </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Mascot</h3>
-          <p class="text-[#8fd0dc]">A little character that watches your pointer and reacts when you click it. Pick one of 12, or turn it off.</p>
-        </button>
-
-        <!-- Lyrics -->
-        <button data-demo="lyrics" class="show-btn text-left group">
-          <div class="screen !h-48" style="--c:#ff7a5c">
-            <div class="pill mt-0">
-              <i class="art"></i>
-              And the road begins to sing
+            <button type="button" class="pet" data-boop aria-label="Pet the fox"><span class="mascot" data-character="fox"></span></button>
+            <div class="quick">
+              <label class="slide"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><input type="range" min="0" max="100" value="70" aria-label="Brightness"></label>
+              <div>
+                <button type="button" data-mic aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>Mic on</span></button>
+                <button type="button" data-awake aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg><span>Stay awake</span></button>
+              </div>
             </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-[#3a0c03]">Show me</span>
           </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Lyrics in time</h3>
-          <p class="text-[#8fd0dc]">The line being sung, as it is sung. Off until you turn it on, because it looks songs up on lrclib.net.</p>
-        </button>
-
-        <!-- Charging -->
-        <button data-demo="charge" class="show-btn text-left group">
-          <div class="screen !h-48" style="--c:#8fd0dc">
-            <div class="pill mt-0 text-black">
-              <svg class="w-5 h-5 fill-none stroke-[#30d158] stroke-2"><use href="#bolt"/></svg>
-              <span class="text-white">Charging</span>
-              <span class="end">64%</span>
+          <div class="pane mixer" role="tabpanel" id="pane-sound" aria-labelledby="tab-sound" hidden>
+            <div class="apps">
+              <label class="slide"><span>Google Chrome</span><input type="range" min="0" max="100" value="80"></label>
+              <label class="slide"><span>Microsoft Teams</span><input type="range" min="0" max="100" value="100"></label>
+              <label class="slide"><span>Spotify</span><input type="range" min="0" max="100" value="45"></label>
+              <label class="slide"><span>System sounds</span><input type="range" min="0" max="100" value="30"></label>
             </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-[#083b42]">Show me</span>
-          </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Charging and low battery</h3>
-          <p class="text-[#8fd0dc]">A short alert when you plug in, and again when the battery reaches 20% and 10%.</p>
-        </button>
-
-        <!-- Headphones -->
-        <button data-demo="phones" class="show-btn text-left group">
-          <div class="screen !h-48" style="--c:#f3b63f">
-            <div class="pill mt-0">
-              <svg class="w-5 h-5 fill-none stroke-current stroke-2"><use href="#phones"/></svg>
-              Headphones
-              <span class="end">Connected</span>
+            <div class="outputs" role="group" aria-label="Play through">
+              <p>Play through</p>
+              <button type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg>Speakers</button>
+              <button type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-phones"/></svg>Headphones</button>
             </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-[#3d2700]">Show me</span>
           </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Headphones</h3>
-          <p class="text-[#8fd0dc]">See their name as soon as the sound moves to them.</p>
-        </button>
-
-        <!-- Microphone/Camera -->
-        <button data-demo="privacy" class="show-btn text-left group">
-          <div class="screen !h-48" style="--c:#083b42">
-            <div class="pill mt-0">
-              Video call
-              <span class="dots ml-3"><i></i><i></i></span>
-            </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-white">Show me</span>
+          <div class="pane tiles" role="tabpanel" id="pane-apps" aria-labelledby="tab-apps" hidden>
+            <p><i style="--c:#4DA3FF">B</i>Browser</p><p><i style="--c:#30D158">M</i>Music</p><p><i style="--c:#FF9F0A">P</i>Photos</p><p><i style="--c:#8A7BFF">C</i>Code</p><p><i style="--c:#FF6B5E">M</i>Mail</p><p><i style="--c:#FFD60A">D</i>Downloads</p>
           </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Microphone and camera</h3>
-          <p class="text-[#8fd0dc]">An orange dot while an app uses your microphone, green for the camera. Open the notch to see which app.</p>
-        </button>
-
-        <!-- Volume (Spans 2 cols on md) -->
-        <button data-demo="volume" class="show-btn text-left md:col-span-2 group">
-          <div class="screen !h-40 md:!h-48" style="--c:#c9d8d5">
-            <div class="pill mt-0 w-[200px]">
-              <svg class="w-5 h-5 fill-none stroke-current stroke-2"><use href="#vol"/></svg>
-              <span class="lvl"><i style="width:62%"></i></span>
-            </div>
-            <span class="absolute left-4 bottom-4 text-sm font-semibold text-[#10201f]">Show me</span>
+          <div class="pane clock" role="tabpanel" id="pane-timer" aria-labelledby="tab-timer" hidden>
+            <div><span class="time" data-time>5:00</span><small data-ends>Drag the ruler to set</small><button type="button" data-start>Start</button><button type="button" data-cancel hidden>Cancel</button></div>
+            <canvas data-ruler role="slider" tabindex="0" aria-label="Minutes" aria-valuemin="1" aria-valuemax="60" aria-valuenow="5"></canvas>
           </div>
-          <h3 class="text-xl font-bold text-white mt-4 mb-1">Volume and brightness</h3>
-          <p class="text-[#8fd0dc]">Sliders inside, and a small level when you press the keyboard keys.</p>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10 mt-16 pt-12 border-t border-white/10">
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Timer</h3>
-          <p class="text-[#8fd0dc]">Drag the ruler to any length from 1 minute to 12 hours. It counts down in the notch, or in its own circle beside the music.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">File shelf</h3>
-          <p class="text-[#8fd0dc]">Drag files onto the notch and drag them out later. Your originals never move. With <a class="underline" href="https://github.com/Pranava77/Xotch">Xotch</a> on your Mac, send files straight between the two computers.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Clipboard history</h3>
-          <p class="text-[#8fd0dc]">Your last 30 copies of text, images and files. Kept in memory only, and it skips anything a password manager marks private.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Sound, app by app</h3>
-          <p class="text-[#8fd0dc]">Turn the music down without touching your call, and switch between speakers and headphones with one click.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">One microphone switch</h3>
-          <p class="text-[#8fd0dc]">Mute yourself in every app at once, with a button or Ctrl + Alt + Shift + M.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Favourite apps</h3>
-          <p class="text-[#8fd0dc]">Open the apps, files and folders you use most, straight from the notch.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Weather and stay awake</h3>
-          <p class="text-[#8fd0dc]">See the weather beside the clock, and keep your PC from sleeping when you need it on.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Hides when you need the screen</h3>
-          <p class="text-[#8fd0dc]">Gone in full-screen games and videos, and a thin strip over maximized windows.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Light on your PC</h3>
-          <p class="text-[#8fd0dc]">In our Windows test it used less than 2% of one processor core while music played, and close to nothing when idle.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Updates itself</h3>
-          <p class="text-[#8fd0dc]">New versions download in the background and install while you are away.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Notch or floating island</h3>
-          <p class="text-[#8fd0dc]">Join it to the screen edge or let it float. Pick the display, open it by pointing or clicking, and switch off any feature.</p>
-        </div>
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">Works from the keyboard</h3>
-          <p class="text-[#8fd0dc]">Ctrl + Alt + N opens it. Tab, the arrow keys and Escape do the rest.</p>
+          <div class="pane files" role="tabpanel" id="pane-shelf" aria-labelledby="tab-shelf" hidden>
+            <p><b>Invoice.pdf</b>Drag it out later</p><p><b>Beach.jpg</b>Stays in Pictures</p><p><b>Notes.docx</b>A link, not a copy</p>
+          </div>
+          <div class="pane files" role="tabpanel" id="pane-clips" aria-labelledby="tab-clips" hidden>
+            <p><b>Meet at 6, gate 4</b>Text</p><p><b>Screenshot</b>Image</p><p><b>Report.xlsx</b>File</p>
+          </div>
         </div>
       </div>
     </div>
-
-    <!-- Right: Upcoming & Real screenshot -->
-    <div class="lg:col-span-4 flex flex-col gap-12">
-      
-      <!-- Real screenshot -->
-      <figure class="bg-[#0b2421] p-6 rounded-3xl border border-white/5">
-        <h2 class="text-2xl font-bold text-white mb-3">The real thing, on Windows</h2>
-        <p class="text-[#8fd0dc] mb-6">
-          The notch on this page is a copy made for the web. This is the app itself, playing its built-in sample song.
-        </p>
-        <img alt="WinNotch open on Windows" class="w-full rounded-xl shadow-lg border border-white/10" width="660" height="212" src="data:image/png;base64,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">
-      </figure>
-
-      <!-- Upcoming features calm list -->
-      <div class="bg-[#050f0e] rounded-3xl p-8 border border-white/5">
-        <h2 class="text-3xl font-bold text-white mb-3">Coming next</h2>
-        <p class="text-[#9dbdba] mb-10">
-          What we plan to add, in no fixed order and with no dates yet.
-        </p>
-        
-        <ul class="flex flex-col gap-8">
-          <li class="flex flex-col">
-            <svg class="w-7 h-7 fill-none stroke-[#ff5f45] stroke-2 mb-3"><use href="#cal"/></svg>
-            <h3 class="text-xl font-bold text-white mb-1">Next meeting</h3>
-            <p class="text-[#a1a1a6]">A countdown to your next call, with a Join button, from Google or Outlook calendars.</p>
-          </li>
-          <li class="flex flex-col">
-            <svg class="w-7 h-7 fill-none stroke-[#ff5f45] stroke-2 mb-3"><use href="#bell"/></svg>
-            <h3 class="text-xl font-bold text-white mb-1">App notifications</h3>
-            <p class="text-[#a1a1a6]">Messages and mail from your other apps, shown in the notch.</p>
-          </li>
-          <li class="flex flex-col">
-            <svg class="w-6 h-6 fill-none stroke-[#ff5f45] stroke-2 mb-2"><use href="#timer"/></svg>
-            <h3 class="text-lg font-bold text-white mb-1">Pomodoro</h3>
-            <p class="text-[#a1a1a6]">Focus and break rounds in the timer.</p>
-          </li>
-          <li class="flex flex-col">
-            <svg class="w-6 h-6 fill-none stroke-[#ff5f45] stroke-2 mb-2"><use href="#note"/></svg>
-            <h3 class="text-lg font-bold text-white mb-1">Quick notes</h3>
-            <p class="text-[#a1a1a6]">Write something down without opening an app.</p>
-          </li>
-          <li class="flex flex-col">
-            <svg class="w-6 h-6 fill-none stroke-[#ff5f45] stroke-2 mb-2"><use href="#chip"/></svg>
-            <h3 class="text-lg font-bold text-white mb-1">Processor and memory</h3>
-            <p class="text-[#a1a1a6]">See how busy your PC is.</p>
-          </li>
-          <li class="flex flex-col">
-            <svg class="w-6 h-6 fill-none stroke-[#ff5f45] stroke-2 mb-2"><use href="#drop"/></svg>
-            <h3 class="text-lg font-bold text-white mb-1">Album colours</h3>
-            <p class="text-[#a1a1a6]">A notch that picks up the colours of the cover.</p>
-          </li>
+    <div class="hero-copy">
+      <h1 id="hero-title" class="drop">A notch for Windows 11</h1>
+      <div class="hero-side">
+        <p class="lede drop" style="--i:1">Your music, sound, timers and files sit at the top of the screen, and open when you point at them. The one above works. Try its tabs.</p>
+        <div class="cta drop" style="--i:2">
+          <a class="button primary" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe">Download for Windows</a>
+          <a class="button ghost" href="#install">How to install</a>
+        </div>
+        <p class="note not-windows" hidden>WinNotch runs on Windows only, so open this page on your PC to install it.</p>
+        <ul class="tags drop" style="--i:3">
+          <li>Version <span data-version>1.5.1</span></li>
+          <li>Free</li>
+          <li>Windows 11, 64-bit</li>
+          <li>80 MB</li>
+          <li>No account</li>
         </ul>
       </div>
-
     </div>
-  </div>
-</main>
+  </section>
 
-<section id="install" class="max-w-[1440px] mx-auto px-6 py-24 border-t border-white/5">
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
-    <div>
-      <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-8">
-        Install it in a minute
-      </h2>
-      <ol class="flex flex-col gap-8 [counter-reset:s]">
-        <li class="flex gap-6 relative [counter-increment:s]">
-           <div class="text-4xl font-extrabold text-[#17747d] leading-none shrink-0 before:content-[counter(s)]"></div>
-           <div>
-             <h3 class="text-xl font-bold text-white mb-1">Run the installer</h3>
-             <p class="text-[#8fd0dc]">You need Windows 11 on a 64-bit PC. If you have version 1.0, uninstall it first.</p>
-           </div>
-        </li>
-        <li class="flex gap-6 relative [counter-increment:s]">
-           <div class="text-4xl font-extrabold text-[#17747d] leading-none shrink-0 before:content-[counter(s)]"></div>
-           <div>
-             <h3 class="text-xl font-bold text-white mb-1">Get past the Windows warning</h3>
-             <p class="text-[#8fd0dc]">WinNotch is not code-signed yet, so Windows may say the publisher is unknown. Choose <b class="text-white">More info</b>, then <b class="text-white">Run anyway</b>.</p>
-           </div>
-        </li>
-        <li class="flex gap-6 relative [counter-increment:s]">
-           <div class="text-4xl font-extrabold text-[#17747d] leading-none shrink-0 before:content-[counter(s)]"></div>
-           <div>
-             <h3 class="text-xl font-bold text-white mb-1">Point at the top of your screen</h3>
-             <p class="text-[#8fd0dc]">Settings are in the notch and in the tray icon by the clock.</p>
-           </div>
-        </li>
-      </ol>
-      <div class="mt-10">
-        <a id="install-download" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe" class="inline-flex items-center gap-3 px-6 py-3 bg-[#ff5f45] hover:bg-[#ff7a5c] text-[#260601] font-bold rounded-xl shadow-[0_3px_0_#c43a24] hover:-translate-y-0.5 transition-transform">
-          <svg class="w-5 h-5 fill-none stroke-current stroke-2"><use href="#down"/></svg>
-          Download WinNotch <span class="ver ml-1">1.3.0</span>
-        </a>
+  <!-- What it does, in one paragraph -->
+  <section class="statement" aria-label="What WinNotch does" data-ear="top">
+    <p class="drop" style="--i:4">Point at the top of the screen, or press <kbd>Ctrl Alt N</kbd>. <strong>Your music, apps, timer and files are</strong> <a class="chip" href="#pages">right there</a>. Turn the song down <a class="chip" href="#sound"><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg>and not the call</a>. <strong>Drop a file on it and pick it up</strong> <a class="chip" href="#mac">on your Mac</a>. A small fox <a class="chip" href="#yours">watches your pointer</a>, and <strong>when a game fills the screen, all of it gets out of the way.</strong></p>
+  </section>
+
+  <!-- Closed: one notch that takes turns -->
+  <section id="live" class="ears-demo" aria-labelledby="live-title" data-ear="live">
+    <div class="head">
+      <h2 id="live-title">While it's closed, it shows what's live</h2>
+      <p class="lead">It stays small and changes shape for what's happening. Pick one, or let them take turns.</p>
+    </div>
+    <div class="desktop" aria-hidden="true">
+      <div class="pill">
+        <span class="live-item on" data-w="300"><span class="mascot" data-character="fox"></span><i class="art"></i><b>Midnight Drive</b><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+        <span class="live-item" data-w="460"><i class="art"></i><b class="line">And the road begins to sing</b></span>
+        <span class="live-item" data-w="300" data-beside><i class="art"></i><b>Midnight Drive</b><span class="bars"><i></i><i></i><i></i><i></i></span></span>
+        <span class="live-item" data-w="310" data-h="50"><svg class="i" style="color:#30D158"><use href="#i-bolt"/></svg><b>Charging</b><span class="end">64%</span></span>
+        <span class="live-item" data-w="320" data-h="50"><svg class="i"><use href="#i-phones"/></svg><b>Headphones</b><span class="end">Connected</span></span>
+        <span class="live-item" data-w="280"><i class="art"></i><b>Midnight Drive</b><span class="lamps"><i></i><i></i></span></span>
+        <span class="live-item" data-w="290" data-h="46"><svg class="i"><use href="#i-vol"/></svg><span class="level"><i style="width:62%"></i></span></span>
+        <span class="beside"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="8" pathLength="100"/></svg></span>
       </div>
     </div>
-    <div class="bg-[#081a17] rounded-3xl p-8 border border-white/5 self-start">
-      <h3 class="text-xl font-bold text-white border-b-2 border-white/10 pb-4 mb-4">Good to know</h3>
-      <ul class="flex flex-col divide-y divide-white/5">
-        <li class="py-4 text-[#8fd0dc]"><b class="text-white">Windows keeps its own volume popup.</b> It shows as well as ours, because Windows has no supported way to turn it off.</li>
-        <li class="py-4 text-[#8fd0dc]"><b class="text-white">Brightness on external monitors</b> needs DDC/CI switched on in the monitor's own menu.</li>
-        <li class="py-4 text-[#8fd0dc]"><b class="text-white">Lyrics</b> send each song's title, artist and length to lrclib.net. Everything else about your music stays on your PC.</li>
-        <li class="py-4 text-[#8fd0dc]"><b class="text-white">Weather</b> is off until you type a city. That city is sent to <a class="underline" href="https://open-meteo.com">Open-Meteo</a>, which provides the data. Your own location is never used.</li>
-        <li class="pt-4 text-[#8fd0dc]"><b class="text-white">Updates</b> come from GitHub. An update restarts the app, which clears clipboard history.</li>
-      </ul>
+    <ul class="ears-legend">
+      <li><button type="button" aria-pressed="true"><b>Music</b><span>Whatever Windows sees playing, with the mascot beside it.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Lyrics</b><span>The line being sung, as it is sung.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Timer</b><span>In its own circle while music plays.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Battery</b><span>When you plug in, and at 20% and 10%.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Headphones</b><span>Their name, once the sound moves to them.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Mic and camera</b><span>Orange for the microphone, green for the camera.</span></button></li>
+      <li><button type="button" aria-pressed="false"><b>Volume</b><span>A small level for the keyboard keys. Brightness too.</span></button></li>
+      <li><button class="ears-pause" type="button"><b>Stop taking turns</b><span>Hold on the one you picked.</span></button></li>
+    </ul>
+  </section>
+
+  <!-- Sound -->
+  <section id="sound" class="poster" data-ear="sound">
+    <h2 class="mega"><span>Song down.</span> <span>Call up.</span> <span>Mic off.</span></h2>
+    <p class="lead">Every app that's making a sound gets its own slider. Quiet the music without touching your call, and mute yourself everywhere at once with <kbd>Ctrl Alt Shift M</kbd>.</p>
+    <div class="media">
+      <div class="shot"><img src="images/sound.png" alt="The sound page: a slider each for Chrome, Teams, Spotify and system sounds, and a choice of speakers or headphones" width="1435" height="392" loading="lazy"></div>
+      <p class="caption">The sound page in WinNotch on Windows, with sample apps.</p>
     </div>
-  </div>
-</section>
+    <dl>
+      <div><dt>App by app</dt><dd>A slider and a mute button for everything that has sound open.</dd></div>
+      <div><dt>Speakers or headphones</dt><dd>Click the one you want to hear. All sound moves to it, calls included.</dd></div>
+      <div><dt>One microphone switch</dt><dd>It mutes every microphone in every app, using the mute in Windows.</dd></div>
+      <div><dt>You can see it</dt><dd>The orange microphone dot turns red while you're muted.</dd></div>
+    </dl>
+  </section>
 
-<footer class="bg-[#030807] py-10 px-6 border-t border-white/5">
-  <div class="max-w-[1440px] mx-auto flex flex-wrap items-center gap-x-8 gap-y-4 text-sm">
-    <b class="text-white text-lg mr-auto">WinNotch</b>
-    <a id="footer-source" href="https://github.com/Pranava77/WinNotch" class="text-[#a1a1a6] hover:text-white transition-colors">Source code</a>
-    <a id="footer-versions" href="https://github.com/Pranava77/WinNotch/releases" class="text-[#a1a1a6] hover:text-white transition-colors">All versions</a>
-    <a id="footer-issues" href="https://github.com/Pranava77/WinNotch/issues" class="text-[#a1a1a6] hover:text-white transition-colors">Report a problem</a>
-    <a id="footer-mascots" href="https://github.com/nilbuild/page-mascot" class="text-[#a1a1a6] hover:text-white transition-colors">Mascots by Kamran Ahmed (MIT)</a>
-  </div>
+  <!-- Inside the notch: index and preview -->
+  <section id="pages" class="day" data-ear="pages">
+    <div class="head">
+      <h2>One hover, and it's in reach</h2>
+      <p class="lead">These are the other pages, as they look on Windows with sample music and files. Switch off any you don't use.</p>
+    </div>
+    <ol class="modules">
+      <li data-module="music" data-label="Music"><h3>Music</h3><p>Cover, seek bar and controls for Spotify, browsers and most media apps. Brightness, the microphone and stay awake sit beside it.</p><img src="images/music.png" alt="Music: a song playing, the fox, brightness, the microphone and stay awake buttons, and the weather" width="1435" height="392" loading="lazy"></li>
+      <li data-module="favourites" data-label="Apps"><h3>Favourite apps</h3><p>Up to 24 apps, files and folders, one click away.</p><img src="images/favourites.png" alt="Favourites: six apps, a folder and an Add button" width="1435" height="392" loading="lazy"></li>
+      <li data-module="timer" data-label="Timer"><h3>Timer</h3><p>Drag the ruler to any length from 1 minute to 12 hours. It slides toward zero.</p><img src="images/timer.png" alt="Timer: 4:58 left, and a ruler that shows the minutes" width="1435" height="392" loading="lazy"></li>
+      <li data-module="shelf" data-label="Shelf"><h3>File shelf</h3><p>Drop files on the notch and drag them out later. Your originals never move. Or <a href="#mac">send them to your Mac</a>.</p><img src="images/shelf.png" alt="File shelf: five files waiting" width="1435" height="392" loading="lazy"></li>
+      <li data-module="clipboard" data-label="Clips"><h3>Clipboard history</h3><p>Your last 30 copies of text, images and files. It skips what password managers mark private.</p><img src="images/clipboard.png" alt="Clipboard: recent copies of text and a picture" width="1435" height="392" loading="lazy"></li>
+    </ol>
+    <div class="preview" aria-hidden="true">
+      <div class="preview-frame">
+        <img data-module="music" src="images/music.png" alt="" width="1435" height="392" loading="lazy">
+        <img data-module="favourites" src="images/favourites.png" alt="" width="1435" height="392" loading="lazy">
+        <img data-module="timer" src="images/timer.png" alt="" width="1435" height="392" loading="lazy">
+        <img data-module="shelf" src="images/shelf.png" alt="" width="1435" height="392" loading="lazy">
+        <img data-module="clipboard" src="images/clipboard.png" alt="" width="1435" height="392" loading="lazy">
+      </div>
+      <p class="caption"></p>
+    </div>
+  </section>
+
+  <!-- Files to and from a Mac: a drawing of the two notches, not a screenshot -->
+  <section id="mac" class="mac-link" aria-labelledby="mac-title" data-ear="mac">
+    <div class="head">
+      <h2 id="mac-title">Drop it on your PC. Pick it up on your Mac.</h2>
+      <p class="lead">With <a href="https://pranava77.github.io/Xotch/">Xotch</a> in your Mac's notch, the two pass files both ways.</p>
+    </div>
+    <div class="desks" aria-hidden="true">
+      <div class="desk"><span class="desk-notch"><svg class="i"><use href="#i-file"/></svg>Send to Mac</span><b>Your PC</b></div>
+      <span class="wire"><i><svg class="i"><use href="#i-file"/></svg></i></span>
+      <div class="desk"><span class="desk-notch"><svg class="i"><use href="#i-file"/></svg>On the shelf</span><b>Your Mac</b></div>
+    </div>
+    <dl>
+      <div><dt>Pair once</dt><dd>Press Connect a PC in Xotch, pick the Mac in WinNotch's settings, and check that both show the same six digits.</dd></div>
+      <div><dt>Send either way</dt><dd>Drop files on the notch and choose the Mac, or press Send on the shelf. Files from the Mac land in Downloads and on the shelf.</dd></div>
+      <div><dt>No cloud</dt><dd>Files go straight between the two, encrypted, over your own network. Both need to be awake and on the same one.</dd></div>
+    </dl>
+  </section>
+
+  <!-- Make it yours -->
+  <section id="yours" class="yours" data-ear="yours">
+    <div class="head">
+      <h2>A little character, and a shape that's yours</h2>
+      <p class="lead">A mascot sits in the notch and beside your music. It watches your pointer and reacts when you click it. Pick one of twelve, or turn it off. Click one here.</p>
+      <dl class="facets">
+        <div><dt>Notch or floating island</dt><dd>Join it to the edge of the screen, or let it float just below.</dd></div>
+        <div><dt>Where and how it opens</dt><dd>Choose the display, and open it by pointing or by clicking.</dd></div>
+        <div><dt>Hides when you need the screen</dt><dd>Gone in full-screen games and videos, and a thin strip over maximized windows.</dd></div>
+      </dl>
+    </div>
+    <ul class="wall">
+      <li><button type="button" data-boop><span class="mascot" data-character="fox"></span>Fox</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="cat"></span>Cat</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="bunny"></span>Bunny</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="bear"></span>Bear</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="frog"></span>Frog</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="dino"></span>Dino</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="hamster"></span>Hamster</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="deer"></span>Deer</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="astronaut"></span>Astronaut</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="gearbot"></span>Gearbot</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="chef"></span>Chef</button></li>
+      <li><button type="button" data-boop><span class="mascot" data-character="crt"></span>CRT</button></li>
+    </ul>
+  </section>
+
+  <!-- Everything it does. Add new features here. -->
+  <section id="features" class="index" aria-labelledby="features-title" data-ear="features">
+    <div class="head">
+      <h2 id="features-title">Everything it does</h2>
+      <p class="lead">All of it is in the version you download today.</p>
+    </div>
+    <div class="groups">
+      <section>
+        <h3>Listen</h3>
+        <dl>
+          <div><dt>Music</dt><dd>Title, cover, seek bar and controls for whatever Windows sees playing.</dd></div>
+          <div><dt>Lyrics in time</dt><dd>The current line, once you turn it on.</dd></div>
+          <div><dt>Volume for each app</dt><dd>A slider and a mute button for each.</dd></div>
+          <div><dt>Speakers and headphones</dt><dd>Move all sound with one click.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Keep things handy</h3>
+        <dl>
+          <div><dt>File shelf</dt><dd>Links to your files. The originals stay where they are.</dd></div>
+          <div><dt>Send to your Mac</dt><dd>Both ways, through Xotch.</dd></div>
+          <div><dt>Clipboard history</dt><dd>The last 30 copies, in memory only.</dd></div>
+          <div><dt>Favourite apps</dt><dd>Pick from everything in your Start menu.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>See what's live</h3>
+        <dl>
+          <div><dt>Charging and battery</dt><dd>When you plug in, and at 20% and 10%.</dd></div>
+          <div><dt>Headphones</dt><dd>A short alert when they connect.</dd></div>
+          <div><dt>Microphone and camera</dt><dd>A dot while they're in use. Open the notch to see which app.</dd></div>
+          <div><dt>Weather</dt><dd>Beside the clock, with the chance of rain when you point at it.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Get through the day</h3>
+        <dl>
+          <div><dt>Timer</dt><dd>From 1 minute to 12 hours, on a ruler you drag.</dd></div>
+          <div><dt>Stay awake</dt><dd>Keeps the PC and screen on until you switch it off.</dd></div>
+          <div><dt>Microphone mute</dt><dd><kbd>Ctrl Alt Shift M</kbd> works from any app.</dd></div>
+          <div><dt>Volume and brightness</dt><dd>Sliders, plus a small level for the keyboard keys.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Set it up your way</h3>
+        <dl>
+          <div><dt>Shape</dt><dd>A notch, or a floating island.</dd></div>
+          <div><dt>Opening</dt><dd>On hover or on click, on the display you choose.</dd></div>
+          <div><dt>Features</dt><dd>A switch for each one.</dd></div>
+          <div><dt>Mascot</dt><dd>Twelve characters, or none.</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Leave it alone</h3>
+        <dl>
+          <div><dt>Out of the way</dt><dd>Hidden in full screen, thin over maximized windows.</dd></div>
+          <div><dt>Keyboard</dt><dd><kbd>Ctrl Alt N</kbd> opens it. Tab, the arrow keys and Escape do the rest.</dd></div>
+          <div><dt>Starts with Windows</dt><dd>If you want it to.</dd></div>
+          <div><dt>Updates</dt><dd>New versions install while you're away.</dd></div>
+        </dl>
+      </section>
+    </div>
+  </section>
+
+  <!-- Coming next -->
+  <section id="next" class="faq-block next" data-ear="next">
+    <div class="head">
+      <h2>Coming next</h2>
+      <p class="muted">Planned, in no fixed order and with no dates yet.</p>
+    </div>
+    <dl>
+      <div><dt>Next meeting</dt><dd>A countdown to your next call, with a Join button, from Google or Outlook calendars.</dd></div>
+      <div><dt>App notifications</dt><dd>Messages and mail from your other apps, shown in the notch.</dd></div>
+      <div><dt>Pomodoro</dt><dd>Focus and break rounds in the timer.</dd></div>
+      <div><dt>Quick notes</dt><dd>Write something down without opening an app.</dd></div>
+      <div><dt>Processor and memory</dt><dd>See how busy your PC is.</dd></div>
+      <div><dt>Album colours</dt><dd>A notch that picks up the colours of the cover.</dd></div>
+    </dl>
+  </section>
+
+  <!-- Privacy and performance -->
+  <section id="privacy" class="facts" data-ear="privacy">
+    <div class="head">
+      <h2>Clear about what leaves your PC, and light on it</h2>
+      <p class="lead">No account. The features that go online are listed here, and lyrics and weather stay off until you turn them on.</p>
+    </div>
+    <dl class="numbers">
+      <div><dt>of one processor core while music played, in our Windows test, and close to nothing when idle</dt><dd>&lt;2%</dd></div>
+      <div><dt>copies in clipboard history, kept in memory only and gone after a restart</dt><dd>30</dd></div>
+      <div><dt>to download, and it updates itself after that</dt><dd>80&nbsp;MB</dd></div>
+    </dl>
+    <div class="ledger">
+      <div>
+        <h3>Stays on your PC</h3>
+        <ul>
+          <li><strong>Clipboard history.</strong> Never written to disk. It skips anything a password manager marks private.</li>
+          <li><strong>The shelf.</strong> It keeps links to your files and never moves them.</li>
+          <li><strong>Settings and favourites</strong> live in one folder on your PC.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Leaves your PC</h3>
+        <ul>
+          <li><strong>Lyrics.</strong> If you turn them on, each song's title, artist and length go to lrclib.net.</li>
+          <li><strong>Weather.</strong> If you type a city, that city goes to <a href="https://open-meteo.com">Open-Meteo</a>. Your own location is never used.</li>
+          <li><strong>Files for your Mac.</strong> They go straight to the Mac you paired, encrypted, over your own network.</li>
+          <li><strong>Update checks.</strong> WinNotch asks GitHub for new versions.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq-block" data-ear="faq">
+    <h2>Good to know</h2>
+    <div class="faq">
+      <details>
+        <summary>Why does Windows warn me about the installer?</summary>
+        <p>WinNotch is not code-signed yet, so Windows may say the publisher is unknown. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+      </details>
+      <details>
+        <summary>Why do I still see the Windows volume popup?</summary>
+        <p>It shows as well as ours, because Windows has no supported way to turn it off.</p>
+      </details>
+      <details>
+        <summary>Does brightness work on an external monitor?</summary>
+        <p>Yes, if DDC/CI is switched on in the monitor's own menu.</p>
+      </details>
+      <details>
+        <summary>What do I need to send files to a Mac?</summary>
+        <p>A Mac running <a href="https://pranava77.github.io/Xotch/">Xotch</a>, on the same network as your PC. Guest and office networks often keep computers apart, so it may not work there.</p>
+      </details>
+      <details>
+        <summary>What happens when it updates?</summary>
+        <p>New versions download from GitHub in the background and install while you're away. The app restarts, which clears clipboard history.</p>
+      </details>
+      <details>
+        <summary>Will it run on Windows on ARM?</summary>
+        <p>It's built for 64-bit Intel and AMD PCs. Windows on ARM should run it through emulation, but we haven't tested that.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Install: the finale -->
+  <section id="install" class="finale" data-ear="install">
+    <div class="big-notch" aria-hidden="true">
+      <span class="mascot" data-character="fox"></span>
+      <span class="camera"></span>
+      <span class="status" data-version>1.5.1</span>
+    </div>
+    <h2>Give your PC a notch</h2>
+    <p class="lead">WinNotch is free. Windows asks about it once, because it isn't code-signed yet. After that it updates itself.</p>
+    <a class="button primary" href="https://github.com/Pranava77/WinNotch/releases/latest/download/WinNotchApp-win-Setup.exe">Download for Windows</a>
+    <p class="note not-windows" hidden>WinNotch runs on Windows only, so open this page on your PC to install it.</p>
+    <ol class="steps" aria-label="After the download">
+      <li>Run the installer. If you have version 1.0, uninstall it first.</li>
+      <li>If Windows says the publisher is unknown, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+      <li>Point at the top of your screen. Settings are in the notch and in the tray icon by the clock.</li>
+    </ol>
+    <p class="note">Needs Windows 11 on a 64-bit PC.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p class="sign">WinNotch, a notch for Windows 11.</p>
+  <p><a href="https://github.com/Pranava77/WinNotch">Source code</a> · <a href="https://github.com/Pranava77/WinNotch/releases">All versions</a> · <a href="https://github.com/Pranava77/WinNotch/issues">Report a problem</a></p>
+  <p>On a Mac? <a href="https://pranava77.github.io/Xotch/">Xotch</a> does this for the MacBook notch.</p>
+  <p>Characters from <a href="https://github.com/nilbuild/page-mascot">page-mascot</a> by Kamran Ahmed (MIT). Weather data by <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0).</p>
 </footer>
-
-<script>
-{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],notch=$('#notch'),small=$('#small'),big=$('#big');
-const icon=(n,c='#fff')=>`<svg class="i" style="color:${c}"><use href="#${n}"/></svg>`,bars='<span class="bars"><i></i><i></i><i></i><i></i></span>',art='<i class="art"></i>';
-const words=['Streetlights fall in a silver line','And the road begins to sing','Windows down and we feel fine','Morning is a distant thing'];
-let open=false,demo='media',pos=65,playing=true,left=0,line=0,back,closing,opening,level=62;
-const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-const views={
-  media:()=>[256,34,16,art+'<b>Midnight Drive</b>'+bars],
-  mascot:()=>[282,34,16,'<i class="fox love"></i>'+art+'<b>Midnight Drive</b>'+bars],
-  lyrics:()=>[420,34,16,art+`<b style="margin:auto">${words[line%words.length]}</b>`],
-  charge:()=>[300,44,21,icon('bolt','#30d158')+'<b>Charging</b><span class="end">64%</span>'],
-  phones:()=>[300,44,21,icon('phones')+'<b>Headphones</b><span class="end">Connected</span>'],
-  privacy:()=>[270,34,16,art+'<b>Midnight Drive</b>'+bars+'<span class="dots"><i></i><i></i></span>'],
-  volume:()=>[270,40,19,icon('vol')+`<span class="lvl"><i style="width:${level}%"></i></span>`],
-  timer:()=>[164,34,16,`<span class="marks">${[...Array(9)].map((_,i)=>`<i class="${i<Math.ceil(left/(Math.round(mins)*60)*9)?'on':''}"></i>`).join('')}</span><span class="end">${left>0?mmss(left):'Done'}</span>`]
-};
-function draw(){
-  const [w,h,r,html]=open?[600,200,32,'']:views[demo]();
-  notch.style.setProperty('--w',w+'px');notch.style.setProperty('--h',h+'px');notch.style.setProperty('--r',r+'px');
-  if(!open&&small.dataset.html!==html){small.innerHTML=`<span class="row">${html}</span>`;small.dataset.html=html}
-  small.classList.toggle('on',!open);big.classList.toggle('on',open);small.setAttribute('aria-expanded',open);notch.classList.toggle('paused',!playing);
-}
-const rest=()=>left>0?'timer':'media';
-function setOpen(v){clearTimeout(opening);clearTimeout(closing);if(open!==v){open=v;draw()}}
-function show(d){clearTimeout(back);clearInterval(show.t);demo=d;setOpen(false);
-  if(d==='volume'){level=30;show.t=setInterval(()=>{level=Math.min(80,level+10);small.querySelector('.lvl i')?.style.setProperty('width',level+'%');if(level>=80)clearInterval(show.t)},180)}
-  if(d==='lyrics'){line=0;show.t=setInterval(()=>{line++;draw()},1900)}
-  draw();back=setTimeout(()=>{clearInterval(show.t);demo=rest();draw()},d==='lyrics'?7800:3600)}
-notch.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){clearTimeout(closing);opening=setTimeout(()=>setOpen(true),120)}});
-notch.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){clearTimeout(opening);closing=setTimeout(()=>setOpen(false),350)}});
-small.addEventListener('click',()=>{setOpen(true);$('.tabs [aria-selected=true]').focus({preventScroll:true})});
-addEventListener('pointerdown',e=>{if(open&&!notch.contains(e.target))setOpen(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&open){setOpen(false);small.focus({preventScroll:true})}});
-$$('[data-demo]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.demo)));
-$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.tab));if(b.dataset.tab==='timer')timer()}));
-const ruler=$('#ruler');let mins=5,grab=null;
-function timer(){const run=left>0,v=run?left/60:mins,w=ruler.clientWidth,d=devicePixelRatio||1,g=ruler.getContext('2d'),mid=w/2;
-  $('#clock').textContent=mmss(run?left:Math.round(mins)*60);$('#ends').textContent=run?'Ends at '+new Date(Date.now()+left*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Drag the ruler to set';
-  $('#tgo').hidden=run;$('#tstop').hidden=!run;ruler.setAttribute('aria-valuenow',Math.round(v));if(!w)return;
-  ruler.width=w*d;ruler.height=62*d;g.scale(d,d);g.lineCap='round';g.textAlign='center';g.font='12px '+getComputedStyle(document.body).fontFamily;
-  for(let m=0;m<=60;m++){const x=mid+(m-v)*11,big=m%5===0,on=run&&m<=v;if(x<2||x>w-2)continue;g.globalAlpha=Math.min(1,Math.min(x,w-x)/(w*.14));g.strokeStyle=on?'#ff9f0a':big?'#fff':'#5a5a63';g.lineWidth=2;g.beginPath();g.moveTo(x,big?14:20);g.lineTo(x,38);g.stroke();if(big){g.fillStyle=on?'#ff9f0a':'#a6a6ae';g.fillText(m,x,56)}}
-  g.globalAlpha=1;g.strokeStyle=g.fillStyle='#ff9f0a';g.lineWidth=3;g.beginPath();g.moveTo(mid,6);g.lineTo(mid,40);g.stroke();g.beginPath();g.moveTo(mid-6,0);g.lineTo(mid+6,0);g.lineTo(mid,9);g.fill()}
-const setMins=m=>{mins=Math.min(60,Math.max(1,m));timer()};
-ruler.addEventListener('pointerdown',e=>{if(left>0)return;ruler.setPointerCapture(e.pointerId);grab=[e.clientX,mins]});
-ruler.addEventListener('pointermove',e=>{if(grab)setMins(grab[1]+(grab[0]-e.clientX)/11)});
-ruler.addEventListener('lostpointercapture',()=>{grab=null;setMins(Math.round(mins))});
-ruler.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5}[e.key];if(k&&left<=0){setMins(mins+k);e.preventDefault()}});
-$('#tgo').addEventListener('click',()=>{left=Math.round(mins)*60;demo=rest();timer()});
-$('#tstop').addEventListener('click',()=>{left=0;demo=rest();timer()});
-$('#prev').addEventListener('click',()=>{pos=0;song()});
-$('#play').addEventListener('click',()=>{playing=!playing;$('#play').setAttribute('aria-label',playing?'Pause':'Play');$('#playicon').setAttribute('d',playing?'M7 5h4v14H7zM14 5h4v14h-4z':'M7 5v14l12-7z');draw()});
-const song=()=>{$('#at').textContent=mmss(pos);$('#seek').style.width=pos/214*100+'%'};
-const now=()=>$$('.now').forEach(t=>t.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
-setInterval(()=>{now();if(playing){pos=(pos+1)%214;song()}if(left>0){left--;timer();if(!left){demo='timer';setTimeout(()=>{demo='media';draw()},4000)}if(demo==='timer')draw()}},1000);
-now();song();draw();
-if(!/Windows/.test(navigator.userAgent))$('#mac').hidden=false;
-// Keep the version label right after each release. If GitHub cannot be reached, the number above stays.
-fetch('https://api.github.com/repos/Pranava77/WinNotch/releases/latest').then(r=>r.ok?r.json():null).then(r=>{if(/^v\d/.test(r?.tag_name))$$('.ver').forEach(v=>v.textContent=r.tag_name.slice(1))}).catch(()=>{});
-}
-</script>
 </div>
 </body>
 </html>
