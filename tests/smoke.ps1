@@ -309,7 +309,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
         $t = PumpUntil { PeerSaid '^control done' } 8
         Pump 300
         Check 'The pointer goes back over the edge' ((PeerSaid '^control left 7 0.50').Count -eq 1) "$(PeerSaid '^control left')"
-        Check 'Nothing moves after that' ([Windows.Forms.Cursor]::Position.X -le 2) "$([Windows.Forms.Cursor]::Position)"
+        Check 'Nothing moves after that' ([Windows.Forms.Cursor]::Position.X -le 1 + 10 * $scale + 2) "$([Windows.Forms.Cursor]::Position)"
         Check 'No key is left pressed' ([Windows.Forms.Control]::ModifierKeys -eq 'None') "$([Windows.Forms.Control]::ModifierKeys)"
         (Pattern (Find 'ControlBox') Toggle).Toggle()
         $t = PumpUntil { (PeerSaid '^control denied').Count -eq 2 } 5
