@@ -76,7 +76,7 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
 | Send to your Mac | Drop files on the notch and choose the Mac, or press Send on the shelf. Files from the Mac arrive in Downloads and on the shelf. Needs [Xotch](https://github.com/Pranava77/Xotch) on the Mac and both on the same network |
-| Use your Mac's mouse and keyboard | A test version. Push the Mac's pointer past the side of its screen and it appears on the PC, with the keyboard following it. Off until you allow it under Your Mac in Settings. Needs Xotch 0.4 on the Mac |
+| Use your Mac's mouse and keyboard | A test version. Push the Mac's pointer past the side of its screen and it appears on the PC, with the keyboard following it. Off until you allow it under Your Mac in Settings. Needs Xotch 0.4 on the Mac. [Set it up](#use-the-pc-with-the-macs-mouse-and-keyboard) |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
 | Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
