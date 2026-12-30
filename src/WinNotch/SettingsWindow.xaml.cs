@@ -92,6 +92,8 @@ public partial class SettingsWindow : Window
         AddressBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) PairByAddress(); };
         PairCancel.Click += (_, _) => drop.CancelPairing();
         PairConfirm.Click += (_, _) => drop.ConfirmPairing();
+        ControlBox.Checked += (_, _) => drop.MacMayControl = true;
+        ControlBox.Unchecked += (_, _) => drop.MacMayControl = false;
         drop.Changed += ShowMac;
         drop.Look(true);
         Closed += (_, _) => { drop.Changed -= ShowMac; drop.CancelPairing(); drop.Look(false); };
@@ -168,6 +170,8 @@ public partial class SettingsWindow : Window
         PairConfirm.Visibility = If(drop.Step == PairingStep.Compare);
         PairProblem.Text = drop.PairingProblem;
         PairProblem.Visibility = If(drop.PairingProblem is not null);
+        ControlPanel.Visibility = PairedPanel.Visibility;
+        ControlBox.IsChecked = drop.MacMayControl;
         PairedName.Text = drop.MacName;
         PairedState.Text = drop.Connected ? "Connected" : drop.MacForgot ? "This PC was removed on the Mac. Press Remove, then connect them again." : "Not connected. Is the Mac awake, on this network, and running Xotch?";
 

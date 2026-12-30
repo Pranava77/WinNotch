@@ -219,6 +219,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
     [IO.File]::WriteAllBytes("$Out\drop\From the PC.bin", $bytes)
     [IO.File]::WriteAllBytes("$Out\drop\From the Mac.bin", $bytes)
     ConvertTo-Json @("$Out\drop\From the PC.bin") | Set-Content "$env:WINNOTCH_DATA\shelf.json"
+    $env:NOTCH_CONTROL = '1'
     $env:WINNOTCH_DOWNLOADS = "$Out\drop\pc"
     $mac = Start-Process $Peer 'mac', 48620, "`"$Out\drop\mac`"", "`"$Out\drop\From the Mac.bin`"" -PassThru -NoNewWindow -RedirectStandardOutput "$Out\peer.txt"
     $announced = [Smoke.Bonjour]::Announce('Test Mac._notchdrop._tcp.local', "$env:COMPUTERNAME.local", 48620, 'test-mac')
@@ -287,6 +288,33 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'Dropping on the Mac side sends the file' ($null -ne $t) "after $t s $($hand.Streams.Error)"
         Check 'It does not go on the shelf' (-not ((Get-Content "$env:WINNOTCH_DATA\shelf.json" -Raw) -match 'Dragged')) 'shelf.json'
         MoveTo $middle ($screen.Height - 100)
+
+        # ---- The Mac's mouse and keyboard ----
+        # The stand-in clicks 300 points in from the left, half way down, and types "hi" there.
+        Check 'The Mac may not control this PC by itself' ((PeerSaid '^control denied') -and -not (PeerSaid '^control allowed')) "$(PeerSaid '^control')"
+        (Pattern (Find 'MacTab') SelectionItem).Select(); Pump 300
+        (Shot '16-control-setting').Dispose()
+        $pad = [Windows.Forms.Form]@{ FormBorderStyle = 'None'; StartPosition = 'Manual'; ShowInTaskbar = $false; TopMost = $true; Bounds = [Drawing.Rectangle]::new(100, [int]($screen.Height / 2) - 60, 500, 120) }
+        $text = [Windows.Forms.TextBox]@{ Multiline = $true; Dock = 'Fill' }
+        $pad.Controls.Add($text); $pad.Show(); Pump 300
+        $scale = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero).DpiX / 96
+        (Pattern (Find 'ControlBox') Toggle).Toggle()
+        $t = PumpUntil { PeerSaid '^control alive 7' } 5
+        Pump 200
+        $at = [Windows.Forms.Cursor]::Position
+        (Shot '17-controlled').Dispose()
+        Check 'The Mac moves the pointer' ($null -ne $t -and [Math]::Abs($at.X - 1 - 300 * $scale) -le 2 -and [Math]::Abs($at.Y - $screen.Height / 2) -le 2) "$at, scale $scale"
+        $t = PumpUntil { $text.Text -eq 'hi' } 5
+        Check 'The Mac clicks and types' ($null -ne $t) "typed '$($text.Text)'"
+        $t = PumpUntil { PeerSaid '^control done' } 8
+        Pump 300
+        Check 'The pointer goes back over the edge' ((PeerSaid '^control left 7 0.50').Count -eq 1) "$(PeerSaid '^control left')"
+        Check 'Nothing moves after that' ([Windows.Forms.Cursor]::Position.X -le 2) "$([Windows.Forms.Cursor]::Position)"
+        Check 'No key is left pressed' ([Windows.Forms.Control]::ModifierKeys -eq 'None') "$([Windows.Forms.Control]::ModifierKeys)"
+        (Pattern (Find 'ControlBox') Toggle).Toggle()
+        $t = PumpUntil { (PeerSaid '^control denied').Count -eq 2 } 5
+        Check 'The switch takes it away again' ($null -ne $t) "$(PeerSaid '^control')"
+        $pad.Close()
 
         $mac.Kill(); $mac.WaitForExit()
         $t = PumpUntil { (Find 'PairedState').Current.Name -like 'Not connected*' } 10

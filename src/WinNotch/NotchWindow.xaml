@@ -89,9 +89,10 @@
       <v:MascotView x:Name="PillMascot" Width="34" Height="34" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
         <v:MascotView.RenderTransform><TranslateTransform x:Name="MascotMove"/></v:MascotView.RenderTransform>
       </v:MascotView>
-      <!-- Green for the camera, orange for the microphone, as on phones. -->
+      <!-- Green for the camera, orange for the microphone, as on phones. Blue while the Mac controls this PC. -->
       <StackPanel x:Name="Dots" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False">
         <StackPanel.RenderTransform><TranslateTransform x:Name="DotsMove"/></StackPanel.RenderTransform>
+        <Ellipse x:Name="ControlDot" Width="6" Height="6" Fill="#0A84FF" Margin="0,1" Visibility="Collapsed"/>
         <Ellipse x:Name="CameraDot" Width="6" Height="6" Fill="#30D158" Margin="0,1"/>
         <Ellipse x:Name="MicrophoneDot" Width="6" Height="6" Fill="#FF9F0A" Margin="0,1"/>
       </StackPanel>
