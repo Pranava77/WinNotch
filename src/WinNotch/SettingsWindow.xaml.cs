@@ -18,6 +18,13 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         _app = app;
+        foreach (var (tab, page) in new (RadioButton, FrameworkElement)[] { (LookTab, LookPage), (MascotTab, MascotPage), (BehaviourTab, BehaviourPage),
+            (AlertsTab, AlertsPage), (ExtrasTab, ExtrasPage), (MacTab, MacPage), (UpdatesTab, UpdatesPage) })
+        {
+            tab.Checked += (_, _) => { page.Visibility = Visibility.Visible; Scroll.ScrollToTop(); };
+            tab.Unchecked += (_, _) => page.Visibility = Visibility.Collapsed;
+        }
+        LookTab.IsChecked = true;
         var s = app.Settings;
         Bind(ShowClockBox, s.ShowClock, v => s.ShowClock = v);
         Bind(VisualizerBox, s.ShowVisualizer, v => s.ShowVisualizer = v);
@@ -187,7 +194,9 @@ public partial class SettingsWindow : Window
     private void Bind(CheckBox box, bool value, Action<bool> set)
     {
         box.IsChecked = value;
-        box.Click += (_, _) => { set(box.IsChecked == true); Apply(); };
+        // Not Click, which screen readers do not raise on a switch.
+        box.Checked += (_, _) => { set(true); Apply(); };
+        box.Unchecked += (_, _) => { set(false); Apply(); };
     }
 
     private void Choose(RadioButton button, bool selected, Action set)

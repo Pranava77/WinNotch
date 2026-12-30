@@ -1,20 +1,39 @@
 <Window x:Class="WinNotch.SettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="WinNotch settings" Icon="Assets/WinNotch.ico" Width="480" Height="680" MinWidth="420" MinHeight="360"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="WinNotch settings" Icon="Assets/WinNotch.ico" Width="780" Height="620" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen" Background="#1C1C20" Foreground="White" UseLayoutRounding="True">
   <Window.Resources>
+    <Style x:Key="Title" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontSize" Value="22"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style x:Key="About" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,2,0,16"/>
+    </Style>
     <Style x:Key="Head" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-      <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="Margin" Value="4,20,0,6"/>
+      <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="White"/><Setter Property="Margin" Value="2,20,0,8"/>
+    </Style>
+    <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="2,8,0,0"/>
+    </Style>
+    <!-- Settings that belong together share one card, with a line between them. -->
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="#29292F"/><Setter Property="CornerRadius" Value="10"/>
+    </Style>
+    <Style x:Key="Line" TargetType="Border">
+      <Setter Property="Background" Value="#38383F"/><Setter Property="Height" Value="1"/><Setter Property="Margin" Value="16,0"/>
+    </Style>
+    <Style x:Key="Field" TargetType="TextBox">
+      <Setter Property="Background" Value="#1C1C20"/><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="White"/><Setter Property="BorderBrush" Value="#4A4A52"/><Setter Property="Padding" Value="6,5"/><Setter Property="FontSize" Value="13"/><Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
     <Style TargetType="CheckBox">
       <Setter Property="Foreground" Value="White"/><Setter Property="FontFamily" Value="{StaticResource Font}"/><Setter Property="FontSize" Value="14"/>
-      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="Margin" Value="0,0,0,2"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
-        <Border Background="#29292F" CornerRadius="8" Padding="14,9"><DockPanel>
-          <Border x:Name="Rail" DockPanel.Dock="Right" Width="40" Height="22" CornerRadius="11" Background="#4A4A52" VerticalAlignment="Center" Margin="12,0,0,0">
+        <Border Background="Transparent" Padding="16,11"><DockPanel>
+          <Border x:Name="Rail" DockPanel.Dock="Right" Width="40" Height="22" CornerRadius="11" Background="#4A4A52" VerticalAlignment="Center" Margin="20,0,0,0">
             <Ellipse x:Name="Knob" Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0"/></Border>
           <StackPanel VerticalAlignment="Center">
             <ContentPresenter/>
-            <TextBlock x:Name="Note" Text="{TemplateBinding Tag}" FontSize="12" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Note" Text="{TemplateBinding Tag}" FontSize="12" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
           </StackPanel>
         </DockPanel></Border>
         <ControlTemplate.Triggers>
@@ -24,58 +43,165 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Choice" TargetType="RadioButton" BasedOn="{StaticResource ButtonBase}">
-      <Setter Property="Background" Value="#29292F"/><Setter Property="Height" Value="36"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="16,0"/>
+      <Setter Property="Background" Value="#3A3A42"/><Setter Property="Height" Value="36"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="16,0"/>
       <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="#0A84FF"/></Trigger></Style.Triggers>
     </Style>
+    <!-- A choice shown as a small picture with its name below. -->
+    <Style x:Key="Preview" TargetType="RadioButton" BasedOn="{StaticResource Choice}">
+      <Setter Property="Background" Value="#29292F"/><Setter Property="Height" Value="Auto"/><Setter Property="Padding" Value="12"/><Setter Property="Margin" Value="0,0,10,0"/><Setter Property="Tag" Value="10"/>
+      <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="#0A84FF"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="Nav" TargetType="RadioButton" BasedOn="{StaticResource ButtonBase}">
+      <Setter Property="GroupName" Value="Pages"/><Setter Property="Height" Value="38"/><Setter Property="Padding" Value="11,0"/><Setter Property="Margin" Value="0,0,0,3"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Foreground" Value="#D0D0D6"/>
+      <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="#33333A"/><Setter Property="Foreground" Value="White"/></Trigger></Style.Triggers>
+    </Style>
   </Window.Resources>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="20,2,20,20">
-      <TextBlock Style="{StaticResource Head}" Text="Look"/>
-      <WrapPanel>
-        <RadioButton x:Name="StyleNotch" GroupName="Style" Style="{StaticResource Choice}" Content="Notch, joined to the screen edge"/>
-        <RadioButton x:Name="StyleIsland" GroupName="Style" Style="{StaticResource Choice}" Content="Floating island"/>
-      </WrapPanel>
-      <CheckBox x:Name="ShowClockBox" Content="Show the time when nothing is happening"/>
-      <CheckBox x:Name="VisualizerBox" Content="Moving bars while music plays"/>
-      <TextBlock Style="{StaticResource Head}" Text="Mascot"/>
-      <CheckBox x:Name="MascotPillBox" Content="Show the mascot in the notch" Tag="It watches the pointer. Click it to say hello."/>
-      <CheckBox x:Name="MascotHomeBox" Content="Show the mascot beside the music" Tag="Makes the open notch wider."/>
-      <WrapPanel x:Name="MascotList" Margin="0,6,0,0"/>
-      <TextBlock Text="Characters from page-mascot by Kamran Ahmed (MIT licence)." Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="4,2,0,0"/>
-      <StackPanel x:Name="Displays"><TextBlock Style="{StaticResource Head}" Text="Display"/><WrapPanel x:Name="DisplayList"/></StackPanel>
-      <TextBlock Style="{StaticResource Head}" Text="Behaviour"/>
-      <CheckBox x:Name="HoverBox" Content="Open when the pointer rests on it" Tag="When off, click it to open."/>
-      <CheckBox x:Name="FullscreenBox" Content="Hide in full-screen apps"/>
-      <CheckBox x:Name="MaximizedBox" Content="Shrink over maximized windows" Tag="Keeps title bars and browser tabs clear until there is something to show."/>
-      <CheckBox x:Name="HotkeyBox" Content="Open with Ctrl + Alt + N"/>
-      <CheckBox x:Name="MicHotkeyBox" Content="Mute the microphone with Ctrl + Alt + Shift + M"/>
-      <CheckBox x:Name="StartupBox" Content="Start with Windows"/>
-      <TextBlock Style="{StaticResource Head}" Text="Features"/>
-      <CheckBox x:Name="VolumeBox" Content="Show volume changes"/>
-      <CheckBox x:Name="BrightnessBox" Content="Show brightness changes" Tag="For built-in screens. External monitors do not report changes."/>
-      <CheckBox x:Name="PowerBox" Content="Show charging and low battery"/>
-      <CheckBox x:Name="HeadphonesBox" Content="Show when headphones connect"/>
-      <CheckBox x:Name="CaptureBox" Content="Microphone and camera dots" Tag="Orange while an app uses the microphone, green for the camera."/>
-      <CheckBox x:Name="LyricsBox" Content="Lyrics in time with the music" Tag="Sends the title, artist and length of each song to lrclib.net, a free lyrics site."/>
-      <CheckBox x:Name="WeatherBox" Content="Weather" Tag="Beside the clock when the notch is open. Sends the city you choose to Open-Meteo.com, a free weather site. Your own location is not used."/>
-      <Border x:Name="WeatherSetup" Background="#29292F" CornerRadius="8" Padding="14,12" Margin="0,0,0,2"><StackPanel>
-        <TextBlock x:Name="PlaceText" Foreground="White" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"/>
-        <DockPanel>
-          <Button x:Name="CityButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42" Content="Find" Margin="8,0,0,0"/>
-          <TextBox x:Name="CityBox" Background="#1C1C20" Foreground="White" CaretBrush="White" BorderBrush="#4A4A52" Padding="6,5" FontSize="13" MaxLength="80"
-                   VerticalContentAlignment="Center" AutomationProperties.Name="City"/>
-        </DockPanel>
-        <TextBlock x:Name="CityProblem" Foreground="#FF9F0A" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
-        <WrapPanel x:Name="CityList" Margin="0,8,0,0"/>
-        <StackPanel Orientation="Horizontal" Margin="0,2,0,-6">
-          <RadioButton x:Name="CelsiusChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°C" AutomationProperties.Name="Celsius"/>
-          <RadioButton x:Name="FahrenheitChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°F" AutomationProperties.Name="Fahrenheit"/>
+  <DockPanel>
+    <Border DockPanel.Dock="Left" Width="196" Background="#161619" Padding="12,16">
+      <StackPanel>
+        <RadioButton x:Name="LookTab" Style="{StaticResource Nav}" AutomationProperties.Name="Appearance"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Picture}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Appearance" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="MascotTab" Style="{StaticResource Nav}" AutomationProperties.Name="Mascot"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Face}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Mascot" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="BehaviourTab" Style="{StaticResource Nav}" AutomationProperties.Name="Behaviour"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Gear}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Behaviour" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="AlertsTab" Style="{StaticResource Nav}" AutomationProperties.Name="Alerts"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Bell}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Alerts" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="ExtrasTab" Style="{StaticResource Nav}" AutomationProperties.Name="Features"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Apps}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Features" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="MacTab" Style="{StaticResource Nav}" AutomationProperties.Name="Your Mac"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Laptop}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Your Mac" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+        <RadioButton x:Name="UpdatesTab" Style="{StaticResource Nav}" AutomationProperties.Name="Updates"><DockPanel>
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Repeat}" LayoutTransform="0.75,0,0,0.75,0,0"/>
+          <TextBlock Text="Updates" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+        </DockPanel></RadioButton>
+      </StackPanel>
+    </Border>
+    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><Grid Margin="28,20,28,28" MaxWidth="720">
+      <StackPanel x:Name="LookPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Appearance"/>
+        <TextBlock Style="{StaticResource About}" Text="How the notch looks, and where it is."/>
+        <WrapPanel>
+          <RadioButton x:Name="StyleNotch" GroupName="Style" Style="{StaticResource Preview}" AutomationProperties.Name="Notch"><StackPanel>
+            <Border Width="190" Height="64" CornerRadius="6"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#5C7CFA"/><GradientStop Color="#F08AA0" Offset="1"/></LinearGradientBrush></Border.Background>
+              <Border Background="Black" Width="74" Height="16" CornerRadius="0,0,8,8" VerticalAlignment="Top" HorizontalAlignment="Center"/></Border>
+            <TextBlock Text="Notch" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+          </StackPanel></RadioButton>
+          <RadioButton x:Name="StyleIsland" GroupName="Style" Style="{StaticResource Preview}" AutomationProperties.Name="Floating island"><StackPanel>
+            <Border Width="190" Height="64" CornerRadius="6"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#5C7CFA"/><GradientStop Color="#F08AA0" Offset="1"/></LinearGradientBrush></Border.Background>
+              <Border Background="Black" Width="74" Height="16" CornerRadius="8" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,7,0,0"/></Border>
+            <TextBlock Text="Floating island" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+          </StackPanel></RadioButton>
+        </WrapPanel>
+        <TextBlock Style="{StaticResource Head}" Text="When it is closed"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="ShowClockBox" Content="Show the time when nothing is happening"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="VisualizerBox" Content="Moving bars while music plays"/>
+        </StackPanel></Border>
+        <StackPanel x:Name="Displays">
+          <TextBlock Style="{StaticResource Head}" Text="Display"/>
+          <WrapPanel x:Name="DisplayList"/>
         </StackPanel>
-      </StackPanel></Border>
-      <CheckBox x:Name="SoundBox" Content="Play a sound when a timer ends"/>
-      <CheckBox x:Name="ClipboardBox" Content="Clipboard history" Tag="Kept in memory only and cleared when WinNotch closes. Items that password managers mark as private are skipped."/>
-      <TextBlock Style="{StaticResource Head}" Text="Send files to your Mac"/>
-      <Border Background="#29292F" CornerRadius="8" Padding="14,12"><StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="MascotPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Mascot"/>
+        <TextBlock Style="{StaticResource About}" Text="A small character that watches the pointer. Click it to say hello."/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="MascotPillBox" Content="Show the mascot in the notch"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="MascotHomeBox" Content="Show the mascot beside the music" Tag="Makes the open notch wider."/>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="Character"/>
+        <WrapPanel x:Name="MascotList"/>
+        <TextBlock Style="{StaticResource Note}" Text="Characters from page-mascot by Kamran Ahmed (MIT licence)."/>
+      </StackPanel>
+      <StackPanel x:Name="BehaviourPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Behaviour"/>
+        <TextBlock Style="{StaticResource About}" Text="When the notch opens, and when it stays out of the way."/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="HoverBox" Content="Open when the pointer rests on it" Tag="When off, click it to open."/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="FullscreenBox" Content="Hide in full-screen apps"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="MaximizedBox" Content="Shrink over maximized windows" Tag="Keeps title bars and browser tabs clear until there is something to show."/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="StartupBox" Content="Start with Windows"/>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="Keyboard shortcuts"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="HotkeyBox" Content="Open the notch" Tag="Ctrl + Alt + N"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="MicHotkeyBox" Content="Mute the microphone" Tag="Ctrl + Alt + Shift + M"/>
+        </StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="AlertsPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Alerts"/>
+        <TextBlock Style="{StaticResource About}" Text="What the notch tells you while it is closed."/>
+        <TextBlock Style="{StaticResource Head}" Margin="2,0,0,8" Text="Sound and screen"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="VolumeBox" Content="Volume changes"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="BrightnessBox" Content="Brightness changes" Tag="For built-in screens. External monitors do not report changes."/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="HeadphonesBox" Content="Headphones connecting"/>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="Power and privacy"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="PowerBox" Content="Charging and low battery"/>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="CaptureBox" Content="Microphone and camera dots" Tag="Orange while an app uses the microphone, red while it is muted, and green for the camera."/>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="Timer"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="SoundBox" Content="Play a sound when a timer ends"/>
+        </StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="ExtrasPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Features"/>
+        <TextBlock Style="{StaticResource About}" Text="Extras you can switch on or off."/>
+        <TextBlock Style="{StaticResource Head}" Margin="2,0,0,8" Text="Uses the internet"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="LyricsBox" Content="Lyrics in time with the music" Tag="Sends the title, artist and length of each song to lrclib.net, a free lyrics site."/>
+          <Border Style="{StaticResource Line}"/>
+          <StackPanel>
+            <CheckBox x:Name="WeatherBox" Content="Weather" Tag="Beside the clock when the notch is open. Sends the city you choose to Open-Meteo.com, a free weather site. Your own location is not used."/>
+            <StackPanel x:Name="WeatherSetup" Margin="16,2,16,10">
+              <TextBlock x:Name="PlaceText" Foreground="White" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <DockPanel>
+                <Button x:Name="CityButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42" Content="Find" Margin="8,0,0,0"/>
+                <TextBox x:Name="CityBox" Style="{StaticResource Field}" MaxLength="80" AutomationProperties.Name="City"/>
+              </DockPanel>
+              <TextBlock x:Name="CityProblem" Foreground="#FF9F0A" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+              <WrapPanel x:Name="CityList" Margin="0,8,0,0"/>
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="CelsiusChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°C" AutomationProperties.Name="Celsius"/>
+                <RadioButton x:Name="FahrenheitChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°F" AutomationProperties.Name="Fahrenheit"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="Stays on this PC"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="ClipboardBox" Content="Clipboard history" Tag="Kept in memory only and cleared when WinNotch closes. Items that password managers mark as private are skipped."/>
+        </StackPanel></Border>
+      </StackPanel>
+      <StackPanel x:Name="MacPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Your Mac"/>
+        <TextBlock Style="{StaticResource About}" Text="Send files to and from a Mac that runs Xotch."/>
+        <Border Style="{StaticResource Card}" Padding="16,14"><StackPanel>
         <DockPanel x:Name="PairedPanel">
           <Button x:Name="ForgetButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42" Content="Remove"/>
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
@@ -90,8 +216,7 @@
           <DockPanel Margin="0,4,0,0">
             <Button x:Name="AddressButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42" Content="Connect" Margin="8,0,0,0"/>
             <TextBlock Text="Not listed? Type its address:" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBox x:Name="AddressBox" Background="#1C1C20" Foreground="White" CaretBrush="White" BorderBrush="#4A4A52" Padding="6,5" FontSize="13" MaxLength="100"
-                     VerticalContentAlignment="Center" AutomationProperties.Name="The Mac's address"/>
+            <TextBox x:Name="AddressBox" Style="{StaticResource Field}" MaxLength="100" AutomationProperties.Name="The Mac's address"/>
           </DockPanel>
           <TextBlock x:Name="PairProblem" Foreground="#FF9F0A" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
         </StackPanel>
@@ -104,13 +229,20 @@
           </StackPanel>
         </StackPanel>
       </StackPanel></Border>
-      <TextBlock Text="Files go straight from one computer to the other, encrypted, and arrive in Downloads." Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="4,6,0,0"/>
-      <TextBlock Style="{StaticResource Head}" Text="Updates"/>
-      <CheckBox x:Name="UpdateBox" Content="Update automatically" Tag="Installs when you have been away for 10 minutes and no timer is set. Clipboard history starts empty afterwards."/>
-      <DockPanel Margin="4,10,0,0">
-        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Chip}"/>
-        <TextBlock x:Name="VersionText" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
-      </DockPanel>
-    </StackPanel>
-  </ScrollViewer>
+        <TextBlock Style="{StaticResource Note}" Text="Files go straight from one computer to the other, encrypted, and arrive in Downloads."/>
+      </StackPanel>
+      <StackPanel x:Name="UpdatesPage" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Title}" Text="Updates"/>
+        <TextBlock Style="{StaticResource About}" Text="New versions come from GitHub."/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <DockPanel Margin="16,12">
+            <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42"/>
+            <TextBlock x:Name="VersionText" Foreground="White" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+          </DockPanel>
+          <Border Style="{StaticResource Line}"/>
+          <CheckBox x:Name="UpdateBox" Content="Update automatically" Tag="Installs when you have been away for 10 minutes and no timer is set. Clipboard history starts empty afterwards."/>
+        </StackPanel></Border>
+      </StackPanel>
+    </Grid></ScrollViewer>
+  </DockPanel>
 </Window>
