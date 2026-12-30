@@ -49,6 +49,20 @@
         <Path Style="{StaticResource LineIcon}" Data="{StaticResource Sun}" TextElement.Foreground="White" Margin="-4,5,0,5"/>
         <v:PillSlider x:Name="Brightness" Grid.Column="1" AutomationProperties.Name="Brightness"/>
       </Grid>
+      <UniformGrid Rows="1" Margin="-3,10,-3,0">
+        <ToggleButton x:Name="MicButton" Style="{StaticResource Switch}" Margin="3,0" AutomationProperties.Name="Mute the microphone">
+          <StackPanel Orientation="Horizontal">
+            <Path x:Name="MicIcon" Style="{StaticResource LineIcon}" Data="{StaticResource Mic}" LayoutTransform="0.7,0,0,0.7,0,0"/>
+            <TextBlock x:Name="MicText" VerticalAlignment="Center" Margin="4,0,0,0"/>
+          </StackPanel>
+        </ToggleButton>
+        <ToggleButton x:Name="AwakeButton" Style="{StaticResource Switch}" Margin="3,0" AutomationProperties.Name="Keep the PC awake">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource LineIcon}" Data="{StaticResource Cup}" LayoutTransform="0.7,0,0,0.7,0,0"/>
+            <TextBlock x:Name="AwakeText" VerticalAlignment="Center" Margin="4,0,0,0"/>
+          </StackPanel>
+        </ToggleButton>
+      </UniformGrid>
     </StackPanel>
   </Grid>
 </UserControl>

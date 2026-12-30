@@ -62,18 +62,27 @@
       </DockPanel>
       <DockPanel x:Name="ExpandedPage" Margin="22,12,22,6">
         <DockPanel DockPanel.Dock="Top" Margin="-4,0,-4,12" LastChildFill="False">
-          <RadioButton x:Name="HomeTab" Style="{StaticResource Tab}" ToolTip="Music and sound" AutomationProperties.Name="Music and sound">
+          <RadioButton x:Name="HomeTab" Style="{StaticResource Tab}" ToolTip="Home" AutomationProperties.Name="Home">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Note}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
+          <RadioButton x:Name="SoundTab" Style="{StaticResource Tab}" ToolTip="Volume for each app" AutomationProperties.Name="Volume for each app">
+            <Path Style="{StaticResource LineIcon}" Data="{StaticResource Speaker}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
+          <RadioButton x:Name="AppsTab" Style="{StaticResource Tab}" ToolTip="Favourite apps" AutomationProperties.Name="Favourite apps">
+            <Path Style="{StaticResource LineIcon}" Data="{StaticResource Apps}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <RadioButton x:Name="TimerTab" Style="{StaticResource Tab}" ToolTip="Timer" AutomationProperties.Name="Timer">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Clock}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <RadioButton x:Name="ShelfTab" Style="{StaticResource Tab}" ToolTip="File shelf" AutomationProperties.Name="File shelf">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Tray}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <RadioButton x:Name="ClipTab" Style="{StaticResource Tab}" ToolTip="Clipboard history" AutomationProperties.Name="Clipboard history">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Clip}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
-          <TextBlock x:Name="CaptureText" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MaxWidth="210" Margin="10,0,0,0"/>
           <Button x:Name="SettingsButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Height="28" ToolTip="Settings" AutomationProperties.Name="Settings">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Gear}" LayoutTransform="0.8,0,0,0.8,0,0"/></Button>
           <TextBlock x:Name="BigClock" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <StackPanel x:Name="WeatherPanel" DockPanel.Dock="Right" Orientation="Horizontal" Background="Transparent" Margin="0,0,12,0" Visibility="Collapsed">
+            <Path x:Name="WeatherIcon" Style="{StaticResource LineIcon}" TextElement.Foreground="{StaticResource Dim}" LayoutTransform="0.75,0,0,0.75,0,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="WeatherText" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="4,0,0,0"/>
+          </StackPanel>
+          <!-- Last, so that it gets only the room that is left. -->
+          <TextBlock x:Name="CaptureText" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" MaxWidth="210" Margin="10,0,0,0"/>
         </DockPanel>
         <ContentControl x:Name="TabHost" Focusable="False"/>
       </DockPanel>

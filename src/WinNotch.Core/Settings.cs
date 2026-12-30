@@ -23,6 +23,13 @@ public sealed class Settings
     public bool CaptureDots { get; set; } = true;
     /// <summary>Off by default because it sends song titles to a website.</summary>
     public bool Lyrics { get; set; }
+    /// <summary>Mute the microphone with Ctrl + Alt + Shift + M.</summary>
+    public bool MicrophoneHotkey { get; set; } = true;
+    /// <summary>Off by default because it sends the chosen city to a website.</summary>
+    public bool Weather { get; set; }
+    public WeatherPlace? WeatherPlace { get; set; }
+    /// <summary>Null follows the region set in Windows.</summary>
+    public bool? Fahrenheit { get; set; }
     /// <summary>One of <see cref="Core.Mascot.Characters"/>.</summary>
     public string Mascot { get; set; } = "fox";
     public bool MascotInPill { get; set; } = true;

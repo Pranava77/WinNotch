@@ -31,6 +31,7 @@ internal sealed class DropService : IDisposable
 {
     public const int DefaultPort = 48620;
     private readonly Dispatcher _ui;
+    private readonly AwakeService _awake;
     private readonly JsonStore<SavedMac> _store = new(Path.Combine(Log.Folder, "mac.json"), e => Log.Error("Paired Mac", e));
     private readonly SavedMac _saved;
     private readonly MacFinder _finder;
@@ -42,9 +43,9 @@ internal sealed class DropService : IDisposable
     private Pairing? _pairing;
     private bool _looking;
 
-    public DropService(Dispatcher ui)
+    public DropService(Dispatcher ui, AwakeService awake)
     {
-        _ui = ui;
+        (_ui, _awake) = (ui, awake);
         _saved = _store.Load();
         _finder = new(() => ui.BeginInvoke(OnFound));
         _folder = Environment.GetEnvironmentVariable("WINNOTCH_DOWNLOADS") is { Length: > 0 } dir ? dir : Native.DownloadsFolder();
@@ -198,12 +199,12 @@ internal sealed class DropService : IDisposable
         {
             // While files go both ways, keep showing the one that was there first.
             if (Current is null || Current == t || Current.State > TransferState.Moving) Current = t;
-            Native.SetThreadExecutionState(0x80000001);   // do not fall asleep halfway
+            _awake.ForTransfer = true;   // do not fall asleep halfway
             Progressed?.Invoke();
             return;
         }
         if (Current == t) Current = null;
-        if (Current is null) Native.SetThreadExecutionState(0x80000000);
+        if (Current is null) _awake.ForTransfer = false;
         if (t.Problem is { } p) Log.Note($"{(t.Incoming ? "Receiving" : "Sending")} files: {p}");
         Ended?.Invoke(t);
         Progressed?.Invoke();

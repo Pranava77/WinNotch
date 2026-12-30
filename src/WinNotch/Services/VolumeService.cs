@@ -37,7 +37,7 @@ internal sealed class VolumeService(Dispatcher ui) : IAudioEndpointVolumeCallbac
         try
         {
             if (_devices is not null && _devices.GetDefaultAudioEndpoint(0, 1, out var device) >= 0 && device is not null
-                && device.Activate(typeof(IAudioEndpointVolume).GUID, 23, IntPtr.Zero, out var o) >= 0 && o is IAudioEndpointVolume v)
+                && AudioDevices.Open<IAudioEndpointVolume>(device) is { } v)
             {
                 _volume = v;
                 v.RegisterControlChangeNotify(this);
@@ -54,21 +54,11 @@ internal sealed class VolumeService(Dispatcher ui) : IAudioEndpointVolumeCallbac
     {
         try
         {
-            if (_devices is null || _devices.GetDefaultAudioEndpoint(0, 1, out var device) < 0 || device is null
-                || device.OpenPropertyStore(0, out var store) < 0 || store is null) return;
-            // Form factors 3 and 5 are headphones and headset.
-            if (Read(store, new("1da5d803-d492-4edd-8c23-e0c0ffee7f0e"), 0, v => v.Number) is not (3 or 5)) return;
-            var name = Read(store, new("026e516e-b814-414b-83cd-856d6fef4822"), 2, v => v.Text)
-                    ?? Read(store, new("a45c254e-df1c-4efd-8020-67d146a850e0"), 14, v => v.Text);
-            HeadphonesConnected?.Invoke(name ?? "Headphones");
+            if (_devices is null || _devices.GetDefaultAudioEndpoint(0, 1, out var device) < 0 || device is null) return;
+            var (name, full, headphones) = AudioDevices.Describe(device);
+            if (headphones) HeadphonesConnected?.Invoke(name ?? full ?? "Headphones");
         }
         catch (Exception e) { Log.Error("Reading the audio device name", e); }
-
-        static T? Read<T>(IPropertyStore store, Guid format, int id, Func<PropVariant, T?> get)
-        {
-            if (store.GetValue(new PropertyKey { Format = format, Id = id }, out var v) < 0) return default;
-            try { return get(v); } finally { v.Clear(); }
-        }
     }
 
     private void Detach()
