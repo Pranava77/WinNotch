@@ -135,6 +135,8 @@ function Find($id, $by = 'AutomationIdProperty') {
         if ($e) { return $e }
     }
 }
+# For something that is there already. A search can miss it while the page is being drawn again, so it looks more than once.
+function Get($id) { $null = PumpUntil { $script:got = Find $id; $script:got } 5; if (-not $script:got) { throw "There is no $id" }; $script:got }
 function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Pattern($e, $name) { $e.GetCurrentPattern(("Windows.Automation.${name}Pattern" -as [type])::Pattern) }
 
@@ -234,13 +236,13 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'Settings offers to connect a Mac' ($null -ne $t) "after $t s"
         $t = PumpUntil { Find 'Connect to Test Mac' 'NameProperty' } 20
         Check 'It finds the Mac on the network' ($null -ne $t) "after $t s, announcing gave $announced then $([Smoke.Bonjour]::Status)"
-        (Find 'AddressBox').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('127.0.0.1')
-        Press (Find 'AddressButton')
+        (Get 'AddressBox').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('127.0.0.1')
+        Press (Get 'AddressButton')
         $t = PumpUntil { Find 'PairConfirm' } 15
         $code = (Find 'PairCode').Current.Name -replace ' '
         (Shot '5-pairing').Dispose()
         Check 'Both show the same code' ($code -match '^\d{6}$' -and (PeerSaid "^code $code ")) "$code, the Mac said: $(PeerSaid '^code')"
-        Press (Find 'PairConfirm')
+        Press (Get 'PairConfirm')
         $t = PumpUntil { (Find 'PairedState').Current.Name -eq 'Connected' } 15
         Check 'They connect' ($null -ne $t) "after $t s"
         $same = (Get-FileHash "$Out\drop\From the PC.bin").Hash
@@ -298,7 +300,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
         $text = [Windows.Forms.TextBox]@{ Multiline = $true; Dock = 'Fill' }
         $pad.Controls.Add($text); $pad.Show(); Pump 300
         $scale = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero).DpiX / 96
-        (Pattern (Find 'ControlBox') Toggle).Toggle()
+        (Pattern (Get 'ControlBox') Toggle).Toggle()
         $t = PumpUntil { PeerSaid '^control alive 7' } 5
         Pump 200
         $at = [Windows.Forms.Cursor]::Position
@@ -311,7 +313,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'The pointer goes back over the edge' ((PeerSaid '^control left 7 0.50').Count -eq 1) "$(PeerSaid '^control left')"
         Check 'Nothing moves after that' ([Windows.Forms.Cursor]::Position.X -le 1 + 10 * $scale + 2) "$([Windows.Forms.Cursor]::Position)"
         Check 'No key is left pressed' ([Windows.Forms.Control]::ModifierKeys -eq 'None') "$([Windows.Forms.Control]::ModifierKeys)"
-        (Pattern (Find 'ControlBox') Toggle).Toggle()
+        (Pattern (Get 'ControlBox') Toggle).Toggle()
         $t = PumpUntil { (PeerSaid '^control denied').Count -eq 2 } 5
         Check 'The switch takes it away again' ($null -ne $t) "$(PeerSaid '^control')"
         $pad.Close()
@@ -319,7 +321,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
         $mac.Kill(); $mac.WaitForExit()
         $t = PumpUntil { (Find 'PairedState').Current.Name -like 'Not connected*' } 10
         Check 'It notices when the Mac goes away' ($null -ne $t) "after $t s"
-        Press (Find 'ForgetButton')
+        Press (Get 'ForgetButton')
         $t = PumpUntil { Find 'AddressBox' } 5
         Check 'The Mac can be removed' ($null -ne $t) "after $t s"
         Check 'It logged no errors with a Mac' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
