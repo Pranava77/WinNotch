@@ -1,0 +1,13 @@
+dpi aware: True
+resolution: 0
+scale: get 0 min 0 cur 0 max 3 set 3 -> 0
+dpi: 168, 1920 x 1080
+saved closed-music
+saved music
+saved sound
+saved favourites
+saved timer-set
+saved timer
+saved shelf
+saved clipboard
+saved closed-timer
