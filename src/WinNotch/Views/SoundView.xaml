@@ -1,0 +1,20 @@
+<UserControl x:Class="WinNotch.Views.SoundView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="0,0,0,6">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="0,0,20,0">
+      <TextBlock DockPanel.Dock="Top" Text="Volume for each app" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,0,4"/>
+      <Grid>
+        <TextBlock x:Name="NoApps" Text="Apps show up here once they play a sound." FontSize="13" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <ScrollViewer x:Name="AppScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="AppRows"/></ScrollViewer>
+      </Grid>
+    </DockPanel>
+    <DockPanel Grid.Column="1">
+      <TextBlock DockPanel.Dock="Top" Text="Play through" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,0,4"/>
+      <Grid>
+        <TextBlock x:Name="NoOutputs" Text="No speakers or headphones found." FontSize="13" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="OutputRows"/></ScrollViewer>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</UserControl>

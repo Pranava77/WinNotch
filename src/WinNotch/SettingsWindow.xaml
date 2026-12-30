@@ -48,6 +48,7 @@
       <CheckBox x:Name="FullscreenBox" Content="Hide in full-screen apps"/>
       <CheckBox x:Name="MaximizedBox" Content="Shrink over maximized windows" Tag="Keeps title bars and browser tabs clear until there is something to show."/>
       <CheckBox x:Name="HotkeyBox" Content="Open with Ctrl + Alt + N"/>
+      <CheckBox x:Name="MicHotkeyBox" Content="Mute the microphone with Ctrl + Alt + Shift + M"/>
       <CheckBox x:Name="StartupBox" Content="Start with Windows"/>
       <TextBlock Style="{StaticResource Head}" Text="Features"/>
       <CheckBox x:Name="VolumeBox" Content="Show volume changes"/>
@@ -56,6 +57,21 @@
       <CheckBox x:Name="HeadphonesBox" Content="Show when headphones connect"/>
       <CheckBox x:Name="CaptureBox" Content="Microphone and camera dots" Tag="Orange while an app uses the microphone, green for the camera."/>
       <CheckBox x:Name="LyricsBox" Content="Lyrics in time with the music" Tag="Sends the title, artist and length of each song to lrclib.net, a free lyrics site."/>
+      <CheckBox x:Name="WeatherBox" Content="Weather" Tag="Beside the clock when the notch is open. Sends the city you choose to Open-Meteo.com, a free weather site. Your own location is not used."/>
+      <Border x:Name="WeatherSetup" Background="#29292F" CornerRadius="8" Padding="14,12" Margin="0,0,0,2"><StackPanel>
+        <TextBlock x:Name="PlaceText" Foreground="White" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <DockPanel>
+          <Button x:Name="CityButton" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#3A3A42" Content="Find" Margin="8,0,0,0"/>
+          <TextBox x:Name="CityBox" Background="#1C1C20" Foreground="White" CaretBrush="White" BorderBrush="#4A4A52" Padding="6,5" FontSize="13" MaxLength="80"
+                   VerticalContentAlignment="Center" AutomationProperties.Name="City"/>
+        </DockPanel>
+        <TextBlock x:Name="CityProblem" Foreground="#FF9F0A" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+        <WrapPanel x:Name="CityList" Margin="0,8,0,0"/>
+        <StackPanel Orientation="Horizontal" Margin="0,2,0,-6">
+          <RadioButton x:Name="CelsiusChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°C" AutomationProperties.Name="Celsius"/>
+          <RadioButton x:Name="FahrenheitChoice" GroupName="Degrees" Style="{StaticResource Choice}" Content="°F" AutomationProperties.Name="Fahrenheit"/>
+        </StackPanel>
+      </StackPanel></Border>
       <CheckBox x:Name="SoundBox" Content="Play a sound when a timer ends"/>
       <CheckBox x:Name="ClipboardBox" Content="Clipboard history" Tag="Kept in memory only and cleared when WinNotch closes. Items that password managers mark as private are skipped."/>
       <TextBlock Style="{StaticResource Head}" Text="Send files to your Mac"/>

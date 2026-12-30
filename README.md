@@ -52,8 +52,14 @@ These are from WinNotch 1.4 on Windows, with sample music and files.
 | Music | Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps |
 | Timer | Drag the ruler to any length from 1 minute to 12 hours. It slides toward zero and says when the timer ends. Also shows in the pill, or in its own circle beside the music |
 | Volume and brightness | Sliders, plus a short popup when you use the keyboard keys |
+| Volume for each app | A slider and a mute button for every app that has sound open |
+| Speakers and headphones | Click the device you want to hear, and all sound moves to it, calls included |
+| Microphone mute | One button, or **Ctrl + Alt + Shift + M**, mutes every microphone in every app. It uses the mute in Windows, so it stays muted if you quit WinNotch |
+| Stay awake | Keeps the PC and the screen on until you switch it off or quit. Updates wait while it is on |
+| Favourite apps | Up to 24 apps, files and folders, one click away. Pick from everything in your Start menu |
+| Weather | Temperature and sky beside the clock, with the chance of rain when you point at it. Off until you turn it on and type a city, because it sends that city to [Open-Meteo](https://open-meteo.com). Your own location is never used |
 | Alerts | Charger connected, battery at 20% and 10%, and headphones connecting |
-| Microphone and camera | An orange dot while an app uses the microphone, green for the camera. Open the notch to see which app |
+| Microphone and camera | An orange dot while an app uses the microphone, green for the camera. The orange dot turns red while you are muted. Open the notch to see which app |
 | Lyrics | The current line, in time with the music. Off until you turn it on, because it sends each song's title, artist and length to [lrclib.net](https://lrclib.net) |
 | Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
@@ -96,7 +102,7 @@ does not update itself.
 
 ## Release a new version
 
-1. Change `<Version>` in `Directory.Build.props`, for example to `1.5.0`.
+1. Change `<Version>` in `Directory.Build.props`, for example to `1.6.0`.
 2. Merge it to `main`.
 
 GitHub then tests the app on Windows, builds the installer, and publishes it under Releases. Installed copies pick it up
@@ -108,22 +114,26 @@ The repository has to be public for updates to reach people, because installed c
 ## Where things are
 
 - `src/WinNotch.Core`: the rules with no Windows code in them, such as the timer, what to show when, and full-screen detection
-- `src/WinNotch/Services`: music, lyrics, volume, brightness, clipboard, alerts, updates, tray and full-screen watching
+- `src/WinNotch/Services`: music, lyrics, sound, microphone, brightness, weather, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
 - `docs/index.html`: the download page. Its button always gets the newest release
 - `src/WinNotch.Core/Drop`: sending files to a Mac, shared by the app and its tests
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app. `WinNotch.Peer` stands in for the Mac
 
-Settings, shelf, the paired Mac and error log are in `%LocalAppData%\WinNotch`.
+Settings, shelf, favourites, the paired Mac and error log are in `%LocalAppData%\WinNotch`.
 
 ## Credits
 
 The mascot characters and the way they move come from [page-mascot](https://github.com/nilbuild/page-mascot) by Kamran Ahmed,
 under the MIT licence. The licence is in `src/WinNotch/Assets/Mascots/LICENSE` and is installed with the app.
 
+Weather data comes from [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Its free service is for non-commercial use.
+
 ## Known limits
 
 - Windows still shows its own volume and brightness popup. There is no supported way to turn it off.
+- Windows has no documented way to change the output device, so WinNotch uses the same undocumented call as other volume tools. A future Windows update could break that one feature.
 - External monitors need DDC/CI switched on in the monitor's menu for the brightness slider to appear.
 - The installer is not code-signed, so Windows SmartScreen warns the first time.
 - x64 only. Windows on ARM should run it through emulation.

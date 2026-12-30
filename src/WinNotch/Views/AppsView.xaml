@@ -1,0 +1,11 @@
+<UserControl x:Class="WinNotch.Views.AppsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="0,0,0,2">
+    <StackPanel x:Name="Empty" VerticalAlignment="Center" Margin="0,0,0,12">
+      <TextBlock Text="Your favourite apps, one click away" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
+      <TextBlock Text="Add apps, files and folders that you open often." FontSize="13" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,4,0,12"/>
+      <Button x:Name="AddFirst" Style="{StaticResource Chip}" HorizontalAlignment="Center" Content="Add a favourite"/>
+    </StackPanel>
+    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><WrapPanel x:Name="Tiles"/></ScrollViewer>
+  </Grid>
+</UserControl>

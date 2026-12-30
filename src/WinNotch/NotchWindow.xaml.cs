@@ -16,10 +16,12 @@ namespace WinNotch;
 
 public partial class NotchWindow : Window
 {
-    private const int HotkeyId = 1;
+    private const int HotkeyId = 1, MicrophoneHotkeyId = 2;
     private const double WindowWidth = 800, WindowHeight = 250;
     private readonly AppServices _app;
     private readonly HomeView _home;
+    private readonly SoundView _soundView;
+    private readonly AppsView _appsView;
     private readonly TimerView _timerView;
     private readonly ShelfView _shelfView;
     private readonly ClipboardView _clipView;
@@ -33,9 +35,9 @@ public partial class NotchWindow : Window
     private NotchView _view = new(NotchKind.Hidden, false);
     private readonly Dictionary<NotchKind, (FrameworkElement Page, Thickness Margin)> _pages;
     private NotchSize _size;
-    private bool _expanded, _noticeShowing, _openedByKeyboard, _hotkeyOn, _visualizerOn, _draggingIn;
+    private bool _expanded, _noticeShowing, _openedByKeyboard, _hotkeyOn, _microphoneHotkeyOn, _visualizerOn, _draggingIn;
 
-    internal event Action? SettingsRequested, QuitRequested;
+    internal event Action? SettingsRequested, QuitRequested, AddFavouriteRequested;
     internal event Action<int, IntPtr>? WindowMessage;
 
     internal NotchWindow(AppServices app)
@@ -44,7 +46,9 @@ public partial class NotchWindow : Window
         _app = app;
         (Width, Height) = (WindowWidth, WindowHeight);
         Tag = "pointer";   // see the Focus style
-        _home = new(app.Media, app.Volume, app.Brightness);
+        _home = new(app.Media, app.Volume, app.Brightness, app.Microphone, app.Awake);
+        _soundView = new(app.Sound);
+        _appsView = new(app.Favourites);
         _timerView = new(app.Timer);
         _shelfView = new(app.Shelf, app.Drop);
         _clipView = new(app.Clipboard, () => app.Settings.ClipboardHistory);
@@ -62,11 +66,16 @@ public partial class NotchWindow : Window
         }
 
         HomeTab.Checked += (_, _) => TabHost.Content = _home;
+        SoundTab.Checked += (_, _) => TabHost.Content = _soundView;
+        AppsTab.Checked += (_, _) => TabHost.Content = _appsView;
         TimerTab.Checked += (_, _) => TabHost.Content = _timerView;
         ShelfTab.Checked += (_, _) => TabHost.Content = _shelfView;
         ClipTab.Checked += (_, _) => TabHost.Content = _clipView;
         HomeTab.IsChecked = true;
         SettingsButton.Click += (_, _) => { Collapse(); SettingsRequested?.Invoke(); };
+        _appsView.AddRequested += () => { Collapse(); AddFavouriteRequested?.Invoke(); };
+        _appsView.Opened += Collapse;
+        _appsView.Failed += f => ShowNotice("Apps", Brushes.White, f.Name, "Could not open");
         AlertDismiss.Click += (_, _) => app.Timer.Reset();
         AlertRepeat.Click += (_, _) => app.Timer.Start();
 
@@ -76,6 +85,9 @@ public partial class NotchWindow : Window
         app.Volume.ChangedOutside += () => { if (app.Settings.VolumePopup) ShowHud(app.Volume.Muted ? "Muted" : "Speaker", app.Volume.Muted ? 0 : app.Volume.Level); };
         app.Brightness.ChangedOutside += () => { if (app.Settings.BrightnessPopup) ShowHud("Sun", app.Brightness.Level); };
         app.Volume.HeadphonesConnected += name => { if (app.Settings.HeadphoneAlerts) ShowNotice("Headphones", Brushes.White, name, "Connected"); };
+        app.Microphone.Changed += OnCapture;
+        app.Microphone.Switched += () => ShowNotice(app.Microphone.Muted ? "MicOff" : "Mic", app.Microphone.Muted ? MutedRed : Brushes.White, "Microphone", app.Microphone.Muted ? "Muted" : "On");
+        app.Weather.Changed += ShowWeather;
         app.Capture.Changed += OnCapture;
         app.Lyrics.Changed += OnLyrics;
         app.Drop.Progressed += OnTransfer;
@@ -147,6 +159,7 @@ public partial class NotchWindow : Window
         switch (msg)
         {
             case Native.WM_HOTKEY when (int)wParam == HotkeyId: if (_expanded) Collapse(); else OpenFromKeyboard(); break;
+            case Native.WM_HOTKEY when (int)wParam == MicrophoneHotkeyId: _app.Microphone.Toggle(); break;
             case Native.WM_CLIPBOARDUPDATE: _app.Clipboard.OnClipboardUpdate(); break;
             case Native.WM_DISPLAYCHANGE:
                 Dispatcher.BeginInvoke(() => { Place(); _app.Brightness.Refresh(_app.Settings.Display); });
@@ -196,11 +209,18 @@ public partial class NotchWindow : Window
             if (s.Hotkey) _hotkeyOn = Native.RegisterHotKey(_hwnd, HotkeyId, 0x4000 | 0x1 | 0x2, 'N');
             else { Native.UnregisterHotKey(_hwnd, HotkeyId); _hotkeyOn = false; }
         }
+        if (s.MicrophoneHotkey != _microphoneHotkeyOn)
+        {
+            // Control, Alt, Shift and M. Without Shift it would take a key from Word and from some keyboards.
+            if (s.MicrophoneHotkey) _microphoneHotkeyOn = Native.RegisterHotKey(_hwnd, MicrophoneHotkeyId, 0x4000 | 0x1 | 0x2 | 0x4, 'M');
+            else { Native.UnregisterHotKey(_hwnd, MicrophoneHotkeyId); _microphoneHotkeyOn = false; }
+        }
         _cover.Display = s.Display;
         Place();
         _cover.Check();
         ShowClock();
         _app.Lyrics.Update();
+        _app.Weather.Update();
         OnMedia();
         OnCapture();
         Refresh();
@@ -211,6 +231,7 @@ public partial class NotchWindow : Window
         _cover.Dispose();
         _tray?.Dispose();
         _power?.Dispose();
+        if (_microphoneHotkeyOn) Native.UnregisterHotKey(_hwnd, MicrophoneHotkeyId);
         if (_hotkeyOn) Native.UnregisterHotKey(_hwnd, HotkeyId);
         _app.Clipboard.Enable(_hwnd, false);
         base.OnClosed(e);
@@ -322,6 +343,7 @@ public partial class NotchWindow : Window
     {
         if (_expanded) return;
         _expanded = true;
+        _app.Weather.Update();
         Refresh();
     }
 
@@ -345,7 +367,7 @@ public partial class NotchWindow : Window
         _openedByKeyboard = true;
         Tag = null;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
-            new[] { HomeTab, TimerTab, ShelfTab, ClipTab }.First(t => t.IsChecked == true).Focus());
+            new[] { HomeTab, SoundTab, AppsTab, TimerTab, ShelfTab, ClipTab }.First(t => t.IsChecked == true).Focus());
     }
 
     private void OnDragIn(object sender, DragEventArgs e)
@@ -380,6 +402,16 @@ public partial class NotchWindow : Window
         ClockText.Text = _app.Settings.ShowClock ? DateTime.Now.ToString("t") : "";
         BigClock.Text = DateTime.Now.ToString("t");
         UpdateClockTimer();
+    }
+
+    private void ShowWeather()
+    {
+        WeatherPanel.Visibility = _app.Weather.Now is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_app.Weather.Now is not { } w) return;
+        WeatherIcon.Data = (Geometry)FindResource(w.Icon);
+        WeatherText.Text = w.Degrees;
+        WeatherPanel.ToolTip = $"{w.Text} in {_app.Settings.WeatherPlace?.Name}" + (w.Rain is { } rain ? $"\n{rain}% chance of rain or snow today" : "") + "\nWeather data by Open-Meteo.com";
+        System.Windows.Automation.AutomationProperties.SetName(WeatherText, $"{w.Degrees} {w.Text}");
     }
 
     private void UpdateClockTimer()
@@ -489,6 +521,8 @@ public partial class NotchWindow : Window
 
     // ---- Microphone and camera ----
 
+    private static readonly SolidColorBrush MutedRed = new(Color.FromRgb(0xFF, 0x45, 0x3A)), MicrophoneOrange = new(Color.FromRgb(0xFF, 0x9F, 0x0A));
+
     private bool ShowsCapture => _app.Settings.CaptureDots && _app.Capture.InUse;
 
     private void OnCapture()
@@ -496,10 +530,11 @@ public partial class NotchWindow : Window
         var c = _app.Capture;
         var on = _app.Settings.CaptureDots;
         MicrophoneDot.Visibility = on && c.Microphone.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        MicrophoneDot.Fill = _app.Microphone.Muted ? MutedRed : MicrophoneOrange;   // in use, but nobody hears it
         CameraDot.Visibility = on && c.Camera.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         var parts = new List<string>();
         if (c.Camera.Count > 0) parts.Add($"Camera: {string.Join(", ", c.Camera)}");
-        if (c.Microphone.Count > 0) parts.Add($"Mic: {string.Join(", ", c.Microphone)}");
+        if (c.Microphone.Count > 0) parts.Add($"{(_app.Microphone.Muted ? "Mic (muted)" : "Mic")}: {string.Join(", ", c.Microphone)}");
         CaptureText.Text = on ? string.Join("   ", parts) : "";
         CaptureText.ToolTip = CaptureText.Text.Length > 0 ? CaptureText.Text : null;
         PlaceDots();

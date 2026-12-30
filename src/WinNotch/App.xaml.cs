@@ -11,6 +11,7 @@ public partial class App : Application
     private AppServices? _services;
     private NotchWindow? _notch;
     private SettingsWindow? _settings;
+    private AddFavouriteWindow? _add;
 
     [STAThread]
     private static void Main()
@@ -37,8 +38,9 @@ public partial class App : Application
         _services = new AppServices(Dispatcher, demo: e.Args.Contains("--demo"));
         _notch = new NotchWindow(_services);
         _notch.SettingsRequested += OpenSettings;
+        _notch.AddFavouriteRequested += AddFavourite;
         _notch.QuitRequested += _notch.Close;
-        _notch.Closed += (_, _) => { _settings?.Close(); Shutdown(); };
+        _notch.Closed += (_, _) => { _settings?.Close(); _add?.Close(); Shutdown(); };
         _notch.Show();
         _services.Updates.CloseRequested += _notch.Close;
         _services.Start();
@@ -56,6 +58,17 @@ public partial class App : Application
         }
         if (_settings.WindowState == WindowState.Minimized) _settings.WindowState = WindowState.Normal;
         _settings.Activate();
+    }
+
+    private void AddFavourite()
+    {
+        if (_add is null)
+        {
+            _add = new AddFavouriteWindow(_services!.Favourites);
+            _add.Closed += (_, _) => _add = null;
+            _add.Show();
+        }
+        _add.Activate();
     }
 
     protected override void OnExit(ExitEventArgs e)

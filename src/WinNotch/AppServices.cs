@@ -18,8 +18,12 @@ internal sealed class AppServices : IDisposable
         Brightness = new(ui, demo);
         Capture = new(ui);
         Lyrics = new(Media, () => Settings.Lyrics, demo);
-        Drop = new(ui);
-        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && Drop.Current is null);
+        Drop = new(ui, Awake);
+        Microphone = new(ui, demo);
+        Sound = new(demo);
+        Weather = new(Settings, demo);
+        Favourites = new(new(Path.Combine(Log.Folder, "favourites.json"), e => Log.Error("Favourites", e)));
+        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && !Awake.On && Drop.Current is null);
         Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
     }
 
@@ -32,6 +36,11 @@ internal sealed class AppServices : IDisposable
     public UpdateService Updates { get; }
     public Shelf Shelf { get; }
     public DropService Drop { get; }
+    public MicrophoneService Microphone { get; }
+    public SoundService Sound { get; }
+    public WeatherService Weather { get; }
+    public Favourites Favourites { get; }
+    public AwakeService Awake { get; } = new();
     public Countdown Timer { get; } = new();
     public ClipboardService Clipboard { get; } = new(new ClipboardHistory());
 
@@ -39,6 +48,7 @@ internal sealed class AppServices : IDisposable
     {
         Media.Start();
         Volume.Start();
+        Microphone.Start();
         Capture.Start();
         Brightness.Start(Settings.Display);
         Drop.Start();
@@ -52,6 +62,7 @@ internal sealed class AppServices : IDisposable
         Drop.Dispose();
         Capture.Dispose();
         Volume.Dispose();
+        Microphone.Dispose();
         Brightness.Dispose();
     }
 }

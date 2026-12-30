@@ -80,9 +80,10 @@ try {
     MoveTo $middle 400; Pump 300
 
     foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }
-    $t = PumpUntil { (Black 150) -gt 250 } 4
+    # Row 172 is below everything on the home page, so it is black from side to side.
+    $t = PumpUntil { (Black 172) -gt 250 } 4
     Pump 500
-    Check 'It opens under the pointer' ($null -ne $t) "$(Black 150 '2-open') black pixels"
+    Check 'It opens under the pointer' ($null -ne $t) "$(Black 172 '2-open') black pixels"
 
     MoveTo $middle ($screen.Height - 100)
     $t = PumpUntil { (Black 150) -eq 0 } 5
@@ -124,9 +125,80 @@ try {
 }
 finally { if (-not $p.HasExited) { $p.Kill() } }
 
+# Finds things in the app's windows by name or id, as screen readers do.
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$ui = [Windows.Automation.AutomationElement]
+function Find($id, $by = 'AutomationIdProperty') {
+    $mine = [Windows.Automation.PropertyCondition]::new($ui::ProcessIdProperty, $p.Id)
+    foreach ($window in $ui::RootElement.FindAll('Children', $mine)) {
+        $e = $window.FindFirst('Descendants', [Windows.Automation.PropertyCondition]::new($ui::$by, $id))
+        if ($e) { return $e }
+    }
+}
+function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+function Pattern($e, $name) { $e.GetCurrentPattern(("Windows.Automation.${name}Pattern" -as [type])::Pattern) }
+
+# ---- Microphone, sound, favourites and weather ----
+$null = New-Item $env:WINNOTCH_DATA -ItemType Directory -Force
+@{ Weather = $true; Fahrenheit = $false; WeatherPlace = @{ Name = 'Pune, India'; Latitude = 18.52; Longitude = 73.86 } } | ConvertTo-Json | Set-Content "$env:WINNOTCH_DATA\settings.json"
+ConvertTo-Json @(@{ Name = 'Character Map'; Target = "$env:windir\System32\charmap.exe" }, @{ Name = 'Windows'; Target = $env:windir }) | Set-Content "$env:WINNOTCH_DATA\favourites.json"
+$p = Start-Process $App '--demo' -PassThru
+function OpenNotch { foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }; $null = PumpUntil { (Black 172) -gt 250 } 4; Pump 400 }
+try {
+    $null = PumpUntil { (Black 8) -gt 150 } 20
+    $back.Activate(); OpenNotch
+    $t = PumpUntil { (Find 'WeatherText').Current.Name -eq '24° Partly cloudy' } 3
+    Check 'The weather is beside the clock' ($null -ne $t) (Find 'WeatherText').Current.Name
+
+    (Pattern (Find 'MicButton') Toggle).Toggle(); Pump 200
+    Check 'The microphone can be muted' ((Find 'MicText').Current.Name -eq 'Muted') (Find 'MicText').Current.Name
+    (Pattern (Find 'AwakeButton') Toggle).Toggle(); Pump 200
+    $admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    function Requests { (powercfg /requests | Select-String 'WinNotch.exe').Count }
+    if ($admin) { Check 'It keeps the PC and the screen on' ((Requests) -eq 2) "$(Requests) requests" }
+    (Shot '11-switches').Dispose()
+    (Pattern (Find 'AwakeButton') Toggle).Toggle(); Pump 200
+    if ($admin) { Check 'It lets the PC sleep again' ((Requests) -eq 0) "$(Requests) requests" }
+
+    (Pattern (Find 'SoundTab') SelectionItem).Select(); Pump 500
+    (Pattern (Find 'Volume of Spotify' 'NameProperty') RangeValue).SetValue(0.2)
+    Press (Find 'Mute Google Chrome' 'NameProperty')
+    (Pattern (Find 'Headphones (WH-1000XM4)' 'NameProperty') SelectionItem).Select(); Pump 1300
+    $level = (Pattern (Find 'Volume of Spotify' 'NameProperty') RangeValue).Current.Value
+    Check 'The volume of one app changes and stays' ([Math]::Abs($level - 0.2) -lt 0.01) $level
+    Check 'Sound moves to the headphones' (Pattern (Find 'Headphones (WH-1000XM4)' 'NameProperty') SelectionItem).Current.IsSelected 'selected'
+    (Shot '12-sound').Dispose()
+
+    (Pattern (Find 'AppsTab') SelectionItem).Select(); Pump 900
+    $place = (Find 'Open Character Map' 'NameProperty').Current.BoundingRectangle
+    $image = Shot '13-favourites'; $colours = @{}
+    foreach ($x in 25..50) { foreach ($y in 8..36) { $colours[$image.GetPixel([int]$place.X + $x, [int]$place.Y + $y).ToArgb()] = 1 } }
+    $image.Dispose()
+    Check 'A favourite shows its own icon' ($colours.Count -gt 40) "$($colours.Count) colours"
+    Press (Find 'Add a favourite' 'NameProperty')
+    $t = PumpUntil { $script:list = Find 'AppList'; $list -and $list.FindFirst('Children', [Windows.Automation.PropertyCondition]::new($ui::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)) } 15
+    Pump 1500
+    Check 'It lists the installed apps' ($null -ne $t) "after $t s"
+    (Shot '14-add-favourite').Dispose()
+    (Pattern (Find 'SearchBox') Value).SetValue('s'); Pump 300
+    Press (Find 'AddButton'); Pump 300
+    $added = (Get-Content "$env:WINNOTCH_DATA\favourites.json" -Raw | ConvertFrom-Json)[-1]
+    Check 'An installed app can be added' ($added.Target -like 'shell:AppsFolder\*') "$($added.Name): $($added.Target)"
+    Press (Find 'DoneButton'); Pump 300
+    MoveTo $middle 400; Pump 800
+    $back.Activate(); OpenNotch
+    (Shot '15-favourites-added').Dispose()
+    Press (Find 'Open Character Map' 'NameProperty')
+    $t = PumpUntil { Get-Process charmap -ErrorAction Ignore } 8
+    Check 'A favourite opens' ($null -ne $t) "after $t s"
+    Get-Process charmap -ErrorAction Ignore | Stop-Process
+    Check 'It logged no errors with the everyday pages' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
+}
+finally { if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }; Remove-Item "$env:WINNOTCH_DATA\settings.json", "$env:WINNOTCH_DATA\favourites.json" -ErrorAction Ignore }
+MoveTo $middle ($screen.Height - 100)
+
 # ---- Files to and from a Mac ----
 if ($Peer) {
-    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
     # Announces the stand-in on the network the way a Mac does.
     Add-Type -Namespace Smoke -Name Bonjour -UsingNamespace System.Threading -MemberDefinition @'
 [StructLayout(LayoutKind.Sequential)] struct Request { public uint Version, Interface; public IntPtr Instance; public Done Callback; public IntPtr Context, Credentials; public int Unicast; }
@@ -140,15 +212,6 @@ public static uint Announce(string name, string host, ushort port, string id) {
     return DnsServiceRegister(ref request, IntPtr.Zero);
 }
 '@
-    $ui = [Windows.Automation.AutomationElement]
-    function Find($id, $by = 'AutomationIdProperty') {
-        $mine = [Windows.Automation.PropertyCondition]::new($ui::ProcessIdProperty, $p.Id)
-        foreach ($window in $ui::RootElement.FindAll('Children', $mine)) {
-            $e = $window.FindFirst('Descendants', [Windows.Automation.PropertyCondition]::new($ui::$by, $id))
-            if ($e) { return $e }
-        }
-    }
-    function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
     function PeerSaid($line) { (Get-Content "$Out\peer.txt" -ErrorAction Ignore) -match $line }
 
     $null = New-Item "$Out\drop\mac", "$Out\drop\pc", $env:WINNOTCH_DATA -ItemType Directory -Force
@@ -183,7 +246,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
 
         $back.Activate()
         foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }
-        $null = PumpUntil { (Black 150) -gt 250 } 4
+        $null = PumpUntil { (Black 172) -gt 250 } 4
         (Find 'ShelfTab').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         Pump 600
         (Shot '7-shelf').Dispose()

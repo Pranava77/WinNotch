@@ -90,7 +90,7 @@ internal static class Native
     [DllImport("user32")] public static extern bool UnregisterHotKey(IntPtr h, int id);
     [DllImport("user32")] public static extern bool AddClipboardFormatListener(IntPtr h);
     [DllImport("user32")] public static extern bool RemoveClipboardFormatListener(IntPtr h);
-    /// <summary>0x80000001 keeps the PC from falling asleep, until 0x80000000 from the same thread.</summary>
+    /// <summary>Asks Windows to stay awake. The request belongs to the calling thread and lasts until it asks again or ends.</summary>
     [DllImport("kernel32")] public static extern uint SetThreadExecutionState(uint flags);
     [DllImport("user32")] public static extern bool GetCursorPos(out POINT p);
     [DllImport("user32")] public static extern IntPtr CreatePopupMenu();
@@ -102,6 +102,16 @@ internal static class Native
     [DllImport("shell32", CharSet = CharSet.Unicode)] public static extern bool Shell_NotifyIconW(uint msg, ref NOTIFYICONDATA data);
     [DllImport("shell32", CharSet = CharSet.Unicode)] public static extern uint ExtractIconExW(string file, int index, IntPtr[]? large, IntPtr[]? small, uint count);
     [DllImport("shell32", CharSet = CharSet.Unicode)] public static extern IntPtr SHGetFileInfoW(string path, uint attrs, ref SHFILEINFO info, int size, uint flags);
+    [DllImport("shell32", CharSet = CharSet.Unicode)] public static extern int SHCreateItemFromParsingName(string path, IntPtr context, in Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object? item);
+    [DllImport("dwmapi")] private static extern int DwmSetWindowAttribute(IntPtr h, int attribute, in int value, int size);
+    public static void UseDarkTitle(IntPtr h) => DwmSetWindowAttribute(h, 20, 1, 4);
+    [DllImport("gdi32")] public static extern bool DeleteObject(IntPtr o);
+    [DllImport("gdi32")] public static extern int GetDIBits(IntPtr hdc, IntPtr bitmap, uint start, uint lines, [Out] byte[]? bits, ref BITMAPINFOHEADER info, uint usage);
+    [DllImport("user32")] public static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32")] public static extern int ReleaseDC(IntPtr h, IntPtr hdc);
+    [DllImport("kernel32")] public static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32")] public static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] public static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, StringBuilder path, ref int size);
     [DllImport("dxva2")] public static extern bool GetNumberOfPhysicalMonitorsFromHMONITOR(IntPtr mon, out uint count);
     [DllImport("dxva2", CharSet = CharSet.Unicode)] public static extern bool GetPhysicalMonitorsFromHMONITOR(IntPtr mon, uint count, [Out] PHYSICAL_MONITOR[] monitors);
     [DllImport("dxva2")] public static extern bool DestroyPhysicalMonitor(IntPtr mon);
@@ -121,12 +131,34 @@ internal static class Native
         }
     }
 
+    /// <summary>The program file of a running process, or null when Windows does not say.</summary>
+    public static string? ProgramOf(uint pid)
+    {
+        var process = OpenProcess(0x1000, false, pid);
+        if (process == IntPtr.Zero) return null;
+        try
+        {
+            var path = new StringBuilder(1024);
+            var size = path.Capacity;
+            return QueryFullProcessImageNameW(process, 0, path, ref size) ? path.ToString() : null;
+        }
+        finally { CloseHandle(process); }
+    }
+
     public static string ClassName(IntPtr h)
     {
         var sb = new StringBuilder(256);
         GetClassNameW(h, sb, sb.Capacity);
         return sb.ToString();
     }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct BITMAPINFOHEADER
+{
+    public int Size, Width, Height;
+    public short Planes, BitCount;
+    public int Compression, SizeImage, XPelsPerMeter, YPelsPerMeter, ClrUsed, ClrImportant;
 }
 
 internal sealed record DisplayInfo(IntPtr Handle, string Device, PixelRect Monitor, PixelRect Work, bool Primary, double Scale)

@@ -9,9 +9,6 @@ namespace WinNotch;
 
 public partial class SettingsWindow : Window
 {
-    [System.Runtime.InteropServices.DllImport("dwmapi")]
-    private static extern int DwmSetWindowAttribute(IntPtr h, int attribute, in int value, int size);
-
     private readonly AppServices _app;
 
     /// <summary>A setting changed. Changes apply at once; there is no Save button.</summary>
@@ -28,6 +25,7 @@ public partial class SettingsWindow : Window
         Bind(FullscreenBox, s.HideInFullscreen, v => s.HideInFullscreen = v);
         Bind(MaximizedBox, s.ShrinkOverMaximized, v => s.ShrinkOverMaximized = v);
         Bind(HotkeyBox, s.Hotkey, v => s.Hotkey = v);
+        Bind(MicHotkeyBox, s.MicrophoneHotkey, v => s.MicrophoneHotkey = v);
         Bind(StartupBox, Startup.Enabled, v => Startup.Enabled = v);
         Bind(VolumeBox, s.VolumePopup, v => s.VolumePopup = v);
         Bind(BrightnessBox, s.BrightnessPopup, v => s.BrightnessPopup = v);
@@ -35,6 +33,12 @@ public partial class SettingsWindow : Window
         Bind(HeadphonesBox, s.HeadphoneAlerts, v => s.HeadphoneAlerts = v);
         Bind(CaptureBox, s.CaptureDots, v => s.CaptureDots = v);
         Bind(LyricsBox, s.Lyrics, v => s.Lyrics = v);
+        Bind(WeatherBox, s.Weather, v => { s.Weather = v; ShowPlace(); });
+        Choose(CelsiusChoice, !WeatherService.UsesFahrenheit(s), () => s.Fahrenheit = false);
+        Choose(FahrenheitChoice, WeatherService.UsesFahrenheit(s), () => s.Fahrenheit = true);
+        CityButton.Click += (_, _) => FindCity();
+        CityBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) FindCity(); };
+        ShowPlace();
         Bind(SoundBox, s.TimerSound, v => s.TimerSound = v);
         Bind(ClipboardBox, s.ClipboardHistory, v => s.ClipboardHistory = v);
         Choose(StyleNotch, s.Style == NotchStyle.Notch, () => s.Style = NotchStyle.Notch);
@@ -89,7 +93,37 @@ public partial class SettingsWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, 1, 4);   // dark title bar
+        Native.UseDarkTitle(new WindowInteropHelper(this).Handle);
+    }
+
+    private void ShowPlace()
+    {
+        var s = _app.Settings;
+        WeatherSetup.Visibility = s.Weather ? Visibility.Visible : Visibility.Collapsed;
+        PlaceText.Text = s.WeatherPlace is { } p ? $"Showing {p.Name}. To change it, type another city:" : "Type your city:";
+    }
+
+    private async void FindCity()
+    {
+        var city = CityBox.Text.Trim();
+        if (city.Length == 0) return;
+        CityButton.IsEnabled = false;
+        CityList.Children.Clear();
+        CityProblem.Visibility = Visibility.Collapsed;
+        var found = await _app.Weather.Find(city);
+        CityButton.IsEnabled = true;
+        if (found is not { Count: > 0 })
+        {
+            CityProblem.Text = found is null ? "Could not reach Open-Meteo.com. Check your connection and try again." : $"No city called \u201c{city}\u201d was found. Check the spelling.";
+            CityProblem.Visibility = Visibility.Visible;
+            return;
+        }
+        foreach (var place in found)
+        {
+            var button = new Button { Style = (Style)FindResource("Chip"), Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0A, 0x84, 0xFF)), Content = place.Name, Margin = new(0, 0, 6, 6) };
+            button.Click += (_, _) => { _app.Settings.WeatherPlace = place; CityList.Children.Clear(); CityBox.Clear(); ShowPlace(); Apply(); };
+            CityList.Children.Add(button);
+        }
     }
 
     private void PairByAddress()
