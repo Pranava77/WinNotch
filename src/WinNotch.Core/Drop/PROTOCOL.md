@@ -102,6 +102,9 @@ The Mac sends input frames. Each holds one or more of these, one after the other
 | Leave | `6`. The Mac took its pointer back |
 | Ping | `7`. Every second while controlling |
 
+A trackpad sends many small scrolls. The PC passes them on as they are only to programs that scroll by the exact amount,
+and gathers them into full steps of 120 for the rest.
+
 Scan codes name places on the keyboard, so the PC's own layout decides which letter a key types.
 
 When nothing has arrived for 3 seconds the PC lets go of everything, and the Mac takes its pointer back. Neither can

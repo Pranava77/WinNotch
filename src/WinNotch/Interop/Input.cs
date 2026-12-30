@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using WinNotch.Core.Drop;
 
 namespace WinNotch.Interop;
 
@@ -14,6 +15,8 @@ internal static class Input
     private delegate IntPtr HookProc(int code, IntPtr message, IntPtr data);
 
     [DllImport("user32")] private static extern uint SendInput(uint count, in INPUT input, int size);
+    [DllImport("user32")] private static extern IntPtr WindowFromPoint(POINT at);
+    [DllImport("user32")] private static extern IntPtr GetAncestor(IntPtr window, uint which);
     [DllImport("user32")] private static extern int GetSystemMetrics(int index);
     [DllImport("user32")] private static extern IntPtr SetWindowsHookExW(int id, HookProc proc, IntPtr module, uint thread);
     [DllImport("user32")] private static extern bool UnhookWindowsHookEx(IntPtr hook);
@@ -44,7 +47,25 @@ internal static class Input
         };
     }
 
-    public static bool Scroll(int right, int up) => (up == 0 || Mouse(0x800, up)) && (right == 0 || Mouse(0x1000, right));
+    /// <summary>Several steps go out one by one, because some programs count messages instead of reading the amount.</summary>
+    public static bool Scroll(int right, int up, bool exact)
+    {
+        if (exact) return (up == 0 || Mouse(0x800, up)) && (right == 0 || Mouse(0x1000, right));
+        for (var i = Math.Abs(up) / ControlWheel.Step; i > 0; i--) if (!Mouse(0x800, Math.Sign(up) * ControlWheel.Step)) return false;
+        for (var i = Math.Abs(right) / ControlWheel.Step; i > 0; i--) if (!Mouse(0x1000, Math.Sign(right) * ControlWheel.Step)) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// The program under the pointer scrolls by exact amounts, so small ones make it smooth. These are the browsers, and
+    /// the many apps that are built on Chrome.
+    /// </summary>
+    public static bool ScrollsExactly()
+    {
+        if (!Native.GetCursorPos(out var at)) return false;
+        var name = Native.ClassName(GetAncestor(WindowFromPoint(at), 2));
+        return name.StartsWith("Chrome_WidgetWin_", StringComparison.Ordinal) || name == "MozillaWindowClass";
+    }
 
     public static bool Key(int scan, bool down)
     {

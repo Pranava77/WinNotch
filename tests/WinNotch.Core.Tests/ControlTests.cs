@@ -30,6 +30,19 @@ public sealed class ControlTests
     public void Broken_input_is_refused(string hex) => Assert.Throws<DropProtocolException>(() => ControlEvent.Parse(Convert.FromHexString(hex)));
 
     [Fact]
+    public void Small_scrolls_become_full_steps()
+    {
+        var wheel = new ControlWheel();
+        Assert.Equal(-360, Enumerable.Range(0, 60).Sum(_ => { var up = wheel.Add(0, -6, exact: false).Up; Assert.True(up is 0 or -120); return up; }));
+        Assert.Equal((0, 0), wheel.Add(0, 119, false));
+        Assert.Equal((240, 120), wheel.Add(250, 1, false));
+        Assert.Equal((0, 0), wheel.Add(-119, 100, false));   // turned around: the 10 left over to the right is gone
+        Assert.Equal((-120, -120), wheel.Add(-1, -120, false));
+        Assert.Equal((3, -6), wheel.Add(3, -6, exact: true));
+        Assert.Equal((0, 0), wheel.Add(0, -119, false));
+    }
+
+    [Fact]
     public void It_comes_in_at_the_edge_and_moves()
     {
         var p = new ControlPointer([Main], fromRight: false, at: 0.5);

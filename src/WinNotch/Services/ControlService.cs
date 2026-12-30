@@ -20,6 +20,7 @@ internal sealed class ControlService : IDisposable
     private readonly HashSet<int> _keys = [], _buttons = [];
     private Input.Watch? _watch;
     private ControlPointer? _pointer;   // null while the Mac is not controlling this PC
+    private ControlWheel _wheel = new();
     private DropSession? _from;
     private uint _id;
     private long _heard, _moved;
@@ -90,7 +91,11 @@ internal sealed class ControlService : IDisposable
                 if (e.Down) _buttons.Add(e.Code); else if (!_buttons.Remove(e.Code)) break;
                 ok = Input.Button(e.Code, e.Down);
                 break;
-            case ControlKind.Scroll: ok = Input.Scroll(e.X, e.Y); break;
+            case ControlKind.Scroll:
+                var exact = Input.ScrollsExactly();
+                var (right, up) = _wheel.Add(e.X, e.Y, exact);
+                ok = Input.Scroll(right, up, exact);
+                break;
             case ControlKind.Key when e.Code is > 0 and <= 0xFF or > 0xE000 and <= 0xE0FF:
                 // A held key repeats, and each repeat is another press.
                 if (e.Down) _keys.Add(e.Code); else if (!_keys.Remove(e.Code)) break;
@@ -113,6 +118,7 @@ internal sealed class ControlService : IDisposable
         // Without the watch the PC's own mouse could not take control back, so then there is no control.
         if (!_watch.Works) { _watch.Dispose(); _watch = null; session.SayControl("blocked", e.Id); return; }
         _pointer = new(screens, e.FromRight, e.At);
+        _wheel = new();
         _silence.Start();
         if (!Input.MoveTo(_pointer.X, _pointer.Y)) { End("blocked"); return; }
         Show(true);

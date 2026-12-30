@@ -71,6 +71,30 @@ public readonly record struct ControlEvent(ControlKind Kind, uint Id = 0, bool F
     }
 }
 
+/// <summary>
+/// Turns a trackpad's many small scroll movements into what the program under the pointer understands. Browsers scroll
+/// by the exact amount. Others take every message as a full step, or ignore anything smaller, so they get full steps.
+/// </summary>
+public sealed class ControlWheel
+{
+    public const int Step = 120;
+    private int _right, _up;
+
+    /// <summary>What to send now, in 120ths of a step. What is too little for a step waits for the next movement.</summary>
+    public (int Right, int Up) Add(int right, int up, bool exact) => (Add(ref _right, right, exact), Add(ref _up, up, exact));
+
+    private static int Add(ref int rest, int amount, bool exact)
+    {
+        // After turning around, what was left over from the other direction would only get in the way.
+        if (exact || Math.Sign(rest) == -Math.Sign(amount)) rest = 0;
+        if (exact) return amount;
+        rest += amount;
+        var steps = rest / Step * Step;
+        rest -= steps;
+        return steps;
+    }
+}
+
 /// <param name="Scale">1.5 for a display set to 150%.</param>
 public readonly record struct ControlScreen(PixelRect Bounds, double Scale);
 
