@@ -76,6 +76,7 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
 | Send to your Mac | Drop files on the notch and choose the Mac, or press Send on the shelf. Files from the Mac arrive in Downloads and on the shelf. Needs [Xotch](https://github.com/Pranava77/Xotch) on the Mac and both on the same network |
+| Use your Mac's mouse and keyboard | A test version. Push the Mac's pointer past the side of its screen and it appears on the PC, with the keyboard following it. Off until you allow it under Your Mac in Settings. Needs Xotch 0.4 on the Mac |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
 | Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
@@ -97,6 +98,20 @@ You do this once. After that they connect by themselves whenever both are awake 
 from one computer to the other, encrypted, with no account and no server in between. Guest and office networks often stop
 computers from seeing each other, and then this does not work. The details are in
 [PROTOCOL.md](src/WinNotch.Core/Drop/PROTOCOL.md).
+
+### Use the PC with the Mac's mouse and keyboard
+
+This is a test version.
+
+1. On the PC, open WinNotch's settings, choose **Your Mac**, and turn on **Let this Mac control this PC**.
+2. On the Mac, open Xotch's settings, choose **Shelf & Clipboard**, turn on **Control the PC from this Mac**, and say
+   on which side of the Mac the PC is. macOS asks to let Xotch use Accessibility.
+3. Push the Mac's pointer past that side of the screen.
+
+To go back, push the pointer over the edge it came from, press Option + Command + Esc on the Mac, or use the PC's own
+mouse or keyboard. Command works as Ctrl, Option as Alt, and Control as the Windows key. A blue dot in the notch shows
+that the Mac is in control. It does not work on the lock screen, when Windows asks for an administrator, or in programs
+that run as administrator.
 
 ## Build it
 
@@ -129,7 +144,7 @@ The repository has to be public for updates to reach people, because installed c
 - `src/WinNotch/Services`: music, lyrics, sound, microphone, brightness, weather, clipboard, alerts, updates, tray and full-screen watching
 - `src/WinNotch/Views` and `NotchWindow`: what you see
 - `docs`: the website. `index.html`, `site.css` and `site.js`, with no build step. Its buttons always get the newest release. The design rules are in `docs/DESIGN.md`
-- `src/WinNotch.Core/Drop`: sending files to a Mac, shared by the app and its tests
+- `src/WinNotch.Core/Drop`: sending files to a Mac and being controlled by it, shared by the app and its tests
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app. `WinNotch.Peer` stands in for the Mac
 
 Settings, shelf, favourites, the paired Mac and error log are in `%LocalAppData%\WinNotch`.

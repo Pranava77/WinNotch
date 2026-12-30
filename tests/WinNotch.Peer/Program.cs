@@ -5,6 +5,8 @@ using WinNotch.Peer;
 
 // mac <port> <folder> [file...]          waits for WinNotch, pairs without asking, then sends the files and keeps receiving
 // pc <address> <port> <folder> [file...] does the same towards Xotch, then disconnects once <folder> has received a transfer
+// With NOTCH_CONTROL set, the mac also plays a short script on the PC's mouse and keyboard when it is allowed to, and
+// the pc allows that, prints the input it gets, and sends the pointer back after a click.
 // Both print one line for each thing that happens.
 var isMac = args[0] == "mac";
 var rest = args[(isMac ? 1 : 2)..];
@@ -54,6 +56,27 @@ async Task<DropPeer?> PairAsync(Pairing p)
     }
 }
 
+// Types "hi" where the pointer clicks, 300 points in from the left edge, then goes back over that edge.
+async Task ControlAsync(DropSession session)
+{
+    try
+    {
+        async Task Do(params ControlEvent[] events) { await session.SendInputAsync(events); await Task.Delay(150); }
+        await Do(new ControlEvent(ControlKind.Enter, Id: 7, At: 0.5));
+        for (var i = 0; i < 30; i++) await session.SendInputAsync(new ControlEvent(ControlKind.Move, X: 10));
+        await Do(new ControlEvent(ControlKind.Button, Down: true), new(ControlKind.Button), new(ControlKind.Ping));
+        await Task.Delay(500);
+        foreach (var scan in new[] { 0x23, 0x17 }) await Do(new ControlEvent(ControlKind.Key, Code: scan, Down: true), new(ControlKind.Key, Code: scan));
+        await Do(new ControlEvent(ControlKind.Key, Code: 0x2A, Down: true));   // Shift stays down, and the PC has to let go of it
+        await Task.Delay(1500);
+        await Do(new ControlEvent(ControlKind.Move, X: -290));
+        await Do(new ControlEvent(ControlKind.Move, X: -100));
+        await Do(new ControlEvent(ControlKind.Move, X: 500));   // too late, so it has to be ignored
+        Say("control done");
+    }
+    catch (DropDisconnectedException) { }
+}
+
 async Task RunAsync(SecureChannel channel, bool leave)
 {
     using var session = new DropSession(channel, folder);
@@ -65,6 +88,22 @@ async Task RunAsync(SecureChannel channel, bool leave)
         Say($"{(t.Incoming ? "received" : "sent")} {t.State} {t.Label} {t.Done} {t.Problem}");
         if (t.Incoming) received.TrySetResult();
     };
+    if (Environment.GetEnvironmentVariable("NOTCH_CONTROL") is { Length: > 0 })
+    {
+        if (isMac) session.Control += m => { Say($"control {m.State} {m.Id} {m.At:0.00}"); if (m.State == "allowed") _ = ControlAsync(session); };
+        else session.Named += _ => session.SayControl("allowed");
+        uint visit = 0;
+        session.Input += events =>
+        {
+            foreach (var e in events)
+            {
+                if (e.Kind == ControlKind.Enter) visit = e.Id;
+                if (e.Kind == ControlKind.Ping) { session.SayControl("alive", visit); continue; }
+                Say($"input {e.Kind} x={e.X} y={e.Y} code={e.Code:X} down={e.Down} right={e.FromRight} at={e.At:0.00}");
+                if (e.Kind == ControlKind.Button && !e.Down) session.SayControl("left", visit, 0.5);
+            }
+        };
+    }
     var run = session.RunAsync(me.Name, ct);
     if (files.Length > 0) await session.SendAsync(files);
     if (leave) { await Task.WhenAny(received.Task, run); await Task.Delay(500); return; }

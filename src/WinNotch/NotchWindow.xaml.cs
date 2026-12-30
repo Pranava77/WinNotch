@@ -92,6 +92,7 @@ public partial class NotchWindow : Window
         app.Lyrics.Changed += OnLyrics;
         app.Drop.Progressed += OnTransfer;
         app.Drop.Ended += OnTransferEnded;
+        app.Control.Changed += OnControl;
         _cover.Changed += Refresh;
         _cover.ForegroundChanged += KeepOnTop;
         _countdownTick.Tick += (_, _) => app.Timer.Tick();
@@ -519,11 +520,20 @@ public partial class NotchWindow : Window
         else if (t.State == TransferState.Failed) ShowNotice(t.Incoming ? "Down" : "Up", new SolidColorBrush(Color.FromRgb(0xFF, 0x45, 0x3A)), t.Label, t.Incoming ? "Not received" : "Not sent");
     }
 
+    private void OnControl()
+    {
+        var on = _app.Control.Active;
+        ControlDot.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        PlaceDots();
+        if (on) ShowNotice("Laptop", new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)), _app.Drop.MacName ?? "Your Mac", "In control");
+        else Refresh();
+    }
+
     // ---- Microphone and camera ----
 
     private static readonly SolidColorBrush MutedRed = new(Color.FromRgb(0xFF, 0x45, 0x3A)), MicrophoneOrange = new(Color.FromRgb(0xFF, 0x9F, 0x0A));
 
-    private bool ShowsCapture => _app.Settings.CaptureDots && _app.Capture.InUse;
+    private bool ShowsCapture => _app.Settings.CaptureDots && _app.Capture.InUse || _app.Control.Active;
 
     private void OnCapture()
     {
@@ -546,7 +556,7 @@ public partial class NotchWindow : Window
         // The open notch names the apps instead.
         Dots.Visibility = _view.Kind is NotchKind.Expanded or NotchKind.Hidden or NotchKind.Sliver ? Visibility.Collapsed : Visibility.Visible;
         var size = _size;
-        var count = (MicrophoneDot.Visibility == Visibility.Visible ? 1 : 0) + (CameraDot.Visibility == Visibility.Visible ? 1 : 0);
+        var count = (MicrophoneDot.Visibility == Visibility.Visible ? 1 : 0) + (CameraDot.Visibility == Visibility.Visible ? 1 : 0) + (ControlDot.Visibility == Visibility.Visible ? 1 : 0);
         DotsMove.X = size.Width / 2 - 8;
         DotsMove.Y = (Surface.Floating ? NotchSurface.FloatingGap : 0) + size.Height / 2 - count * 4;
     }

@@ -21,6 +21,8 @@ internal sealed class SavedMac
     public byte[]? Key { get; set; }
     public string? Address { get; set; }
     public int Port { get; set; }
+    /// <summary>This Mac may use this PC with its mouse and keyboard. Off until the PC's owner turns it on.</summary>
+    public bool MayControl { get; set; }
 }
 
 /// <summary>
@@ -32,6 +34,7 @@ internal sealed class DropService : IDisposable
     public const int DefaultPort = 48620;
     private readonly Dispatcher _ui;
     private readonly AwakeService _awake;
+    private readonly ControlService _control;
     private readonly JsonStore<SavedMac> _store = new(Path.Combine(Log.Folder, "mac.json"), e => Log.Error("Paired Mac", e));
     private readonly SavedMac _saved;
     private readonly MacFinder _finder;
@@ -43,15 +46,29 @@ internal sealed class DropService : IDisposable
     private Pairing? _pairing;
     private bool _looking;
 
-    public DropService(Dispatcher ui, AwakeService awake)
+    public DropService(Dispatcher ui, AwakeService awake, ControlService control)
     {
-        (_ui, _awake) = (ui, awake);
+        (_ui, _awake, _control) = (ui, awake, control);
         _saved = _store.Load();
         _finder = new(() => ui.BeginInvoke(OnFound));
         _folder = Environment.GetEnvironmentVariable("WINNOTCH_DOWNLOADS") is { Length: > 0 } dir ? dir : Native.DownloadsFolder();
         if (_saved is { Id: { } id, Key: { } key })
             try { _peer = new(id, _saved.Name, ProtectedData.Unprotect(key, null, DataProtectionScope.CurrentUser)); }
             catch (CryptographicException e) { Log.Error("Reading the paired Mac's key", e); }   // copied from another PC or account
+        control.Told += open => _session?.SayControl(open ? "allowed" : "denied");
+        control.Allowed = _peer is not null && _saved.MayControl;
+    }
+
+    /// <summary>The paired Mac may use this PC with its mouse and keyboard.</summary>
+    public bool MacMayControl
+    {
+        get => _control.Allowed;
+        set
+        {
+            _saved.MayControl = value && _peer is not null;
+            _store.Save(_saved);
+            _control.Allowed = _saved.MayControl;
+        }
     }
 
     /// <summary>The paired Mac's name, or null when there is none.</summary>
@@ -136,6 +153,7 @@ internal sealed class DropService : IDisposable
                     session = new(await Handshake.ConnectAsync(client.GetStream(), _saved.MyId, peer, limit.Token), _folder);
                 }
                 session.Changed += t => _ui.BeginInvoke(() => OnTransfer(t));
+                session.Input += events => _control.Receive(session, events);
                 session.Forgotten += () => _ui.BeginInvoke(() => { if (_peer == peer) Forget(tell: false); });
                 // Only the paired Mac can say hello, so this is when it counts as connected.
                 session.Named += name => _ui.BeginInvoke(() =>
@@ -147,6 +165,7 @@ internal sealed class DropService : IDisposable
                         (_saved.Name, _saved.Address, _saved.Port) = (name, address, port);
                         _store.Save(_saved);
                     }
+                    session.SayControl(_control.Open ? "allowed" : "denied");
                     Changed?.Invoke();
                 });
                 _ = Task.Delay(TimeSpan.FromSeconds(10), ct).ContinueWith(_ => { if (!connected) session.Dispose(); }, TaskScheduler.FromCurrentSynchronizationContext());
@@ -155,7 +174,7 @@ internal sealed class DropService : IDisposable
             catch (DropRefusedException e) { if (e.Reason == "unpaired" && !MacForgot) { MacForgot = true; Changed?.Invoke(); } }
             catch (Exception e) when (e is IOException or SocketException or OperationCanceledException or ObjectDisposedException or CryptographicException) { /* asleep, off, gone, or not our Mac */ }
             catch (Exception e) { Log.Error("Connection to the Mac", e); }
-            finally { session?.Dispose(); client?.Dispose(); }
+            finally { session?.Dispose(); client?.Dispose(); if (connected) _control.Stop(); }
             await Dispatcher.Yield(DispatcherPriority.Background);   // let what the session already reported arrive first
             if (_session == session && session is not null) { _session = null; Changed?.Invoke(); }
             if (connected || ct.IsCancellationRequested) return connected;
@@ -233,6 +252,7 @@ internal sealed class DropService : IDisposable
             await _confirmed.Task.WaitAsync(limit.Token);
             (_saved.Id, _saved.Name, _saved.Address, _saved.Port) = (pairing.Peer.Id, pairing.Peer.Name, address, port);
             _saved.Key = ProtectedData.Protect(pairing.Peer.Key, null, DataProtectionScope.CurrentUser);
+            MacMayControl = false;   // that was for the Mac before this one
             _store.Save(_saved);
             (_peer, MacForgot) = (pairing.Peer, false);
             Show(PairingStep.None);
@@ -280,6 +300,7 @@ internal sealed class DropService : IDisposable
     {
         var session = _session;
         (_peer, _saved.Id, _saved.Key, _saved.Address, MacForgot) = (null, null, null, null, false);
+        MacMayControl = false;
         _store.Save(_saved);
         if (tell && session is not null)
             try { await session.ForgetAsync().WaitAsync(TimeSpan.FromSeconds(1)); }

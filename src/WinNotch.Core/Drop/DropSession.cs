@@ -72,6 +72,10 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
     public event Action<string>? Named;
     /// <summary>The person on the other computer removed the pairing.</summary>
     public event Action? Forgotten;
+    /// <summary>The Mac's mouse and keyboard, in order.</summary>
+    public event Action<List<ControlEvent>>? Input;
+    /// <summary>What the PC says about being controlled. Only a Mac gets these.</summary>
+    public event Action<DropMessage>? Control;
 
     /// <summary>Handles everything the other side sends until the connection ends. Always ends with an exception that says why.</summary>
     public async Task RunAsync(string myName, CancellationToken ct)
@@ -84,6 +88,7 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
                 var (kind, body) = await channel.ReceiveAsync(ct).ConfigureAwait(false);
                 if (kind == SecureChannel.Data) await OnDataAsync(body).ConfigureAwait(false);
                 else if (kind == SecureChannel.Message) OnMessage(DropMessage.Parse(body.Span));
+                else if (kind == SecureChannel.Input) Input?.Invoke(ControlEvent.Parse(body.Span));
                 // Other kinds are for later versions.
             }
         }
@@ -94,6 +99,11 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
             if (_in is { } i) End(i, TransferState.Failed, "The connection was lost.");
         }
     }
+
+    /// <summary>Tells the Mac something about controlling this PC. Never waits, and never fails.</summary>
+    public void SayControl(string state, uint? id = null, double? at = null) => Post(new() { Type = "control", State = state, Id = id, At = at });
+
+    public Task SendInputAsync(params ControlEvent[] events) => channel.SendAsync(SecureChannel.Input, ControlEvent.Write(events));
 
     public Task ForgetAsync() => SayAsync(new() { Type = "forget" });
 
@@ -180,6 +190,7 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
         {
             case "hello": Named?.Invoke(Handshake.CleanName(m.Name)); break;
             case "forget": Forgotten?.Invoke(); break;
+            case "control": Control?.Invoke(m); break;
             case "offer": OnOffer(m); break;
             case "cancel" when _in is { } i && i.Id == m.Id: End(i, TransferState.Cancelled); break;
             case "accept" when _out is { } o && o.Id == m.Id: o.Accepted.TrySetResult(); break;

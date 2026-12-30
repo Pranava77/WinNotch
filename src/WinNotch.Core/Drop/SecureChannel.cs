@@ -36,7 +36,7 @@ public static class Frame
 /// <summary>An encrypted connection. Any number of callers may send; only one may receive.</summary>
 public sealed class SecureChannel(Stream stream, byte[] sendKey, byte[] receiveKey) : IDisposable
 {
-    public const byte Message = 1, Data = 2;
+    public const byte Message = 1, Data = 2, Input = 3;
     private const int Tag = 16;
     private readonly AesGcm _send = new(sendKey, Tag), _receive = new(receiveKey, Tag);
     private readonly SemaphoreSlim _gate = new(1);
