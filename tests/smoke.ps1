@@ -224,7 +224,12 @@ public static uint Announce(string name, string host, ushort port, string id) {
     $announced = [Smoke.Bonjour]::Announce('Test Mac._notchdrop._tcp.local', "$env:COMPUTERNAME.local", 48620, 'test-mac')
     $p = Start-Process $App '--settings' -PassThru
     try {
-        $t = PumpUntil { Find 'AddressBox' } 20
+        $null = PumpUntil { Find 'LookTab' } 20
+        foreach ($name in 'Look', 'Mascot', 'Behaviour', 'Alerts', 'Extras', 'Updates', 'Mac') {
+            (Pattern (Find "${name}Tab") SelectionItem).Select(); Pump 250
+            (Shot "5-settings-$name").Dispose()
+        }
+        $t = PumpUntil { Find 'AddressBox' } 5
         Check 'Settings offers to connect a Mac' ($null -ne $t) "after $t s"
         $t = PumpUntil { Find 'Connect to Test Mac' 'NameProperty' } 20
         Check 'It finds the Mac on the network' ($null -ne $t) "after $t s, announcing gave $announced then $([Smoke.Bonjour]::Status)"

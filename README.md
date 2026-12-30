@@ -49,7 +49,7 @@ It can also float as an island, away from the edge of the screen:
 
 **Mascots**
 
-<img src="docs/images/mascots.png" width="450" alt="The mascot settings, with 12 characters to choose from">
+<img src="docs/images/mascots.png" width="450" alt="The mascot page in settings, with 12 characters to choose from">
 
 These are from WinNotch on Windows, with sample music, sound, weather and files.
 
@@ -75,7 +75,7 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
 | Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
-| Settings | Notch or floating island, display, hover or click, start with Windows, and a switch for each feature |
+| Settings | In pages: appearance, mascot, behaviour, alerts, features, your Mac and updates. Notch or floating island, display, hover or click, start with Windows, and a switch for each feature |
 
 Open it by pointing at it, with **Ctrl + Alt + N**, or from the tray icon. Tab, the arrow keys and Escape work after the
 shortcut. Right-click the tray icon for Settings and Quit.
@@ -85,7 +85,7 @@ shortcut. Right-click the tray icon for Settings and Quit.
 ## Connect your Mac
 
 1. On the Mac, open Xotch's settings, choose **Shelf & Clipboard**, and press **Connect a PC**.
-2. On the PC, open WinNotch's settings, find **Send files to your Mac**, and pick the Mac. If it is not listed, type the
+2. On the PC, open WinNotch's settings, choose **Your Mac**, and pick the Mac. If it is not listed, type the
    address that Xotch shows.
 3. Check that both show the same six digits, and confirm on both.
 
