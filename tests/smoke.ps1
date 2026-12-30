@@ -153,7 +153,7 @@ try {
     (Pattern (Find 'MicButton') Toggle).Toggle(); Pump 200
     Check 'The microphone can be muted' ((Find 'MicText').Current.Name -eq 'Muted') (Find 'MicText').Current.Name
     (Pattern (Find 'AwakeButton') Toggle).Toggle(); Pump 200
-    $admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrator')
+    $admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     function Requests { (powercfg /requests | Select-String 'WinNotch.exe').Count }
     if ($admin) { Check 'It keeps the PC and the screen on' ((Requests) -eq 2) "$(Requests) requests" }
     (Shot '11-switches').Dispose()
