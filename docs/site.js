@@ -420,3 +420,27 @@ fetch("https://api.github.com/repos/Pranava77/WinNotch/releases/latest")
   .then((r) => (r.ok ? r.json() : null))
   .then((r) => { if (/^v\d/.test(r?.tag_name)) document.querySelectorAll("[data-version]").forEach((v) => { v.textContent = r.tag_name.slice(1); }); })
   .catch(() => {});
+
+// ── Visits and download clicks, counted by GoatCounter. No cookies, nothing kept in the browser, and no
+//    script from anyone else: each count is one request, using https://www.goatcounter.com/help/pixel. ──
+const counter = ""; // The site code, as in CODE.goatcounter.com. Empty turns counting off.
+if (counter && location.hostname === "pranava77.github.io" && !navigator.webdriver) {
+  const count = (values) => {
+    const query = new URLSearchParams({ ...values, rnd: Math.random().toString(36).slice(2) });
+    // keepalive lets the request finish when the click leaves the page.
+    fetch(`https://${counter}.goatcounter.com/count?${query}`, { mode: "no-cors", credentials: "omit", keepalive: true }).catch(() => {});
+  };
+  const visit = () => count({
+    p: location.pathname.replace(/index\.html$/, ""),
+    t: document.title,
+    r: document.referrer,
+    q: location.search,
+    s: `${screen.width},${screen.height},${devicePixelRatio}`,
+  });
+  // A page the browser loads ahead of time counts only once someone opens it.
+  if (document.prerendering) document.addEventListener("prerenderingchange", visit, { once: true });
+  else visit();
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("a[href*='/releases/latest/download/']")) count({ p: "download-winnotch", t: "Download WinNotch", e: "true" });
+  });
+}

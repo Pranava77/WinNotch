@@ -23,5 +23,7 @@ Static files, no build step, served by GitHub Pages from `docs/`.
 - New features go in the `#features` list, and leave `#next` once they ship.
 - Every number on the page comes from a test or the app itself. Do not add one without a source.
 - The version is read from GitHub's newest release. The one written in `index.html` is the fallback.
+- `site.js` counts visits and download clicks with GoatCounter (the last block, also in Xotch). It sets no
+  cookies and loads no outside script. If what it sends changes, change the note under `#privacy` too.
 - `images/mascots` holds Kamran Ahmed's page-mascot sheets (MIT). Keep the licence file and the credit
   in the footer.
