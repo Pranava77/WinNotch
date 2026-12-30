@@ -80,9 +80,10 @@ try {
     MoveTo $middle 400; Pump 300
 
     foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }
-    $t = PumpUntil { (Black 150) -gt 250 } 4
+    # Row 172 is below everything on the home page, so it is black from side to side.
+    $t = PumpUntil { (Black 172) -gt 250 } 4
     Pump 500
-    Check 'It opens under the pointer' ($null -ne $t) "$(Black 150 '2-open') black pixels"
+    Check 'It opens under the pointer' ($null -ne $t) "$(Black 172 '2-open') black pixels"
 
     MoveTo $middle ($screen.Height - 100)
     $t = PumpUntil { (Black 150) -eq 0 } 5
@@ -138,10 +139,11 @@ function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pa
 function Pattern($e, $name) { $e.GetCurrentPattern(("Windows.Automation.${name}Pattern" -as [type])::Pattern) }
 
 # ---- Microphone, sound, favourites and weather ----
+$null = New-Item $env:WINNOTCH_DATA -ItemType Directory -Force
 @{ Weather = $true; Fahrenheit = $false; WeatherPlace = @{ Name = 'Pune, India'; Latitude = 18.52; Longitude = 73.86 } } | ConvertTo-Json | Set-Content "$env:WINNOTCH_DATA\settings.json"
 ConvertTo-Json @(@{ Name = 'Character Map'; Target = "$env:windir\System32\charmap.exe" }, @{ Name = 'Windows'; Target = $env:windir }) | Set-Content "$env:WINNOTCH_DATA\favourites.json"
 $p = Start-Process $App '--demo' -PassThru
-function OpenNotch { foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }; $null = PumpUntil { (Black 150) -gt 250 } 4; Pump 400 }
+function OpenNotch { foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }; $null = PumpUntil { (Black 172) -gt 250 } 4; Pump 400 }
 try {
     $null = PumpUntil { (Black 8) -gt 150 } 20
     $back.Activate(); OpenNotch
@@ -244,7 +246,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
 
         $back.Activate()
         foreach ($y in 200, 100, 40, 12, 10) { MoveTo $middle $y; Pump 40 }
-        $null = PumpUntil { (Black 150) -gt 250 } 4
+        $null = PumpUntil { (Black 172) -gt 250 } 4
         (Find 'ShelfTab').GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         Pump 600
         (Shot '7-shelf').Dispose()
