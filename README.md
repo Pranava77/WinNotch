@@ -2,7 +2,7 @@
 
 A notch for Windows 11 that shows what is happening now and opens when you point at it.
 
-![The open notch at the top of the screen, with a song playing, the fox mascot and the brightness slider](docs/images/music.png)
+![The open notch at the top of the screen, with a song playing, the fox mascot, brightness, the microphone and stay awake buttons, and the weather](docs/images/music.png)
 
 ## Download
 
@@ -27,9 +27,17 @@ It can also float as an island, away from the edge of the screen:
 
 ![The closed notch as a rounded island just below the top of the screen](docs/images/island.png)
 
+**Volume for each app, and where the sound plays**
+
+![The sound page, with a slider for each app and a choice of speakers or headphones](docs/images/sound.png)
+
+**Favourite apps**
+
+![The favourites page with six apps, a folder and an Add button](docs/images/favourites.png)
+
 **Timer**
 
-![The timer page, with 4:59 left and a ruler that shows the minutes](docs/images/timer.png)
+![The timer page, with 4:58 left and a ruler that shows the minutes](docs/images/timer.png)
 
 **File shelf**
 
@@ -43,7 +51,7 @@ It can also float as an island, away from the edge of the screen:
 
 <img src="docs/images/mascots.png" width="450" alt="The mascot settings, with 12 characters to choose from">
 
-These are from WinNotch 1.4 on Windows, with sample music and files.
+These are from WinNotch on Windows, with sample music, sound, weather and files.
 
 ## What it does
 
