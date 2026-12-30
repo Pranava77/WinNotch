@@ -62,7 +62,9 @@ public partial class AppsView : UserControl
     {
         var picture = new Image { Width = 32, Height = 32 };
         RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-        var tile = NewTile(picture, f.Name);
+        // Shown until the icon arrives, and for good when there is none.
+        var plain = new Path { Style = (Style)FindResource("LineIcon"), Data = (Geometry)FindResource("Apps"), Opacity = 0.5 };
+        var tile = NewTile(new Grid { Children = { plain, picture } }, f.Name);
         tile.ToolTip = f.Name;
         AutomationProperties.SetName(tile, $"Open {f.Name}");
         var remove = new Button
@@ -81,7 +83,11 @@ public partial class AppsView : UserControl
         Look();
         return tile;
 
-        async void Look() => picture.Source = await AppLook.Icon(f.Target);
+        async void Look()
+        {
+            picture.Source = await AppLook.Icon(f.Target);
+            if (picture.Source is not null) plain.Visibility = Visibility.Collapsed;
+        }
     }
 
     private async void Open(Favourite f)

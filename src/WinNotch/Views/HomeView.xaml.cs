@@ -88,7 +88,6 @@ public partial class HomeView : UserControl
         MicText.Text = _microphone.Muted ? "Muted" : "Mic on";
         MicButton.ToolTip = _microphone.Muted ? "Your microphone is off in every app. Click to turn it on." : "Mute your microphone in every app";
         ShowSwitch(AwakeButton, _awake.On, Orange, Brushes.Black);
-        AwakeText.Text = _awake.On ? "Awake" : "Can sleep";
         AwakeButton.ToolTip = _awake.On ? "The PC and screen stay on. Click to let them sleep again." : "Keep the PC and screen on";
     }
 

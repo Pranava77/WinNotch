@@ -78,7 +78,7 @@ public partial class SoundView : UserControl
         var slider = new PillSlider { VerticalAlignment = VerticalAlignment.Center };
         var panel = new Grid
         {
-            Height = 28,
+            Height = 26,
             ColumnDefinitions = { new() { Width = new(18) }, new() { Width = new(118) }, new(), new() { Width = GridLength.Auto } },
             Children = { plain, picture, name, slider, mute },
         };

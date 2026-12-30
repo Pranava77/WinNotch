@@ -59,7 +59,7 @@
         <ToggleButton x:Name="AwakeButton" Style="{StaticResource Switch}" Margin="3,0" AutomationProperties.Name="Keep the PC awake">
           <StackPanel Orientation="Horizontal">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Cup}" LayoutTransform="0.7,0,0,0.7,0,0"/>
-            <TextBlock x:Name="AwakeText" VerticalAlignment="Center" Margin="4,0,0,0"/>
+            <TextBlock Text="Stay awake" VerticalAlignment="Center" Margin="4,0,0,0"/>
           </StackPanel>
         </ToggleButton>
       </UniformGrid>

@@ -64,6 +64,10 @@ internal static class Shell
             info = new() { Size = info.Size, Width = width, Height = -height, Planes = 1, BitCount = 32 };
             var bits = new byte[width * height * 4];
             if (Native.GetDIBits(screen, bitmap, 0, (uint)height, bits, ref info, 0) == 0) return null;
+            // Old icons have no transparency at all, which would make every pixel invisible.
+            var visible = false;
+            for (var i = 3; i < bits.Length && !visible; i += 4) visible = bits[i] != 0;
+            if (!visible) for (var i = 3; i < bits.Length; i += 4) bits[i] = 255;
             var image = BitmapSource.Create(width, height, 96, 96, PixelFormats.Pbgra32, null, bits, width * 4);
             image.Freeze();
             return image;

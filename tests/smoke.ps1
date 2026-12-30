@@ -168,7 +168,11 @@ try {
     (Shot '12-sound').Dispose()
 
     (Pattern (Find 'AppsTab') SelectionItem).Select(); Pump 900
-    (Shot '13-favourites').Dispose()
+    $place = (Find 'Open Character Map' 'NameProperty').Current.BoundingRectangle
+    $image = Shot '13-favourites'; $colours = @{}
+    foreach ($x in 25..50) { foreach ($y in 8..36) { $colours[$image.GetPixel([int]$place.X + $x, [int]$place.Y + $y).ToArgb()] = 1 } }
+    $image.Dispose()
+    Check 'A favourite shows its own icon' ($colours.Count -gt 40) "$($colours.Count) colours"
     Press (Find 'Add a favourite' 'NameProperty')
     $t = PumpUntil { $script:list = Find 'AppList'; $list -and $list.FindFirst('Children', [Windows.Automation.PropertyCondition]::new($ui::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)) } 15
     Pump 1500
