@@ -56,7 +56,8 @@ async Task<DropPeer?> PairAsync(Pairing p)
     }
 }
 
-// Types "hi" where the pointer clicks, 300 points in from the left edge, then goes back over that edge.
+// Types "hi" where the pointer clicks, 300 points in from the left edge, scrolls 150 points below that the way a
+// trackpad does, then goes back over that edge.
 async Task ControlAsync(DropSession session)
 {
     try
@@ -67,6 +68,10 @@ async Task ControlAsync(DropSession session)
         await Do(new ControlEvent(ControlKind.Button, Down: true), new(ControlKind.Button), new(ControlKind.Ping));
         await Task.Delay(500);
         foreach (var scan in new[] { 0x23, 0x17 }) await Do(new ControlEvent(ControlKind.Key, Code: scan, Down: true), new(ControlKind.Key, Code: scan));
+        await Do(new ControlEvent(ControlKind.Move, Y: 150));
+        for (var i = 0; i < 60; i++) { await session.SendInputAsync(new ControlEvent(ControlKind.Scroll, Y: -6)); await Task.Delay(8); }
+        await Do(new ControlEvent(ControlKind.Move, Y: -150));
+        Say("control scrolled");
         await Do(new ControlEvent(ControlKind.Key, Code: 0x2A, Down: true));   // Shift stays down, and the PC has to let go of it
         await Task.Delay(1500);
         await Do(new ControlEvent(ControlKind.Move, X: -290));

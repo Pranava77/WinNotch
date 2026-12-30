@@ -3,7 +3,7 @@
 # With -Peer it also pairs with a stand-in for the Mac and sends files both ways.
 param([Parameter(Mandatory)][string]$App, [Parameter(Mandatory)][string]$Out, [string]$Peer)
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationFramework
 Add-Type -Namespace Smoke -Name Mouse -MemberDefinition '[DllImport("user32")] public static extern void mouse_event(int flags, int x, int y, int data, IntPtr extra);'
 $null = New-Item $Out -ItemType Directory -Force
 $Out = (Resolve-Path $Out).Path
@@ -300,6 +300,12 @@ public static uint Announce(string name, string host, ushort port, string id) {
         $text = [Windows.Forms.TextBox]@{ Multiline = $true; Dock = 'Fill' }
         $pad.Controls.Add($text); $pad.Show(); Pump 300
         $scale = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero).DpiX / 96
+        # Below that is a page in a kind of window that scrolls one full step for every wheel message, however small.
+        $script:wheel = @()
+        $page = [Windows.Window]@{ WindowStyle = 'None'; ResizeMode = 'NoResize'; ShowInTaskbar = $false; ShowActivated = $false; Topmost = $true; Left = 100; Top = $screen.Height / 2 / $scale + 80; Width = 500; Height = 140 }
+        $scroller = [Windows.Controls.ScrollViewer]@{ Content = [Windows.Controls.Border]@{ Height = 9000; Background = [Windows.Media.Brushes]::White } }
+        $scroller.add_PreviewMouseWheel({ $script:wheel += $_.Delta })
+        $page.Content = $scroller; $page.Show(); Pump 300
         (Pattern (Get 'ControlBox') Toggle).Toggle()
         $t = PumpUntil { PeerSaid '^control alive 7' } 5
         Pump 200
@@ -308,6 +314,12 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'The Mac moves the pointer' ($null -ne $t -and [Math]::Abs($at.X - 1 - 300 * $scale) -le 2 -and [Math]::Abs($at.Y - $screen.Height / 2) -le 2) "$at, scale $scale"
         $t = PumpUntil { $text.Text -eq 'hi' } 5
         Check 'The Mac clicks and types' ($null -ne $t) "typed '$($text.Text)'"
+        $t = PumpUntil { PeerSaid '^control scrolled' } 5
+        Pump 300
+        # The Mac sent 60 small movements that add up to three steps of a wheel.
+        $step = 16 * [Windows.SystemParameters]::WheelScrollLines
+        Check 'The Mac scrolls as far as it asked' ($scroller.VerticalOffset -eq 3 * $step) "$($scroller.VerticalOffset) of $(3 * $step), in $($script:wheel.Count) messages: $($script:wheel | Group-Object | ForEach-Object { "$($_.Count) x $($_.Name)" })"
+        $page.Close()
         $t = PumpUntil { PeerSaid '^control done' } 8
         Pump 300
         Check 'The pointer goes back over the edge' ((PeerSaid '^control left 7 0.50').Count -eq 1) "$(PeerSaid '^control left')"
