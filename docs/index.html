@@ -45,6 +45,7 @@
 <symbol id="i-phones" viewBox="0 0 24 24"><path d="M5 14.500V12a7 7 0 0 1 14 0v2.500M5 13.500h2.500V19H5zM16.500 13.500H19V19h-2.500z"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 6 13.500h5.500l-1 7.500L18 10h-5.800z"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-mouse" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3.5"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.500"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 0 0 7 0"/><circle cx="9" cy="10" r=".600" fill="currentColor"/><circle cx="15" cy="10" r=".600" fill="currentColor"/></symbol>
 <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.600.300-1 .900-1 1.600v.400M12 17h.010"/></symbol>
@@ -58,6 +59,7 @@
     <span data-for="sound"><svg class="i"><use href="#i-vol"/></svg></span>
     <span data-for="pages"><svg class="i"><use href="#i-apps"/></svg></span>
     <span data-for="mac" style="color:#4DA3FF"><svg class="i"><use href="#i-file"/></svg></span>
+    <span data-for="control" style="color:#4DA3FF"><svg class="i"><use href="#i-mouse"/></svg></span>
     <span data-for="yours" style="color:#FFD60A"><svg class="i"><use href="#i-smile"/></svg></span>
     <span data-for="features"><svg class="i"><use href="#i-apps"/></svg></span>
     <span data-for="next" style="color:#FF9F0A"><svg class="i"><use href="#i-next"/></svg></span>
@@ -72,6 +74,7 @@
     <span data-for="sound" style="color:#FF453A">Mic off</span>
     <span data-for="pages" data-module-label>Music</span>
     <span data-for="mac">To Mac</span>
+    <span data-for="control">On PC</span>
     <span data-for="yours">×12</span>
     <span data-for="features">All</span>
     <span data-for="next">Soon</span>
@@ -96,6 +99,7 @@
     <a href="#sound">Sound</a>
     <a href="#pages">Inside the notch</a>
     <a href="#mac">Files to your Mac</a>
+    <a href="#control">Mouse and keyboard</a>
     <a href="#yours">Make it yours</a>
     <a href="#features">Every feature</a>
     <a href="#next">Coming next</a>
@@ -183,7 +187,7 @@
         </div>
         <p class="note not-windows" hidden>WinNotch runs on Windows only, so open this page on your PC to install it.</p>
         <ul class="tags drop" style="--i:3">
-          <li>Version <span data-version>1.5.2</span></li>
+          <li>Version <span data-version>1.6.0</span></li>
           <li>Free</li>
           <li>Windows 11, 64-bit</li>
           <li>80 MB</li>
@@ -287,6 +291,25 @@
     </dl>
   </section>
 
+  <!-- The Mac's mouse and keyboard on the PC: a drawing of the two screens, not a screenshot -->
+  <section id="control" class="control" aria-labelledby="control-title" data-ear="control">
+    <div class="head">
+      <h2 id="control-title">One mouse and keyboard for both</h2>
+      <p class="lead">Push your Mac's pointer past the side of its screen and it carries on, on your PC. The keyboard follows it. It works through <a href="https://pranava77.github.io/Xotch/">Xotch</a> on the Mac.</p>
+    </div>
+    <div class="screens" aria-hidden="true">
+      <div class="desk"><span class="desk-notch"><svg class="i"><use href="#i-mouse"/></svg>⌥⌘Esc to return</span><b>Your Mac</b></div>
+      <div class="desk"><span class="desk-notch"><svg class="i"><use href="#i-mouse"/></svg>In control<i class="blue"></i></span><b>Your PC</b></div>
+      <span class="glide"><svg class="arrow" viewBox="0 0 24 24"><path d="M5 2.500v17.200l4.500-4.100 2.900 6.400 3.200-1.400-2.900-6.300h6.200z"/></svg></span>
+    </div>
+    <dl>
+      <div><dt>Turn it on in both apps</dt><dd>Allow it under Your Mac in WinNotch's settings, then turn it on in Xotch and say which side the PC is on.</dd></div>
+      <div><dt>Keys where you expect them</dt><dd>Command works as Ctrl, so <kbd>⌘C</kbd> copies on the PC too. Option is Alt, and Control is the Windows key.</dd></div>
+      <div><dt>Come back any time</dt><dd>Push the pointer back over the same edge, press <kbd>⌥⌘Esc</kbd>, or touch the PC's own mouse or keyboard.</dd></div>
+    </dl>
+    <p class="note">This is a test version. What you type and click goes from the Mac to the PC over your own network, encrypted. It can't be used on the Windows lock screen, for administrator prompts, or in programs running as administrator.</p>
+  </section>
+
   <!-- Make it yours -->
   <section id="yours" class="yours" data-ear="yours">
     <div class="head">
@@ -335,6 +358,7 @@
         <dl>
           <div><dt>File shelf</dt><dd>Links to your files. The originals stay where they are.</dd></div>
           <div><dt>Send to your Mac</dt><dd>Both ways, through Xotch.</dd></div>
+          <div><dt>Your Mac's mouse and keyboard</dt><dd>Use them on the PC. A test version, through Xotch.</dd></div>
           <div><dt>Clipboard history</dt><dd>The last 30 copies, in memory only.</dd></div>
           <div><dt>Favourite apps</dt><dd>Pick from everything in your Start menu.</dd></div>
         </dl>
@@ -420,6 +444,7 @@
           <li><strong>Lyrics.</strong> If you turn them on, each song's title, artist and length go to lrclib.net.</li>
           <li><strong>Weather.</strong> If you type a city, that city goes to <a href="https://open-meteo.com">Open-Meteo</a>. Your own location is never used.</li>
           <li><strong>Files for your Mac.</strong> They go straight to the Mac you paired, encrypted, over your own network.</li>
+          <li><strong>Control from your Mac.</strong> Clicks and keys come from the Mac you paired, encrypted, over your own network. Only if you allow it.</li>
           <li><strong>Update checks.</strong> WinNotch asks GitHub for new versions.</li>
         </ul>
       </div>
@@ -447,6 +472,10 @@
         <p>A Mac running <a href="https://pranava77.github.io/Xotch/">Xotch</a>, on the same network as your PC. Guest and office networks often keep computers apart, so it may not work there.</p>
       </details>
       <details>
+        <summary>What do I need to control the PC from the Mac?</summary>
+        <p>WinNotch 1.6 or later here, and <a href="https://pranava77.github.io/Xotch/">Xotch</a> 0.4 or later on the Mac. The two have to be paired, awake and on the same network. It stays off until you turn it on in both apps, and macOS asks you to allow Xotch under Accessibility.</p>
+      </details>
+      <details>
         <summary>What happens when it updates?</summary>
         <p>New versions download from GitHub in the background and install while you're away. The app restarts, which clears clipboard history.</p>
       </details>
@@ -462,7 +491,7 @@
     <div class="big-notch" aria-hidden="true">
       <span class="mascot" data-character="fox"></span>
       <span class="camera"></span>
-      <span class="status" data-version>1.5.2</span>
+      <span class="status" data-version>1.6.0</span>
     </div>
     <h2>Give your PC a notch</h2>
     <p class="lead">WinNotch is free. Windows asks about it once, because it isn't code-signed yet. After that it updates itself.</p>
