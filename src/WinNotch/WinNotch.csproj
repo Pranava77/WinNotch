@@ -22,6 +22,7 @@
     <!-- Mostly unused API definitions; precompiling them only doubles the download. -->
     <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
     <Resource Include="Assets/WinNotch.ico" />
+    <Resource Include="Assets/Webfixus.png" />
     <!-- From page-mascot by Kamran Ahmed. Its licence has to travel with the pictures. -->
     <Resource Include="Assets/Mascots/*.png" />
     <Content Include="Assets/Mascots/LICENSE" Link="page-mascot-license.txt" CopyToOutputDirectory="PreserveNewest" />

@@ -57,8 +57,12 @@
     </Style>
   </Window.Resources>
   <DockPanel>
-    <Border DockPanel.Dock="Left" Width="196" Background="#161619" Padding="12,16">
-      <StackPanel>
+    <Border DockPanel.Dock="Left" Width="196" Background="#161619" Padding="12,16"><DockPanel LastChildFill="False">
+      <Button x:Name="MakerButton" DockPanel.Dock="Bottom" Style="{StaticResource ButtonBase}" Padding="11,8" HorizontalContentAlignment="Left" AutomationProperties.Name="Made by Webfixus" ToolTip="www.webfixus.com"><StackPanel>
+        <TextBlock Text="Made by" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,0,5"/>
+        <Image Source="Assets/Webfixus.png" Width="132" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
+      </StackPanel></Button>
+      <StackPanel DockPanel.Dock="Top">
         <RadioButton x:Name="LookTab" Style="{StaticResource Nav}" AutomationProperties.Name="Appearance"><DockPanel>
           <Path Style="{StaticResource LineIcon}" Data="{StaticResource Picture}" LayoutTransform="0.75,0,0,0.75,0,0"/>
           <TextBlock Text="Appearance" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
@@ -88,7 +92,7 @@
           <TextBlock Text="Updates" FontSize="13.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
         </DockPanel></RadioButton>
       </StackPanel>
-    </Border>
+    </DockPanel></Border>
     <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><Grid Margin="28,20,28,28" MaxWidth="720">
       <StackPanel x:Name="LookPage" Visibility="Collapsed">
         <TextBlock Style="{StaticResource Title}" Text="Appearance"/>

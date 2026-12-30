@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -25,6 +26,11 @@ public partial class SettingsWindow : Window
             tab.Unchecked += (_, _) => page.Visibility = Visibility.Collapsed;
         }
         LookTab.IsChecked = true;
+        MakerButton.Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://www.webfixus.com") { UseShellExecute = true })?.Dispose(); }
+            catch (System.ComponentModel.Win32Exception) { } // no browser to open it with
+        };
         var s = app.Settings;
         Bind(ShowClockBox, s.ShowClock, v => s.ShowClock = v);
         Bind(VisualizerBox, s.ShowVisualizer, v => s.ShowVisualizer = v);

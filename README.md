@@ -2,6 +2,10 @@
 
 A notch for Windows 11 that shows what is happening now and opens when you point at it.
 
+Made by
+
+<a href="https://www.webfixus.com"><img src="docs/images/webfixus.png" width="180" alt="Webfixus"></a>
+
 ![The open notch at the top of the screen, with a song playing, the fox mascot, brightness, the microphone and stay awake buttons, and the weather](docs/images/music.png)
 
 ## Download
