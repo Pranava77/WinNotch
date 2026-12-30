@@ -239,7 +239,7 @@
           <Border Style="{StaticResource Card}"><StackPanel>
             <CheckBox x:Name="ControlBox" Content="Let this Mac control this PC" Tag="Then turn it on in Xotch too, and push the Mac's pointer past the side of its screen. Move this PC's own mouse or press a key to take over again."/>
           </StackPanel></Border>
-          <TextBlock Style="{StaticResource Note}" Text="A test version. It does not work on the lock screen, or in programs that run as administrator. Leave it off if other people use the Mac."/>
+          <TextBlock Style="{StaticResource Note}" Text="It does not work on the lock screen, or in programs that run as administrator. Leave it off if other people use the Mac."/>
         </StackPanel>
       </StackPanel>
       <StackPanel x:Name="UpdatesPage" Visibility="Collapsed">
