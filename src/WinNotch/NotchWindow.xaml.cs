@@ -37,7 +37,7 @@ public partial class NotchWindow : Window
     private NotchSize _size;
     private bool _expanded, _noticeShowing, _openedByKeyboard, _hotkeyOn, _microphoneHotkeyOn, _visualizerOn, _draggingIn;
 
-    internal event Action? SettingsRequested, QuitRequested, AddFavouriteRequested;
+    internal event Action? SettingsRequested, UpdatesRequested, QuitRequested, AddFavouriteRequested;
     internal event Action<int, IntPtr>? WindowMessage;
 
     internal NotchWindow(AppServices app)
@@ -72,6 +72,7 @@ public partial class NotchWindow : Window
         ShelfTab.Checked += (_, _) => TabHost.Content = _shelfView;
         ClipTab.Checked += (_, _) => TabHost.Content = _clipView;
         HomeTab.IsChecked = true;
+        UpdateButton.Click += (_, _) => { Collapse(); UpdatesRequested?.Invoke(); };
         SettingsButton.Click += (_, _) => { Collapse(); SettingsRequested?.Invoke(); };
         _appsView.AddRequested += () => { Collapse(); AddFavouriteRequested?.Invoke(); };
         _appsView.Opened += Collapse;
@@ -139,7 +140,8 @@ public partial class NotchWindow : Window
         _tray.Settings += () => SettingsRequested?.Invoke();
         _tray.Quit += () => QuitRequested?.Invoke();
         _tray.Update += _app.Updates.Install;
-        _app.Updates.Changed += () => _tray.UpdateVersion = _app.Updates.Status == UpdateStatus.Ready ? _app.Updates.NewVersion : null;
+        _tray.CheckForUpdates += () => { UpdatesRequested?.Invoke(); _ = _app.Updates.Check(); };
+        _app.Updates.Changed += OnUpdate;
         WindowMessage += _tray.OnMessage;
         _power = new PowerService(_hwnd);
         _power.Alert += OnPower;
@@ -492,6 +494,21 @@ public partial class NotchWindow : Window
         };
         ShowNotice(icon, new SolidColorBrush(colour), text, $"{percent}%");
     }
+
+    // ---- New versions ----
+
+    private void OnUpdate()
+    {
+        var version = _app.Updates.Status == UpdateStatus.Ready ? _app.Updates.NewVersion : null;
+        if (version == _tray!.UpdateVersion) return;   // the progress of a download says nothing new here
+        _tray.UpdateVersion = version;
+        UpdateButton.Visibility = version is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateButton.ToolTip = $"WinNotch {version} is ready to install";
+        if (version is not null) ShowNotice("Down", new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)), "Update ready", version);
+    }
+
+    /// <summary>The first start after an update. It closed and opened by itself, so say why.</summary>
+    internal void ShowUpdated(string version) => ShowNotice("Done", new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58)), "WinNotch updated", version);
 
     private void OnLyrics()
     {

@@ -12,7 +12,7 @@ internal sealed class TrayIcon : IDisposable
 
     /// <summary>Set when an update is waiting, to offer it in the menu.</summary>
     public string? UpdateVersion { get; set; }
-    public event Action? Update;
+    public event Action? Update, CheckForUpdates;
     public event Action? Open, Settings, Quit;
 
     public TrayIcon(IntPtr hwnd)
@@ -52,14 +52,15 @@ internal sealed class TrayIcon : IDisposable
         var menu = Native.CreatePopupMenu();
         Native.AppendMenuW(menu, 0, 1, "Open notch");
         Native.AppendMenuW(menu, 0, 2, "Settings…");
-        if (UpdateVersion is not null) Native.AppendMenuW(menu, 0, 4, $"Restart to update to {UpdateVersion}");
+        if (UpdateVersion is not null) Native.AppendMenuW(menu, 0, 4, $"Restart and update to {UpdateVersion}");
+        else Native.AppendMenuW(menu, 0, 5, "Check for updates…");
         Native.AppendMenuW(menu, 0x800, 0, null);
         Native.AppendMenuW(menu, 0, 3, "Quit WinNotch");
         Native.GetCursorPos(out var p);
         Native.SetForegroundWindow(_hwnd);   // without this the menu stays open when you click elsewhere
         var choice = Native.TrackPopupMenu(menu, 0x100 | 0x20, p.X, p.Y, 0, _hwnd, IntPtr.Zero);
         Native.DestroyMenu(menu);
-        (choice switch { 1 => Open, 2 => Settings, 3 => Quit, 4 => Update, _ => null })?.Invoke();
+        (choice switch { 1 => Open, 2 => Settings, 3 => Quit, 4 => Update, 5 => CheckForUpdates, _ => null })?.Invoke();
     }
 
     public void Dispose()

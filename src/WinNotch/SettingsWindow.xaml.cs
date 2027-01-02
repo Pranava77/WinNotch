@@ -26,11 +26,7 @@ public partial class SettingsWindow : Window
             tab.Unchecked += (_, _) => page.Visibility = Visibility.Collapsed;
         }
         LookTab.IsChecked = true;
-        MakerButton.Click += (_, _) =>
-        {
-            try { Process.Start(new ProcessStartInfo("https://www.webfixus.com") { UseShellExecute = true })?.Dispose(); }
-            catch (System.ComponentModel.Win32Exception) { } // no browser to open it with
-        };
+        MakerButton.Click += (_, _) => OpenSite("https://www.webfixus.com");
         var s = app.Settings;
         Bind(ShowClockBox, s.ShowClock, v => s.ShowClock = v);
         Bind(VisualizerBox, s.ShowVisualizer, v => s.ShowVisualizer = v);
@@ -99,7 +95,9 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => { drop.Changed -= ShowMac; drop.CancelPairing(); drop.Look(false); };
         ShowMac();
         Bind(UpdateBox, s.AutoUpdate, v => s.AutoUpdate = v);
-        UpdateButton.Click += async (_, _) => { if (app.Updates.Status == UpdateStatus.Ready) app.Updates.Install(); else await app.Updates.Check(); };
+        UpdateBox.Checked += (_, _) => ShowUpdate();   // the text of a waiting update depends on it
+        UpdateBox.Unchecked += (_, _) => ShowUpdate();
+        UpdateButton.Click += (_, _) => PressUpdate();
         app.Updates.Changed += ShowUpdate;
         Closed += (_, _) => app.Updates.Changed -= ShowUpdate;
         ShowUpdate();
@@ -184,22 +182,56 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private static void OpenSite(string address)
+    {
+        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { } // no browser to open it with
+    }
+
+    internal void ShowUpdates() => UpdatesTab.IsChecked = true;
+
+    private async void PressUpdate()
+    {
+        switch (_app.Updates.Status)
+        {
+            case UpdateStatus.Ready: _app.Updates.Install(); break;
+            case UpdateStatus.Off: OpenSite("https://pranava77.github.io/WinNotch/"); break;
+            default: await _app.Updates.Check(); break;
+        }
+    }
+
     private void ShowUpdate()
     {
         var u = _app.Updates;
-        VersionText.Text = $"Version {typeof(App).Assembly.GetName().Version?.ToString(3)}. " + u.Status switch
+        var version = typeof(App).Assembly.GetName().Version?.ToString(3);
+        const string blue = "#0A84FF", green = "#30D158", orange = "#FF9F0A", grey = "#A6A6AE";
+        var (icon, colour, title, detail, button) = u.Status switch
         {
-            UpdateStatus.UpToDate => "",
-            UpdateStatus.Checking => "Looking for updates…",
-            UpdateStatus.Downloading => $"Downloading {u.NewVersion}…",
-            UpdateStatus.Ready => $"{u.NewVersion} is ready to install.",
-            UpdateStatus.Failed => "Could not get the update. Check your connection and try again.",
-            _ => "This copy does not update itself. Install it with the setup file to get updates.",
+            UpdateStatus.Idle => ("Repeat", grey, $"WinNotch {version}", "Not checked yet.", "Check now"),
+            UpdateStatus.UpToDate => ("Done", green, "WinNotch is up to date", $"Version {version}. Checked {When(u.LastChecked)}.", "Check now"),
+            UpdateStatus.Checking => ("Repeat", blue, "Looking for a new version…", $"You have version {version}.", null),
+            UpdateStatus.Downloading => ("Down", blue, $"Downloading WinNotch {u.NewVersion}", "", null),
+            UpdateStatus.Ready => ("Down", blue, $"WinNotch {u.NewVersion} is ready", _app.Settings.AutoUpdate ? "It also installs while you are away." : "Restart WinNotch to install it. It takes a few seconds.", "Restart and update"),
+            UpdateStatus.Failed => ("Warning", orange, "The update did not work", u.Problem, "Try again"),
+            _ => ("Warning", grey, "This copy does not update itself", $"Version {version}. Install WinNotch with the setup file to get updates.", "Get the setup file"),
         };
-        UpdateButton.Content = u.Status == UpdateStatus.Ready ? "Restart and update" : "Check now";
-        UpdateButton.Visibility = u.Status == UpdateStatus.Off ? Visibility.Collapsed : Visibility.Visible;
-        UpdateButton.IsEnabled = u.Status is not (UpdateStatus.Checking or UpdateStatus.Downloading);
+        UpdateIcon.Data = (System.Windows.Media.Geometry)FindResource(icon);
+        UpdateTint.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(colour);
+        UpdateIcon.Stroke = new System.Windows.Media.SolidColorBrush(UpdateTint.Color);
+        UpdateTitle.Text = title;
+        UpdateDetail.Text = detail;
+        var downloading = u.Status == UpdateStatus.Downloading;
+        UpdateDetail.Visibility = downloading ? Visibility.Collapsed : Visibility.Visible;
+        UpdateProgress.Visibility = downloading ? Visibility.Visible : Visibility.Collapsed;
+        UpdateBar.Value = u.Progress;
+        UpdatePercent.Text = $"{Math.Floor(u.Progress * 100)}%";
+        UpdateButton.Content = button;
+        UpdateButton.Visibility = button is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateButton.Background = new System.Windows.Media.SolidColorBrush(u.Status == UpdateStatus.Ready ? UpdateTint.Color : System.Windows.Media.Color.FromRgb(0x3A, 0x3A, 0x42));
+        UpdateChoices.Visibility = u.Status == UpdateStatus.Off ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private static string When(DateTime? time) => time is not { } t ? "just now" : t.Date == DateTime.Today ? $"today at {t:t}" : $"{t:d MMMM} at {t:t}";
 
     private void Bind(CheckBox box, bool value, Action<bool> set)
     {

@@ -24,7 +24,7 @@ internal sealed class AppServices : IDisposable
         Sound = new(demo);
         Weather = new(Settings, demo);
         Favourites = new(new(Path.Combine(Log.Folder, "favourites.json"), e => Log.Error("Favourites", e)));
-        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && !Awake.On && Drop.Current is null && !Control.Active);
+        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && !Awake.On && Drop.Current is null && !Control.Active, demo);
         Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
     }
 
