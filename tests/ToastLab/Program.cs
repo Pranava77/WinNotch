@@ -25,4 +25,4 @@ for (var i = 0; i < 3; i++)
         catch (Exception e) { Say($"get: {e.GetType().Name} {e.Message}"); break; }
     }
 }
-var cpu = Process.GetCurrentProcess().TotalProcessorTime; for (var i = 0; i < 50; i++) await l.GetNotificationsAsync(NotificationKinds.Toast); Say($"50 reads cost {(Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalMilliseconds} ms of CPU");
+var cpu = Process.GetCurrentProcess().TotalProcessorTime; try { for (var i = 0; i < 50; i++) await l.GetNotificationsAsync(NotificationKinds.Toast); Say($"50 reads cost {(Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalMilliseconds} ms of CPU"); } catch (Exception e) { Say(e.Message); }

@@ -9,5 +9,21 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
-      - run: dotnet run --project tests/ToastLab -c Release
-        timeout-minutes: 4
+      - name: Lab
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $hk = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener'
+          foreach ($r in 'HKCU:', 'HKLM:') { "LAB $r $(Test-Path "$r\$hk") value=$((Get-ItemProperty "$r\$hk" -ErrorAction Ignore).Value) kids=$((Get-ChildItem "$r\$hk" -ErrorAction Ignore).PSChildName -join ',')" ; "LAB   NonPackaged=$((Get-ItemProperty "$r\$hk\NonPackaged" -ErrorAction Ignore).Value)" }
+          $s = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore'
+          foreach ($r in 'HKCU:', 'HKLM:') { Get-ChildItem "$r\$s" -ErrorAction Ignore | ForEach-Object { "LAB   $r $($_.PSChildName)=$($_.GetValue('Value'))" } }
+          "LAB policy $((Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -ErrorAction Ignore) | Out-String)"
+          dotnet build tests/ToastLab -c Release -v q
+          "LAB ==== user allow"
+          foreach ($k in "HKCU:\$hk", "HKCU:\$hk\NonPackaged") { $null = New-Item $k -Force; Set-ItemProperty $k Value Allow }
+          $exe = (Get-ChildItem tests/ToastLab/bin -Recurse -Filter ToastLab.exe)[0].FullName; & $exe
+          "LAB ==== machine allow"
+          foreach ($k in "HKLM:\$hk", "HKLM:\$hk\NonPackaged") { $null = New-Item $k -Force; Set-ItemProperty $k Value Allow }
+          Restart-Service camsvc -Force -ErrorAction Continue
+          & $exe
+          exit 0
