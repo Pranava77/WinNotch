@@ -21,6 +21,9 @@ internal sealed class ControlService : IDisposable
     private Input.Watch? _watch;
     private ControlPointer? _pointer;   // null while the Mac is not controlling this PC
     private ControlWheel _wheel = new();
+    private ControlGlide _glide = new();
+    private readonly Ticker _ticker;
+    private bool _gliding;
     private DropSession? _from;
     private uint _id;
     private long _heard, _moved;
@@ -33,6 +36,7 @@ internal sealed class ControlService : IDisposable
         var ready = new TaskCompletionSource<Dispatcher>();
         new Thread(() => { ready.SetResult(Dispatcher.CurrentDispatcher); Dispatcher.Run(); }) { IsBackground = true, Name = "Mac control", Priority = ThreadPriority.AboveNormal }.Start();
         _input = ready.Task.Result;
+        _ticker = new(ControlGlide.Tick, () => _input.BeginInvoke(DispatcherPriority.Send, () => { if (_gliding && !Glide(_glide.Next(Now))) End("blocked"); }));
         _silence = new(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => { if (Environment.TickCount64 - _heard > Silence.TotalMilliseconds) End(null); }, _input);
         _silence.Stop();
         SystemEvents.SessionSwitch += OnSession;
@@ -85,16 +89,19 @@ internal sealed class ControlService : IDisposable
         {
             case ControlKind.Move:
                 if (pointer.Move(e.X, e.Y, _buttons.Count > 0)) { End("left", pointer.At); return; }
-                ok = Input.MoveTo(pointer.X, pointer.Y);
+                // What is left of a scroll belongs to the window it began in.
+                if (_gliding && Input.LeavesWindow(pointer.X, pointer.Y)) ok = Glide(_glide.Finish());
+                ok = ok && Input.MoveTo(pointer.X, pointer.Y);
                 break;
             case ControlKind.Button when e.Code <= 4:
                 if (e.Down) _buttons.Add(e.Code); else if (!_buttons.Remove(e.Code)) break;
-                ok = Input.Button(e.Code, e.Down);
+                ok = Glide(_glide.Finish()) && Input.Button(e.Code, e.Down);
                 break;
             case ControlKind.Scroll:
-                var exact = Input.ScrollsExactly();
-                var (right, up) = _wheel.Add(e.X, e.Y, exact);
-                ok = Input.Scroll(right, up, exact);
+                // A mouse with a wheel sends full steps, and each of those is one movement.
+                if (!_gliding && e.X % ControlWheel.Step == 0 && e.Y % ControlWheel.Step == 0) { ok = Scroll(e.X, e.Y); break; }
+                _glide.Add(e.X, e.Y, Now);
+                if (!_gliding) { _gliding = true; _ticker.Start(); }
                 break;
             case ControlKind.Key when e.Code is > 0 and <= 0xFF or > 0xE000 and <= 0xE0FF:
                 // A held key repeats, and each repeat is another press.
@@ -105,6 +112,21 @@ internal sealed class ControlService : IDisposable
             case ControlKind.Ping: session.SayControl("alive", _id); break;
         }
         if (!ok) End("blocked");
+    }
+
+    private static double Now => System.Diagnostics.Stopwatch.GetTimestamp() * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+
+    private bool Glide((int Right, int Up) by)
+    {
+        if (_gliding && !_glide.Moving) { _gliding = false; _ticker.Stop(); }
+        return by is (0, 0) || Scroll(by.Right, by.Up);
+    }
+
+    private bool Scroll(int right, int up)
+    {
+        var exact = Input.ScrollsExactly();
+        (right, up) = _wheel.Add(right, up, exact);
+        return Input.Scroll(right, up, exact);
     }
 
     private void Begin(DropSession session, ControlEvent e)
@@ -118,7 +140,7 @@ internal sealed class ControlService : IDisposable
         // Without the watch the PC's own mouse could not take control back, so then there is no control.
         if (!_watch.Works) { _watch.Dispose(); _watch = null; session.SayControl("blocked", e.Id); return; }
         _pointer = new(screens, e.FromRight, e.At);
-        _wheel = new();
+        (_wheel, _glide) = (new(), new());
         _silence.Start();
         if (!Input.MoveTo(_pointer.X, _pointer.Y)) { End("blocked"); return; }
         Show(true);
@@ -146,6 +168,8 @@ internal sealed class ControlService : IDisposable
         if (_pointer is null) return;
         _pointer = null;
         _silence.Stop();
+        _ticker.Stop();
+        _gliding = false;
         _watch?.Dispose();
         _watch = null;
         foreach (var k in _keys) Input.Key(k, down: false);
@@ -163,6 +187,7 @@ internal sealed class ControlService : IDisposable
     {
         SystemEvents.SessionSwitch -= OnSession;
         _input.Invoke(() => End(null), DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(1));
+        _ticker.Dispose();
         _input.BeginInvokeShutdown(DispatcherPriority.Normal);
     }
 }
