@@ -213,7 +213,8 @@ try {
     Pump 400; (Shot '16-update-ready').Dispose()
     Check 'It says when the update is ready' ($null -ne $t) (Find 'UpdateTitle').Current.Name
     Check 'The button restarts and updates' ((Get 'UpdateButton').Current.Name -eq 'Restart and update') (Get 'UpdateButton').Current.Name
-    (Pattern (Find 'WinNotch settings' 'NameProperty') Window).Close(); Pump 3500
+    # Find looks inside the windows; this is one of the windows.
+    (Pattern ($ui::RootElement.FindFirst('Children', [Windows.Automation.PropertyCondition]::new($ui::NameProperty, 'WinNotch settings'))) Window).Close(); Pump 3500
     $back.Activate(); OpenNotch
     (Shot '16-update-notch').Dispose()
     Press (Find 'Update' 'NameProperty')
