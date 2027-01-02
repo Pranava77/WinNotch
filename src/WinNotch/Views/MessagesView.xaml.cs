@@ -52,6 +52,10 @@ public partial class MessagesView : UserControl
     {
         var icon = new Image { Width = 24, Height = 24, VerticalAlignment = VerticalAlignment.Center };
         ShowIcon(icon, n);
+        // A bell until the app's own icon is there, and for apps without one.
+        var bell = new System.Windows.Shapes.Path { Style = (Style)FindResource("LineIcon"), Data = (Geometry)FindResource("Bell"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        bell.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(Image.Source)) { Source = icon, Converter = new NoIcon() });
+        var picture = new Grid { Width = 24, Children = { bell, icon } };
         var time = new TextBlock { Text = $"{n.Time:t}", FontSize = 12, Foreground = (Brush)FindResource("Dim"), VerticalAlignment = VerticalAlignment.Center, Margin = new(10, 0, n.Code is null ? 0 : 112, 0) };
         DockPanel.SetDock(time, Dock.Right);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new(12, 0, 0, 0) };
@@ -60,7 +64,7 @@ public partial class MessagesView : UserControl
         var open = new Button
         {
             Style = (Style)FindResource("Chip"), Height = 44, Padding = new(10, 0, 12, 0), Margin = new(0, 0, 6, 4), HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Content = new DockPanel { Children = { icon, time, text } }, ToolTip = n.Text.Length > 0 ? n.Text : null,
+            Content = new DockPanel { Children = { picture, time, text } }, ToolTip = n.Text.Length > 0 ? n.Text : null,
         };
         AutomationProperties.SetName(open, $"Open {n.App}: {n.Title}");
         open.Click += (_, _) => { _notifications.Open(n); Opened?.Invoke(); };
@@ -74,7 +78,13 @@ public partial class MessagesView : UserControl
         return row;
     }
 
-    internal static async void ShowIcon(Image image, AppNotification n)
+    private sealed class NoIcon : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object? value, Type type, object? parameter, System.Globalization.CultureInfo culture) => value is null ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object? value, Type type, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+    }
+
+    private static async void ShowIcon(Image image, AppNotification n)
     {
         image.Source = null;
         if (n.AppId.Length > 0) image.Source = await AppLook.Icon(Shell.AppsFolder + n.AppId);

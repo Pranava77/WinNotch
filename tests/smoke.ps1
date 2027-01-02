@@ -136,7 +136,7 @@ function Find($id, $by = 'AutomationIdProperty') {
     }
 }
 # For something that is there already. A search can miss it while the page is being drawn again, so it looks more than once.
-function Get($id) { $null = PumpUntil { $script:got = Find $id; $script:got } 5; if (-not $script:got) { throw "There is no $id" }; $script:got }
+function Get($id, $by = 'AutomationIdProperty') { $null = PumpUntil { $script:got = Find $id $by; $script:got } 5; if (-not $script:got) { throw "There is no $id" }; $script:got }
 function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Pattern($e, $name) { $e.GetCurrentPattern(("Windows.Automation.${name}Pattern" -as [type])::Pattern) }
 
