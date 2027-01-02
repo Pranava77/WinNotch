@@ -12,12 +12,14 @@ public partial class App : Application
     private NotchWindow? _notch;
     private SettingsWindow? _settings;
     private AddFavouriteWindow? _add;
+    private static string? _updatedTo;
 
     [STAThread]
     private static void Main()
     {
         // Handles install, update and uninstall, then returns when this is a normal start.
-        VelopackApp.Build().OnBeforeUninstallFastCallback(_ => { Services.Startup.Enabled = false; Log.DeleteData(); }).Run();
+        VelopackApp.Build().OnBeforeUninstallFastCallback(_ => { Services.Startup.Enabled = false; Log.DeleteData(); })
+            .OnRestarted(version => _updatedTo = version.ToString()).Run();
         var app = new App();
         app.InitializeComponent();
         app.Run();
@@ -38,12 +40,14 @@ public partial class App : Application
         _services = new AppServices(Dispatcher, demo: e.Args.Contains("--demo"));
         _notch = new NotchWindow(_services);
         _notch.SettingsRequested += OpenSettings;
+        _notch.UpdatesRequested += OpenUpdates;
         _notch.AddFavouriteRequested += AddFavourite;
         _notch.QuitRequested += _notch.Close;
         _notch.Closed += (_, _) => { _settings?.Close(); _add?.Close(); Shutdown(); };
         _notch.Show();
         _services.Updates.CloseRequested += _notch.Close;
         _services.Start();
+        if (_updatedTo is not null) _notch.ShowUpdated(_updatedTo);
         if (e.Args.Contains("--settings")) OpenSettings();
     }
 
@@ -58,6 +62,12 @@ public partial class App : Application
         }
         if (_settings.WindowState == WindowState.Minimized) _settings.WindowState = WindowState.Normal;
         _settings.Activate();
+    }
+
+    private void OpenUpdates()
+    {
+        OpenSettings();
+        _settings!.ShowUpdates();
     }
 
     private void AddFavourite()
