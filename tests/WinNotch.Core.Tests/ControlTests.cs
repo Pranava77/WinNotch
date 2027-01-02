@@ -56,6 +56,23 @@ public sealed class ControlTests
     }
 
     [Fact]
+    public void A_glide_scrolls_exactly_as_far_as_was_asked()
+    {
+        var random = new Random(5);
+        for (var round = 0; round < 200; round++)
+        {
+            var (glide, done, arrives) = (new ControlGlide(), 0, 0.0);
+            var left = 60;
+            for (var t = 0.0; t < 3000; t += 7.5 + random.NextDouble())
+            {
+                while (left > 0 && arrives <= t) { glide.Add(0, -6, arrives); left--; arrives += random.Next(1, 30); }
+                done += glide.Next(t).Up;
+            }
+            Assert.Equal(-360, done);
+        }
+    }
+
+    [Fact]
     public void Turning_around_and_clicking_end_a_glide()
     {
         var glide = new ControlGlide();
