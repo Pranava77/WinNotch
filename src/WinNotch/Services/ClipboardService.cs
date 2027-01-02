@@ -16,15 +16,35 @@ internal sealed class ClipboardService(ClipboardHistory history)
 {
     private const int MaxText = 200_000;
     private IntPtr _hwnd;
-    private bool _reading;
+    private bool _reading, _keep, _share;
+    private string? _received;
 
     public ClipboardHistory History => history;
 
-    public void Enable(IntPtr hwnd, bool on)
+    /// <summary>Text was copied on this PC, and is not private. Only raised while sharing.</summary>
+    public event Action<string>? TextCopied;
+
+    /// <param name="keep">Fill the history.</param>
+    /// <param name="share">Tell about copied text.</param>
+    public void Enable(IntPtr hwnd, bool keep, bool share)
     {
+        if (_keep && !keep) history.Clear();
+        (_keep, _share) = (keep, share);
+        var on = keep || share;
         if (on == (_hwnd != IntPtr.Zero)) return;
         if (on) { Native.AddClipboardFormatListener(hwnd); _hwnd = hwnd; }
-        else { Native.RemoveClipboardFormatListener(_hwnd); _hwnd = IntPtr.Zero; history.Clear(); }
+        else { Native.RemoveClipboardFormatListener(_hwnd); _hwnd = IntPtr.Zero; }
+    }
+
+    /// <summary>Puts text from the Mac on this PC's clipboard, without sending it back.</summary>
+    public async void Receive(string text)
+    {
+        _received = text;
+        for (var attempt = 0; attempt < 5 && _received == text; attempt++)
+        {
+            try { Clipboard.SetText(text); return; }
+            catch (COMException) { await Task.Delay(80 * (attempt + 1)); }
+        }
     }
 
     public async void OnClipboardUpdate()
@@ -48,6 +68,12 @@ internal sealed class ClipboardService(ClipboardHistory history)
     private void Read()
     {
         if (_hwnd == IntPtr.Zero || Clipboard.GetDataObject() is not { } data || IsPrivate(data)) return;
+        if (_share && data.GetDataPresent(DataFormats.UnicodeText) && data.GetData(DataFormats.UnicodeText) is string copied)
+        {
+            if (copied != _received && !string.IsNullOrWhiteSpace(copied)) TextCopied?.Invoke(copied);
+            _received = null;   // copying the same text here later counts again
+        }
+        if (!_keep) return;
 
         if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
         {

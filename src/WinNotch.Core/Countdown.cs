@@ -72,8 +72,9 @@ public sealed class Countdown(Func<DateTime>? utcNow = null)
         if (State != CountdownState.Running) return;
         if (_now() < _endsAt) { Changed?.Invoke(); return; }
         State = CountdownState.Finished;
-        Changed?.Invoke();
         Finished?.Invoke();
+        // Whoever heard that may have started the next one already, and then this end was never there to be seen.
+        if (State == CountdownState.Finished) Changed?.Invoke();
     }
 
     private static TimeSpan Clamp(TimeSpan t) => t < Minimum ? Minimum : t > Maximum ? Maximum : t;

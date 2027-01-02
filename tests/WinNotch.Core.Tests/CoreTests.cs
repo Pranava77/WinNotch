@@ -58,6 +58,16 @@ public class PresentationTests
         Assert.Equal(NotchKind.Idle, Presentation.Choose(new()).Kind);
         Assert.Equal(NotchKind.Sliver, Presentation.Choose(new(OverMaximized: true)).Kind);
     }
+    [Fact] public void A_message_shows_over_everything_but_an_alarm()
+    {
+        Assert.Equal(NotchKind.Message, Presentation.Choose(new(MessageActive: true, NoticeActive: true, MediaPlaying: true)).Kind);
+        Assert.Equal(NotchKind.Alert, Presentation.Choose(new(MessageActive: true, TimerFinished: true)).Kind);
+    }
+    [Fact] public void A_download_gives_way_to_music()
+    {
+        Assert.Equal(NotchKind.Media, Presentation.Choose(new(DownloadActive: true, MediaPlaying: true)).Kind);
+        Assert.Equal(new NotchView(NotchKind.Download, true), Presentation.Choose(new(DownloadActive: true, TimerActive: true, OverMaximized: true)));
+    }
     [Fact] public void Every_kind_has_a_size()
     {
         foreach (var k in Enum.GetValues<NotchKind>()) Assert.True(Presentation.SizeOf(k).Width > 0);

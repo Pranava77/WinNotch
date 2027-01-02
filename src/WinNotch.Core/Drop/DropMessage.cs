@@ -16,9 +16,12 @@ public sealed record DropMessage
     [JsonPropertyName("files")] public List<DropFile>? Files { get; init; }
     [JsonPropertyName("reason")] public string? Reason { get; init; }
 
-    /// <summary>What a "control" message says.</summary>
+    /// <summary>What a "control" or "clipboard" message says.</summary>
     [JsonPropertyName("state")] public string? State { get; init; }
     [JsonPropertyName("at")] public double? At { get; init; }
+
+    /// <summary>Copied text, in a "clip" message.</summary>
+    [JsonPropertyName("text")] public string? Text { get; init; }
 
     public byte[] ToBytes() => JsonSerializer.SerializeToUtf8Bytes(this, Options);
 

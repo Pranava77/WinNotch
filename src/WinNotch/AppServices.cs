@@ -20,11 +20,15 @@ internal sealed class AppServices : IDisposable
         Lyrics = new(Media, () => Settings.Lyrics, demo);
         Control = new(ui);
         Drop = new(ui, Awake, Control);
+        Downloads = new(ui, Settings, Drop.Folder);
+        Phone = new(ui, Awake, Drop.Folder);
+        Notifications = new(ui, Settings);
+        Focus = new(Timer, Settings.Focus, Settings.FocusMinutes);
         Microphone = new(ui, demo);
         Sound = new(demo);
         Weather = new(Settings, demo);
         Favourites = new(new(Path.Combine(Log.Folder, "favourites.json"), e => Log.Error("Favourites", e)));
-        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && !Awake.On && Drop.Current is null && !Control.Active, demo);
+        Updates = new(() => Settings.AutoUpdate, safeToRestart: () => !Timer.IsActive && !Awake.On && Drop.Current is null && Phone.Address is null && !Downloads.All.Any && !Control.Active, demo);
         Shelf = new(new(Path.Combine(Log.Folder, "shelf.json"), e => Log.Error("Shelf", e)));
     }
 
@@ -38,6 +42,10 @@ internal sealed class AppServices : IDisposable
     public Shelf Shelf { get; }
     public DropService Drop { get; }
     public ControlService Control { get; }
+    public DownloadService Downloads { get; }
+    public PhoneService Phone { get; }
+    public NotificationService Notifications { get; }
+    public FocusTimer Focus { get; }
     public MicrophoneService Microphone { get; }
     public SoundService Sound { get; }
     public WeatherService Weather { get; }
@@ -61,6 +69,9 @@ internal sealed class AppServices : IDisposable
     public void Dispose()
     {
         Updates.Dispose();
+        Phone.Dispose();
+        Downloads.Dispose();
+        Notifications.Dispose();
         Drop.Dispose();
         Control.Dispose();
         Capture.Dispose();

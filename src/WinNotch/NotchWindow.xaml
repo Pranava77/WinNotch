@@ -39,6 +39,25 @@
         <TextBlock x:Name="TransferValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="12.5" VerticalAlignment="Center" Margin="10,0,0,0" Typography.NumeralAlignment="Tabular"/>
         <TextBlock x:Name="TransferText" Foreground="White" FontSize="12.5" VerticalAlignment="Center" Margin="9,0,0,0"/>
       </DockPanel>
+      <DockPanel x:Name="DownloadPage" Margin="10,0,16,0">
+        <Path Style="{StaticResource LineIcon}" Data="{StaticResource Down}" Stroke="#0A84FF" StrokeThickness="2.4" LayoutTransform="0.7,0,0,0.7,0,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="DownloadValue" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="12.5" VerticalAlignment="Center" Margin="10,0,0,0" Typography.NumeralAlignment="Tabular"/>
+        <TextBlock x:Name="DownloadText" Foreground="White" FontSize="12.5" VerticalAlignment="Center" Margin="9,0,0,0"/>
+      </DockPanel>
+      <DockPanel x:Name="MessagePage" Margin="18,0,14,0" Background="Transparent">
+        <Grid Width="30" Height="30">
+          <Image x:Name="MessageImage"/>
+          <Path x:Name="MessageIcon" Style="{StaticResource LineIcon}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <Button x:Name="MessageClose" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="30" Height="30" ToolTip="Dismiss" AutomationProperties.Name="Dismiss message">
+          <Path Style="{StaticResource LineIcon}" Data="{StaticResource Close}" LayoutTransform="0.8,0,0,0.8,0,0"/></Button>
+        <Button x:Name="MessageSecond" DockPanel.Dock="Right" Style="{StaticResource Chip}" Height="30" Margin="0,0,4,0"/>
+        <Button x:Name="MessageAction" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#0A84FF" Height="30" Margin="10,0,6,0"/>
+        <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+          <TextBlock FontSize="13.5"><Run x:Name="MessageTitle" Foreground="White" FontWeight="SemiBold"/><Run x:Name="MessageFrom" Foreground="{StaticResource Dim}" FontSize="12"/></TextBlock>
+          <TextBlock x:Name="MessageText" Foreground="{StaticResource Dim}" FontSize="12.5" Margin="0,1,0,0"/>
+        </StackPanel>
+      </DockPanel>
       <DockPanel x:Name="TimerPage" Margin="12,0,14,0">
         <v:MiniRuler x:Name="TimerMarks" Width="58" Height="14"/>
         <TextBlock x:Name="TimerText" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -56,7 +75,7 @@
         <Button x:Name="AlertRepeat" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Background="{StaticResource Fill}" Margin="0,0,8,0" ToolTip="Start again" AutomationProperties.Name="Start timer again">
           <Path Style="{StaticResource LineIcon}" Data="{StaticResource Repeat}"/></Button>
         <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
-          <TextBlock Text="Time's up" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock x:Name="AlertTitle" Text="Time's up" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
           <TextBlock x:Name="AlertText" Foreground="{StaticResource Dim}" FontSize="12"/>
         </StackPanel>
       </DockPanel>
@@ -74,6 +93,8 @@
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Tray}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <RadioButton x:Name="ClipTab" Style="{StaticResource Tab}" ToolTip="Clipboard history" AutomationProperties.Name="Clipboard history">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Clip}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
+          <RadioButton x:Name="MessagesTab" Style="{StaticResource Tab}" ToolTip="Notifications" AutomationProperties.Name="Notifications">
+            <Path Style="{StaticResource LineIcon}" Data="{StaticResource Bell}" LayoutTransform="0.8,0,0,0.8,0,0"/></RadioButton>
           <Button x:Name="SettingsButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Height="28" ToolTip="Settings" AutomationProperties.Name="Settings">
             <Path Style="{StaticResource LineIcon}" Data="{StaticResource Gear}" LayoutTransform="0.8,0,0,0.8,0,0"/></Button>
           <TextBlock x:Name="BigClock" DockPanel.Dock="Right" Foreground="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>

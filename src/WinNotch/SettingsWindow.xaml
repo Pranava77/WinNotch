@@ -46,6 +46,10 @@
       <Setter Property="Background" Value="#3A3A42"/><Setter Property="Height" Value="36"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="16,0"/>
       <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="#0A84FF"/></Trigger></Style.Triggers>
     </Style>
+    <Style x:Key="AppChoice" TargetType="ToggleButton" BasedOn="{StaticResource ButtonBase}">
+      <Setter Property="Background" Value="#3A3A42"/><Setter Property="Height" Value="32"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="14,0"/>
+      <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Background" Value="#0A84FF"/></Trigger></Style.Triggers>
+    </Style>
     <!-- A choice shown as a small picture with its name below. -->
     <Style x:Key="Preview" TargetType="RadioButton" BasedOn="{StaticResource Choice}">
       <Setter Property="Background" Value="#29292F"/><Setter Property="Height" Value="Auto"/><Setter Property="Padding" Value="12"/><Setter Property="Margin" Value="0,0,10,0"/><Setter Property="Tag" Value="10"/>
@@ -162,6 +166,22 @@
           <Border Style="{StaticResource Line}"/>
           <CheckBox x:Name="HeadphonesBox" Content="Headphones connecting"/>
         </StackPanel></Border>
+        <TextBlock Style="{StaticResource Head}" Text="From other apps"/>
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <CheckBox x:Name="DownloadsBox" Content="Browser downloads" Tag="Shows the size and speed, and lets you open the file when it is done. For Chrome, Edge, Firefox and others that save to Downloads."/>
+          <Border Style="{StaticResource Line}"/>
+          <StackPanel>
+            <CheckBox x:Name="NotificationsBox" Content="Notifications" Tag="Messages from apps such as WhatsApp, Mail and Discord, with a button to copy a login code. They stay on this PC, in memory only. To see them only here, turn on Do not disturb in Windows."/>
+            <StackPanel x:Name="NotificationsRefused" Margin="16,0,16,12">
+              <TextBlock Foreground="#FF9F0A" FontSize="12.5" TextWrapping="Wrap" Text="Windows has to allow this first. At the top of its page about notifications, turn on notification access and let apps access your notifications."/>
+              <Button x:Name="NotificationsAllow" Style="{StaticResource Chip}" Background="#0A84FF" HorizontalAlignment="Left" Margin="0,8,0,0" Content="Open Windows settings"/>
+            </StackPanel>
+            <StackPanel x:Name="QuietPanel" Margin="16,0,16,6">
+              <TextBlock Text="Show notifications from" Foreground="{StaticResource Dim}" FontSize="12" Margin="0,0,0,8"/>
+              <WrapPanel x:Name="QuietList"/>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel></Border>
         <TextBlock Style="{StaticResource Head}" Text="Power and privacy"/>
         <Border Style="{StaticResource Card}"><StackPanel>
           <CheckBox x:Name="PowerBox" Content="Charging and low battery"/>
@@ -235,6 +255,11 @@
       </StackPanel></Border>
         <TextBlock Style="{StaticResource Note}" Text="Files go straight from one computer to the other, encrypted, and arrive in Downloads."/>
         <StackPanel x:Name="ControlPanel">
+          <TextBlock Style="{StaticResource Head}" Text="Clipboard"/>
+          <Border Style="{StaticResource Card}"><StackPanel>
+            <CheckBox x:Name="ShareBox" Content="Share the clipboard with this Mac" Tag="Text you copy on one can be pasted on the other. What password managers mark as private is never sent."/>
+            <TextBlock x:Name="ShareState" Foreground="#FF9F0A" FontSize="12.5" TextWrapping="Wrap" Margin="16,0,16,12"/>
+          </StackPanel></Border>
           <TextBlock Style="{StaticResource Head}" Text="Mouse and keyboard"/>
           <Border Style="{StaticResource Card}"><StackPanel>
             <CheckBox x:Name="ControlBox" Content="Let this Mac control this PC" Tag="Then turn it on in Xotch too, and push the Mac's pointer past the side of its screen. Move this PC's own mouse or press a key to take over again."/>
