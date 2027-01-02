@@ -112,8 +112,8 @@ The Mac sends input frames. Each holds one or more of these, one after the other
 | Leave | `6`. The Mac took its pointer back |
 | Ping | `7`. Every second while controlling |
 
-A trackpad sends many small scrolls. The PC passes them on as they are only to programs that scroll by the exact amount,
-and gathers them into full steps of 120 for the rest.
+A trackpad sends many small scrolls. The PC passes them on as they are, evened out over the time between two
+arrivals. Programs made with WPF take each message as a full step, so for those it gathers them into steps of 120.
 
 Scan codes name places on the keyboard, so the PC's own layout decides which letter a key types.
 

@@ -57,15 +57,11 @@ internal static class Input
     }
 
     /// <summary>
-    /// The program under the pointer scrolls by exact amounts, so small ones make it smooth. These are the browsers, and
-    /// the many apps that are built on Chrome.
+    /// The program under the pointer scrolls by exact amounts, so small ones make it smooth. Laptop touchpads send those to
+    /// every program. Only programs made with WPF, such as Visual Studio, take each of them as a full step of a wheel.
     /// </summary>
-    public static bool ScrollsExactly()
-    {
-        if (!Native.GetCursorPos(out var at)) return false;
-        var name = Native.ClassName(GetAncestor(WindowFromPoint(at), 2));
-        return name.StartsWith("Chrome_WidgetWin_", StringComparison.Ordinal) || name == "MozillaWindowClass";
-    }
+    public static bool ScrollsExactly() =>
+        !Native.GetCursorPos(out var at) || !Native.ClassName(GetAncestor(WindowFromPoint(at), 2)).StartsWith("HwndWrapper[", StringComparison.Ordinal);
 
     public static bool Key(int scan, bool down)
     {

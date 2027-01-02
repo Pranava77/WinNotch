@@ -432,6 +432,7 @@ public static uint Announce(string name, string host, ushort port, string id) {
         (Shot '16-control-setting').Dispose()
         $pad = [Windows.Forms.Form]@{ FormBorderStyle = 'None'; StartPosition = 'Manual'; ShowInTaskbar = $false; TopMost = $true; Bounds = [Drawing.Rectangle]::new(100, [int]($screen.Height / 2) - 60, 500, 120) }
         $text = [Windows.Forms.TextBox]@{ Multiline = $true; Dock = 'Fill' }
+        $script:small = @(); $text.Add_MouseWheel({ $script:small += $_.Delta })
         $pad.Controls.Add($text); $pad.Show(); Pump 300
         $scale = [Drawing.Graphics]::FromHwnd([IntPtr]::Zero).DpiX / 96
         # Below that is a page in a kind of window that scrolls one full step for every wheel message, however small.
@@ -450,6 +451,9 @@ public static uint Announce(string name, string host, ushort port, string id) {
         Check 'The Mac clicks and types' ($null -ne $t) "typed '$($text.Text)'"
         $t = PumpUntil { PeerSaid '^control scrolled' } 5
         Pump 300
+        # Most programs get what the Mac sent, in many small parts, so that they scroll smoothly.
+        $sum = ($script:small | Measure-Object -Sum).Sum
+        Check 'The Mac scrolls smoothly in an ordinary program' ($sum -eq -360 -and $script:small.Count -gt 20) "$sum in $($script:small.Count) messages"
         # The Mac sent 60 small movements that add up to three steps of a wheel.
         $step = 16 * [Windows.SystemParameters]::WheelScrollLines
         Check 'The Mac scrolls as far as it asked' ($scroller.VerticalOffset -eq 3 * $step) "$($scroller.VerticalOffset) of $(3 * $step), in $($script:wheel.Count) messages: $($script:wheel | Group-Object | ForEach-Object { "$($_.Count) x $($_.Name)" })"

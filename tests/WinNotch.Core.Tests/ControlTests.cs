@@ -29,6 +29,45 @@ public sealed class ControlTests
     [InlineData("0701")]
     public void Broken_input_is_refused(string hex) => Assert.Throws<DropProtocolException>(() => ControlEvent.Parse(Convert.FromHexString(hex)));
 
+    [Theory]
+    [InlineData(8, 8, 30)]     // a good connection: hardly any delay
+    [InlineData(10, 90, 130)]  // a bad one
+    public void Scrolling_is_evened_out(int shortest, int longest, int mostDelay)
+    {
+        var (glide, random) = (new ControlGlide(), new Random(3));
+        var (sent, done, held, next, still, delay, lastMoved) = (0, 0, 0, 0, 0, 0, 0);
+        var moves = new List<int>();
+        for (var t = 0; t < 2400; t += ControlGlide.Tick)
+        {
+            if (t < 2000) { held -= 10; sent -= 10; }
+            if (t >= next && held != 0) { glide.Add(0, held, t); held = 0; next = t + random.Next(shortest, longest + 1); }
+            var up = glide.Next(t).Up;
+            done += up;
+            moves.Add(up);
+            if (up != 0) lastMoved = t;
+            if (t is > 500 and < 1900) { if (up == 0) still++; delay = Math.Max(delay, (done - sent) * ControlGlide.Tick / 10); }
+        }
+        Assert.Equal(sent, done);
+        Assert.False(glide.Moving);
+        Assert.InRange(still, 0, 3);
+        Assert.InRange(delay, 0, mostDelay + longest);
+        Assert.InRange(lastMoved, 1990, 2000 + mostDelay + longest);
+        Assert.All(moves.Skip(65).Take(170), m => Assert.InRange(m, -45, 0));
+    }
+
+    [Fact]
+    public void Turning_around_and_clicking_end_a_glide()
+    {
+        var glide = new ControlGlide();
+        glide.Add(0, -100, 0);
+        glide.Next(8);
+        glide.Add(0, 30, 10);
+        Assert.Equal((0, 30), glide.Finish());
+        Assert.False(glide.Moving);
+        glide.Add(7, 0, 20);
+        Assert.Equal(7, Enumerable.Range(1, 20).Sum(i => glide.Next(20 + i * 8).Right));
+    }
+
     [Fact]
     public void Small_scrolls_become_full_steps()
     {

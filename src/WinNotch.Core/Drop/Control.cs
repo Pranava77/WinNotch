@@ -72,8 +72,8 @@ public readonly record struct ControlEvent(ControlKind Kind, uint Id = 0, bool F
 }
 
 /// <summary>
-/// Turns a trackpad's many small scroll movements into what the program under the pointer understands. Browsers scroll
-/// by the exact amount. Others take every message as a full step, or ignore anything smaller, so they get full steps.
+/// Turns a trackpad's many small scroll movements into what the program under the pointer understands. Most scroll by the
+/// exact amount. Some take every message as a full step, so they get full steps.
 /// </summary>
 public sealed class ControlWheel
 {
@@ -92,6 +92,61 @@ public sealed class ControlWheel
         var steps = rest / Step * Step;
         rest -= steps;
         return steps;
+    }
+}
+
+/// <summary>
+/// Evens out scrolling that the Wi-Fi delivers in bursts. What arrived is spread over the longest wait between two arrivals
+/// of late, so it lasts until more comes. On a good connection that is next to no delay, on a bad one up to a tenth of a second.
+/// </summary>
+public sealed class ControlGlide
+{
+    /// <summary>Time between two calls of <see cref="Next"/>, in milliseconds.</summary>
+    public const int Tick = 8;
+    private const double Shortest = 16, Longest = 100, Pause = 200;
+    private double _right, _up;             // still to do
+    private double _perRight, _perUp;       // for each millisecond
+    private double _restRight, _restUp;     // parts of a 120th
+    private double _spread = 24, _arrived = double.NegativeInfinity, _at;
+
+    public bool Moving => _right != 0 || _up != 0;
+
+    /// <param name="now">In milliseconds, from any clock that only goes forward.</param>
+    public void Add(int right, int up, double now)
+    {
+        if (!Moving) _at = now;
+        var gap = now - _arrived;
+        _arrived = now;
+        // After a pause it is a new movement, and says nothing about the connection.
+        if (gap < Pause) _spread = Math.Clamp(Math.Max(gap * 1.15, _spread * 0.99), Shortest, Longest);
+        // Turning around starts at once.
+        if (Math.Sign(right) == -Math.Sign(_right)) _right = _restRight = 0;
+        if (Math.Sign(up) == -Math.Sign(_up)) _up = _restUp = 0;
+        (_right, _up) = (_right + right, _up + up);
+        (_perRight, _perUp) = (_right / _spread, _up / _spread);
+    }
+
+    /// <summary>What to scroll now.</summary>
+    public (int Right, int Up) Next(double now)
+    {
+        var time = Math.Max(0, now - _at);
+        _at = now;
+        return (Take(ref _right, ref _restRight, _perRight * time), Take(ref _up, ref _restUp, _perUp * time));
+    }
+
+    /// <summary>All that is left, for example because a click must not come before it.</summary>
+    public (int Right, int Up) Finish() => (Take(ref _right, ref _restRight, _right), Take(ref _up, ref _restUp, _up));
+
+    private static int Take(ref double left, ref double rest, double amount)
+    {
+        var last = Math.Abs(amount) >= Math.Abs(left);
+        if (last) amount = left;
+        left -= amount;
+        rest += amount;
+        // At the end the parts add up to a whole again, but for the rounding of the computer.
+        var whole = (int)(last ? Math.Round(rest) : Math.Truncate(rest));
+        rest = last ? 0 : rest - whole;
+        return whole;
     }
 }
 
