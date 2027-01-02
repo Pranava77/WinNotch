@@ -33,18 +33,6 @@ jobs:
       - name: Run the app on Windows
         shell: pwsh
         run: ./tests/smoke.ps1 -App dist/app/WinNotch.exe -Out dist/smoke -Peer dist/peer/WinNotch.Peer.exe
-      - name: TEMP pictures
-        if: always()
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($f in Get-ChildItem dist/smoke/*.png | Where-Object Name -match '^(20-messages|21|22)|^16-control-setting') {
-            $i = [Drawing.Bitmap]::new($f.FullName)
-            $r = $f.Name -match 'settings' ? [Drawing.Rectangle]::new(0, 0, $i.Width, $i.Height) : [Drawing.Rectangle]::new([int]($i.Width/2)-390, 0, 780, 230)
-            $c = $i.Clone($r, 'Format24bppRgb'); $m = [IO.MemoryStream]::new(); $c.Save($m, 'Png')
-            $b = [Convert]::ToBase64String($m.ToArray())
-            for ($k = 0; $k -lt $b.Length; $k += 4000) { "PIC $($f.BaseName) " + $b.Substring($k, [Math]::Min(4000, $b.Length - $k)) }
-          }
       - uses: actions/upload-artifact@v7
         if: always()
         with:
