@@ -1,0 +1,13 @@
+name: Toast lab (temporary)
+on: { push: { branches: [claude/project-thread-cwjf46], paths: [tests/ToastLab/**] } }
+permissions: { contents: read }
+jobs:
+  lab:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet run --project tests/ToastLab -c Release
+        timeout-minutes: 4
