@@ -263,7 +263,7 @@ try {
     Check 'It says when a download starts' ($null -ne $t) "after $t s"
     foreach ($i in 1..14) { $file.Write($chunk); $file.Flush(); Pump 300 }
     (Shot '19-downloading').Dispose()
-    Check 'It shows the size and speed of a download' ((TextOf 'DownloadText') -eq 'Holiday.zip' -and (TextOf 'DownloadValue') -match '^\d+ MB   .*/s$') "$(TextOf 'DownloadText'), $(TextOf 'DownloadValue')"
+    Check 'It shows the size and speed of a download' ((TextOf 'DownloadText') -eq 'Holiday.zip' -and (TextOf 'DownloadValue') -match '^[\d.]+ MB   .*/s$') "$(TextOf 'DownloadText'), $(TextOf 'DownloadValue')"
     $file.Dispose()
     Rename-Item "$env:WINNOTCH_DOWNLOADS\Holiday.zip.crdownload" 'Holiday.zip'
     $t = PumpUntil { Find 'MessageAction' } 5
@@ -285,6 +285,8 @@ try {
         Check 'The message goes away after that' ($null -ne $t) "after $t s"
         Toast 'Anna' 'Are we still on for lunch?'
         $null = PumpUntil { Find 'MessageClose' } 10; Pump 500; (Shot '20-message').Dispose()
+        $t = PumpUntil { -not (Find 'MessageClose') } 9
+        Check 'A message leaves by itself' ($null -ne $t) "after $t s"
     }
     (Pattern $settings Window).Close(); Pump 400
     $back.Activate(); OpenNotch
