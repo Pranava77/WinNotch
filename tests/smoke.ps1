@@ -199,6 +199,31 @@ try {
 finally { if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }; Remove-Item "$env:WINNOTCH_DATA\settings.json", "$env:WINNOTCH_DATA\favourites.json" -ErrorAction Ignore }
 MoveTo $middle ($screen.Height - 100)
 
+# ---- Updates, with a made-up one ----
+$p = Start-Process $App '--demo', '--settings' -PassThru
+try {
+    $null = PumpUntil { Find 'UpdatesTab' } 20
+    (Pattern (Get 'UpdatesTab') SelectionItem).Select(); Pump 300
+    (Shot '16-update-before').Dispose()
+    Press (Get 'UpdateButton')
+    $t = PumpUntil { $script:percent = (Find 'UpdatePercent').Current.Name; $percent -match '^[2-8]\d%$' } 6
+    (Shot '16-update-downloading').Dispose()
+    Check 'The Updates page shows how far the download is' ($null -ne $t) $percent
+    $t = PumpUntil { (Find 'UpdateTitle').Current.Name -eq 'WinNotch 9.9.9 is ready' } 10
+    Pump 400; (Shot '16-update-ready').Dispose()
+    Check 'It says when the update is ready' ($null -ne $t) (Find 'UpdateTitle').Current.Name
+    Check 'The button restarts and updates' ((Get 'UpdateButton').Current.Name -eq 'Restart and update') (Get 'UpdateButton').Current.Name
+    (Pattern (Find 'WinNotch settings' 'NameProperty') Window).Close(); Pump 3500
+    $back.Activate(); OpenNotch
+    (Shot '16-update-notch').Dispose()
+    Press (Find 'Update' 'NameProperty')
+    $t = PumpUntil { Find 'UpdateTitle' } 5
+    Check 'The Update button in the notch opens the Updates page' ($null -ne $t) "after $t s"
+    Check 'It logged no errors with the update' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
+}
+finally { if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+MoveTo $middle ($screen.Height - 100)
+
 # ---- Files to and from a Mac ----
 if ($Peer) {
     # Announces the stand-in on the network the way a Mac does.

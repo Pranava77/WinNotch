@@ -79,7 +79,7 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | Use your Mac's mouse and keyboard | Push the Mac's pointer past the side of its screen and it appears on the PC, with the keyboard following it. Off until you allow it under Your Mac in Settings. Needs Xotch 0.4 on the Mac. [Set it up](#use-the-pc-with-the-macs-mouse-and-keyboard) |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
-| Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. Clipboard history is cleared by the restart |
+| Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. The Updates page shows how far the download is, and the open notch gets an Update button when one is ready. Clipboard history is cleared by the restart |
 | Settings | In pages: appearance, mascot, behaviour, alerts, features, your Mac and updates. Notch or floating island, display, hover or click, start with Windows, and a switch for each feature |
 
 Open it by pointing at it, with **Ctrl + Alt + N**, or from the tray icon. Tab, the arrow keys and Escape work after the
