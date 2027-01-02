@@ -63,6 +63,7 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | --- | --- |
 | Music | Title, cover, seek bar and controls for whatever Windows sees playing: Spotify, browsers and most media apps |
 | Timer | Drag the ruler to any length from 1 minute to 12 hours. It slides toward zero and says when the timer ends. Also shows in the pill, or in its own circle beside the music |
+| Focus rounds | Four rounds of work with breaks in between: 15/3, 25/5 or 50/10 minutes, then a long break. A break starts by itself; the next round waits until you start it |
 | Volume and brightness | Sliders, plus a short popup when you use the keyboard keys |
 | Volume for each app | A slider and a mute button for every app that has sound open |
 | Speakers and headphones | Click the device you want to hear, and all sound moves to it, calls included |
@@ -71,13 +72,17 @@ These are from WinNotch on Windows, with sample music, sound, weather and files.
 | Favourite apps | Up to 24 apps, files and folders, one click away. Pick from everything in your Start menu |
 | Weather | Temperature and sky beside the clock, with the chance of rain when you point at it. Off until you turn it on and type a city, because it sends that city to [Open-Meteo](https://open-meteo.com). Your own location is never used |
 | Alerts | Charger connected, battery at 20% and 10%, and headphones connecting |
+| Notifications | Messages from WhatsApp, Mail, Discord and other apps, with one click to copy a login code, and a page with the latest ones. Off until you turn it on. Kept in memory only. [Set it up](#see-notifications-in-the-notch) |
+| Downloads | The size and speed of a browser download, and buttons to open the file or its folder when it is done. Works with Chrome, Edge, Firefox and others that save to your Downloads folder |
 | Microphone and camera | An orange dot while an app uses the microphone, green for the camera. The orange dot turns red while you are muted. Open the notch to see which app |
 | Lyrics | The current line, in time with the music. Off until you turn it on, because it sends each song's title, artist and length to [lrclib.net](https://lrclib.net) |
 | Mascot | A small character in the notch and beside the music. It watches the pointer and reacts when you click it. 12 to choose from, or turn it off |
 | File shelf | Drag files on, drag them out later. It stores links to files and never moves the originals |
 | Send to your Mac | Drop files on the notch and choose the Mac, or press Send on the shelf. Files from the Mac arrive in Downloads and on the shelf. Needs [Xotch](https://github.com/Pranava77/Xotch) on the Mac and both on the same network |
+| Send from your phone | Press **Send from your phone** on the shelf and scan the code with the phone's camera. It opens a page where you pick photos or files; there is nothing to install. They arrive in Downloads and on the shelf. [How it works](#send-from-your-phone) |
 | Use your Mac's mouse and keyboard | Push the Mac's pointer past the side of its screen and it appears on the PC, with the keyboard following it. Off until you allow it under Your Mac in Settings. Needs Xotch 0.4 on the Mac. [Set it up](#use-the-pc-with-the-macs-mouse-and-keyboard) |
 | Clipboard history | Last 30 text, image and file copies. In memory only; skips items marked private by password managers |
+| Shared clipboard | Copy text on the Mac and paste it on the PC, or the other way round. Off until you turn it on under Your Mac in Settings. Skips what password managers mark as private. **Needs a version of Xotch that is not out yet** |
 | Staying out of the way | Hides in full-screen apps and shrinks to a thin strip over maximized windows |
 | Updates | Checks GitHub every 4 hours, downloads in the background, and installs when you have been away for 10 minutes or press Restart and update. The Updates page shows how far the download is, and the open notch gets an Update button when one is ready. Clipboard history is cleared by the restart |
 | Settings | In pages: appearance, mascot, behaviour, alerts, features, your Mac and updates. Notch or floating island, display, hover or click, start with Windows, and a switch for each feature |
@@ -111,6 +116,22 @@ mouse or keyboard. Command works as Ctrl, Option as Alt, and Control as the Wind
 that the Mac is in control. It does not work on the lock screen, when Windows asks for an administrator, or in programs
 that run as administrator.
 
+## See notifications in the notch
+
+1. In WinNotch's settings, choose **Alerts** and turn on **Notifications**.
+2. Press **Open Windows settings**. At the top of that page, turn on notification access and let apps access your notifications.
+
+Windows still shows its own banner too. To see messages only in the notch, turn on Do not disturb in Windows. Each app
+that has sent something gets a switch in WinNotch's settings, so you can silence it there.
+
+## Send from your phone
+
+The phone and the PC have to be on the same Wi-Fi. The first time, Windows may ask whether WinNotch may use the network:
+choose **Allow**. The code has a long random key in it that is new every time, and WinNotch listens only until you press
+Done or nothing has happened for 5 minutes. The phone can send files but cannot see anything on the PC. The files cross
+your own network without encryption, because a phone's browser would show a warning otherwise, so do not use it for
+secrets on a network you share with strangers.
+
 ## Build it
 
 You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -143,6 +164,7 @@ The repository has to be public for updates to reach people, because installed c
 - `src/WinNotch/Views` and `NotchWindow`: what you see
 - `docs`: the website. `index.html`, `site.css` and `site.js`, with no build step. Its buttons always get the newest release. The design rules are in `docs/DESIGN.md`
 - `src/WinNotch.Core/Drop`: sending files to a Mac and being controlled by it, shared by the app and its tests
+- `src/WinNotch.Core/Phone`: the page for the phone and the small server behind it
 - `tests`: unit tests for the core, and `smoke.ps1`, which drives the real app. `WinNotch.Peer` stands in for the Mac
 
 Settings, shelf, favourites, the paired Mac and error log are in `%LocalAppData%\WinNotch`.
@@ -155,10 +177,13 @@ under the MIT licence. The licence is in `src/WinNotch/Assets/Mascots/LICENSE` a
 Weather data comes from [Open-Meteo](https://open-meteo.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Its free service is for non-commercial use.
 
+The code for the phone is drawn with [QrCodeGenerator](https://github.com/manuelbl/QrCodeGenerator) by Manuel Bleichenbacher, under the MIT licence.
+
 ## Known limits
 
 - Windows still shows its own volume and brightness popup. There is no supported way to turn it off.
 - Windows has no documented way to change the output device, so WinNotch uses the same undocumented call as other volume tools. A future Windows update could break that one feature.
 - External monitors need DDC/CI switched on in the monitor's menu for the brightness slider to appear.
 - The installer is not code-signed, so Windows SmartScreen warns the first time.
+- Downloads have no percentage, because only the browser knows how big the file will be.
 - x64 only. Windows on ARM should run it through emulation.
