@@ -63,6 +63,9 @@ internal static class Input
     public static bool ScrollsExactly() =>
         !Native.GetCursorPos(out var at) || !Native.ClassName(GetAncestor(WindowFromPoint(at), 2)).StartsWith("HwndWrapper[", StringComparison.Ordinal);
 
+    /// <summary>At that place is another window, or another part of one, than under the pointer now.</summary>
+    public static bool LeavesWindow(int x, int y) => !Native.GetCursorPos(out var at) || WindowFromPoint(at) != WindowFromPoint(new() { X = x, Y = y });
+
     public static bool Key(int scan, bool down)
     {
         const uint extended = 1, up = 2, byScan = 8;

@@ -89,7 +89,9 @@ internal sealed class ControlService : IDisposable
         {
             case ControlKind.Move:
                 if (pointer.Move(e.X, e.Y, _buttons.Count > 0)) { End("left", pointer.At); return; }
-                ok = Input.MoveTo(pointer.X, pointer.Y);
+                // What is left of a scroll belongs to the window it began in.
+                if (_gliding && Input.LeavesWindow(pointer.X, pointer.Y)) ok = Glide(_glide.Finish());
+                ok = ok && Input.MoveTo(pointer.X, pointer.Y);
                 break;
             case ControlKind.Button when e.Code <= 4:
                 if (e.Down) _buttons.Add(e.Code); else if (!_buttons.Remove(e.Code)) break;
