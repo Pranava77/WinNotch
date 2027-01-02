@@ -41,6 +41,12 @@ public partial class SettingsWindow : Window
         Bind(PowerBox, s.PowerAlerts, v => s.PowerAlerts = v);
         Bind(HeadphonesBox, s.HeadphoneAlerts, v => s.HeadphoneAlerts = v);
         Bind(CaptureBox, s.CaptureDots, v => s.CaptureDots = v);
+        Bind(DownloadsBox, s.DownloadAlerts, v => s.DownloadAlerts = v);
+        Bind(NotificationsBox, s.Notifications, v => s.Notifications = v);
+        NotificationsAllow.Click += (_, _) => Views.MessagesView.OpenPrivacySettings();
+        app.Notifications.Changed += ShowNotifications;
+        Closed += (_, _) => app.Notifications.Changed -= ShowNotifications;
+        ShowNotifications();
         Bind(LyricsBox, s.Lyrics, v => s.Lyrics = v);
         Bind(WeatherBox, s.Weather, v => { s.Weather = v; ShowPlace(); });
         Choose(CelsiusChoice, !WeatherService.UsesFahrenheit(s), () => s.Fahrenheit = false);
@@ -90,6 +96,8 @@ public partial class SettingsWindow : Window
         PairConfirm.Click += (_, _) => drop.ConfirmPairing();
         ControlBox.Checked += (_, _) => drop.MacMayControl = true;
         ControlBox.Unchecked += (_, _) => drop.MacMayControl = false;
+        ShareBox.Checked += (_, _) => { drop.ShareClipboard = true; ShowMac(); };
+        ShareBox.Unchecked += (_, _) => { drop.ShareClipboard = false; ShowMac(); };
         drop.Changed += ShowMac;
         drop.Look(true);
         Closed += (_, _) => { drop.Changed -= ShowMac; drop.CancelPairing(); drop.Look(false); };
@@ -107,6 +115,25 @@ public partial class SettingsWindow : Window
     {
         base.OnSourceInitialized(e);
         Native.UseDarkTitle(new WindowInteropHelper(this).Handle);
+    }
+
+    private string? _quietShown;
+
+    private void ShowNotifications()
+    {
+        var (s, n) = (_app.Settings, _app.Notifications);
+        NotificationsRefused.Visibility = s.Notifications && n.Refused ? Visibility.Visible : Visibility.Collapsed;
+        var apps = n.Apps.Union(s.QuietApps, StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        QuietPanel.Visibility = s.Notifications && !n.Refused && apps.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_quietShown == (_quietShown = string.Join('\n', apps))) return;   // keep the keyboard where it is
+        QuietList.Children.Clear();
+        foreach (var app in apps)
+        {
+            var choice = new System.Windows.Controls.Primitives.ToggleButton { Style = (Style)FindResource("AppChoice"), Content = app, IsChecked = !s.QuietApps.Contains(app, StringComparer.CurrentCultureIgnoreCase) };
+            choice.Checked += (_, _) => { s.QuietApps.RemoveAll(q => string.Equals(q, app, StringComparison.CurrentCultureIgnoreCase)); Apply(); };
+            choice.Unchecked += (_, _) => { s.QuietApps.Add(app); Apply(); };
+            QuietList.Children.Add(choice);
+        }
     }
 
     private void ShowPlace()
@@ -170,6 +197,9 @@ public partial class SettingsWindow : Window
         PairProblem.Visibility = If(drop.PairingProblem is not null);
         ControlPanel.Visibility = PairedPanel.Visibility;
         ControlBox.IsChecked = drop.MacMayControl;
+        ShareBox.IsChecked = drop.ShareClipboard;
+        ShareState.Text = !drop.ShareClipboard || !drop.Connected || drop.MacSharesClipboard ? "" : $"{drop.MacName} does not share its clipboard yet. It needs a newer Xotch with this switched on.";
+        ShareState.Visibility = If(ShareState.Text.Length > 0);
         PairedName.Text = drop.MacName;
         PairedState.Text = drop.Connected ? "Connected" : drop.MacForgot ? "This PC was removed on the Mac. Press Remove, then connect them again." : "Not connected. Is the Mac awake, on this network, and running Xotch?";
 

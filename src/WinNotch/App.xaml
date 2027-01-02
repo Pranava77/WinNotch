@@ -39,6 +39,7 @@
     <Geometry x:Key="Face">M20,12 A8,8 0 1 1 20,11.99 M9.3,9.8 V10.6 M14.7,9.8 V10.6 M8.8,14 A4,4 0 0 0 15.2,14</Geometry>
     <Geometry x:Key="Bell">M6.5,16.5 V11 A5.5,5.5 0 0 1 17.5,11 V16.5 L19,18 H5 Z M10.3,20.6 A2,2 0 0 0 13.7,20.6 M12,3.6 V5.5</Geometry>
     <Geometry x:Key="Laptop">M5.5,6 H18.5 V15.5 H5.5 Z M3,18.5 H21</Geometry>
+    <Geometry x:Key="Phone">M8,3.5 H16 A1.5,1.5 0 0 1 17.5,5 V19 A1.5,1.5 0 0 1 16,20.5 H8 A1.5,1.5 0 0 1 6.5,19 V5 A1.5,1.5 0 0 1 8,3.5 Z M11,17.6 H13</Geometry>
     <Geometry x:Key="Plus">M12,5 V19 M5,12 H19</Geometry>
     <Geometry x:Key="Moon">M19,14.5 A8,8 0 1 1 9.5,5 A6.3,6.3 0 0 0 19,14.5 Z</Geometry>
     <Geometry x:Key="Cloud">M7.5,18 A4,4 0 0 1 7.3,10 A5.2,5.2 0 0 1 17.2,10.6 A3.7,3.7 0 0 1 17,18 Z</Geometry>

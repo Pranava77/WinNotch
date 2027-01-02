@@ -34,6 +34,15 @@ public sealed class Settings
     public string Mascot { get; set; } = "fox";
     public bool MascotInPill { get; set; } = true;
     public bool MascotOnHome { get; set; } = true;
+    /// <summary>The timer counts rounds of work and breaks.</summary>
+    public bool Focus { get; set; }
+    /// <summary>The length of a round of work in minutes, one of <see cref="FocusTimer.Plans"/>.</summary>
+    public int FocusMinutes { get; set; } = 25;
+    public bool DownloadAlerts { get; set; } = true;
+    /// <summary>Off by default because it reads what other apps tell you.</summary>
+    public bool Notifications { get; set; }
+    /// <summary>Apps whose notifications stay out of the notch, by the name that Windows shows.</summary>
+    public List<string> QuietApps { get; set; } = [];
     public bool AutoUpdate { get; set; } = true;
     /// <summary>Windows device name such as \\.\DISPLAY2, or null for the main display.</summary>
     public string? Display { get; set; }

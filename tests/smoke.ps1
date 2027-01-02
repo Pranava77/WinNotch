@@ -136,7 +136,7 @@ function Find($id, $by = 'AutomationIdProperty') {
     }
 }
 # For something that is there already. A search can miss it while the page is being drawn again, so it looks more than once.
-function Get($id) { $null = PumpUntil { $script:got = Find $id; $script:got } 5; if (-not $script:got) { throw "There is no $id" }; $script:got }
+function Get($id, $by = 'AutomationIdProperty') { $null = PumpUntil { $script:got = Find $id $by; $script:got } 5; if (-not $script:got) { throw "There is no $id" }; $script:got }
 function Press($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Pattern($e, $name) { $e.GetCurrentPattern(("Windows.Automation.${name}Pattern" -as [type])::Pattern) }
 
@@ -223,6 +223,114 @@ try {
     Check 'It logged no errors with the update' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
 }
 finally { if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() } }
+MoveTo $middle ($screen.Height - 100)
+
+# ---- Focus rounds, downloads, the phone and notifications ----
+# A short message that asks for a code, from a made-up app, the way any Windows program shows one.
+function Toast($title, $text) {
+    $script = @"
+`$null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+`$null = [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+`$x = [Windows.Data.Xml.Dom.XmlDocument]::new()
+`$x.LoadXml('<toast><visual><binding template="ToastGeneric"><text>$title</text><text>$text</text></binding></visual></toast>')
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('WinNotch.SmokeChat').Show([Windows.UI.Notifications.ToastNotification]::new(`$x))
+"@
+    powershell.exe -NoProfile -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script)))
+}
+function TextOf($id) { $e = Find $id; if ($e) { $e.Current.Name } }
+$consent = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener'
+if ($env:CI) {
+    # On a real PC its owner does this in Windows' settings.
+    $null = New-Item $consent, 'HKCU:\Software\Classes\AppUserModelId\WinNotch.SmokeChat' -Force
+    Set-ItemProperty $consent Value Allow
+    Set-ItemProperty 'HKCU:\Software\Classes\AppUserModelId\WinNotch.SmokeChat' DisplayName 'Smoke Chat'
+}
+$env:WINNOTCH_DOWNLOADS = "$Out\downloads"
+$null = New-Item $env:WINNOTCH_DOWNLOADS, $env:WINNOTCH_DATA -ItemType Directory -Force
+@{ Notifications = [bool]$env:CI } | ConvertTo-Json | Set-Content "$env:WINNOTCH_DATA\settings.json"
+$p = Start-Process $App '--settings' -PassThru
+try {
+    $null = PumpUntil { Find 'AlertsTab' } 20
+    (Pattern (Get 'AlertsTab') SelectionItem).Select(); Pump 1500
+    (Shot '18-settings-alerts').Dispose()
+    $settings = $ui::RootElement.FindFirst('Children', [Windows.Automation.PropertyCondition]::new($ui::NameProperty, 'WinNotch settings'))
+
+    # A browser writes to a file with an ending of its own, and renames it when it is done.
+    $file = [IO.File]::Open("$env:WINNOTCH_DOWNLOADS\Holiday.zip.crdownload", 'Create', 'Write', 'ReadWrite, Delete')
+    $chunk = [byte[]]::new(2MB); $file.Write($chunk); $file.Flush()
+    $t = PumpUntil { (TextOf 'NoticeText') -like 'Holiday.zip*' } 5
+    Pump 400; (Shot '19-download-start').Dispose()
+    Check 'It says when a download starts' ($null -ne $t) "after $t s"
+    foreach ($i in 1..14) { $file.Write($chunk); $file.Flush(); Pump 300 }
+    (Shot '19-downloading').Dispose()
+    Check 'It shows the size and speed of a download' ((TextOf 'DownloadText') -eq 'Holiday.zip' -and (TextOf 'DownloadValue') -match '^[\d.]+ MB   .*/s$') "$(TextOf 'DownloadText'), $(TextOf 'DownloadValue')"
+    $file.Dispose()
+    Rename-Item "$env:WINNOTCH_DOWNLOADS\Holiday.zip.crdownload" 'Holiday.zip'
+    $t = PumpUntil { Find 'MessageAction' } 5
+    Pump 500; (Shot '19-downloaded').Dispose()
+    Check 'A finished download can be opened' ($null -ne $t -and (TextOf 'MessageAction') -eq 'Open') "$(TextOf 'MessageAction')"
+    MoveTo $middle 30; Pump 900
+    Check 'Pointing at a message does not open the notch' ((Black 150) -eq 0) "$(Black 150) black pixels below"
+    Press (Get 'MessageClose'); MoveTo $middle ($screen.Height - 100); Pump 600
+
+    if ($env:CI) {
+        Toast 'Your login code' '482913 is your code. Do not share it.'
+        $t = PumpUntil { (TextOf 'MessageAction') -eq 'Copy 482913' } 15
+        Pump 500; (Shot '20-notification').Dispose()
+        Check 'A notification with a login code shows up' ($null -ne $t) "after $t s"
+        Press (Get 'MessageAction'); Pump 400
+        Check 'One click copies the code' ([Windows.Forms.Clipboard]::GetText() -eq '482913') "'$([Windows.Forms.Clipboard]::GetText())'"
+        (Shot '20-settings-apps').Dispose()
+        $t = PumpUntil { -not (Find 'MessageAction') } 5
+        Check 'The message goes away after that' ($null -ne $t) "after $t s"
+        Toast 'Anna' 'Are we still on for lunch?'
+        $null = PumpUntil { Find 'MessageClose' } 10; Pump 500; (Shot '20-message').Dispose()
+        $t = PumpUntil { -not (Find 'MessageClose') } 9
+        Check 'A message leaves by itself' ($null -ne $t) "after $t s"
+    }
+    (Pattern $settings Window).Close(); Pump 400
+    $back.Activate(); OpenNotch
+    if ($env:CI) {
+        (Pattern (Get 'MessagesTab') SelectionItem).Select(); Pump 500
+        (Shot '20-messages').Dispose()
+        Check 'Notifications can be read later' ($null -ne (Find 'Open Smoke Chat: Anna' 'NameProperty') -and $null -ne (Find 'Copy 482913' 'NameProperty')) 'both are listed'
+    }
+
+    (Pattern (Get 'TimerTab') SelectionItem).Select(); Pump 400
+    (Pattern (Get 'FocusSwitch') Toggle).Toggle(); Pump 400
+    (Shot '21-focus').Dispose()
+    (Pattern (Get '50 minutes of work, 10 minutes of break' 'NameProperty') SelectionItem).Select(); Pump 200
+    Press (Get 'Start timer' 'NameProperty'); Pump 1500
+    (Shot '21-focus-running').Dispose()
+    Check 'Focus rounds start' ((TextOf 'RoundText') -eq 'Round 1 of 4' -and $null -ne (Find 'Pause timer' 'NameProperty')) "$(TextOf 'RoundText')"
+    Press (Get 'Stop'); Pump 200
+    (Pattern (Get 'FocusSwitch') Toggle).Toggle(); Pump 200
+    $saved = Get-Content "$env:WINNOTCH_DATA\settings.json" -Raw | ConvertFrom-Json
+    Check 'The length of the rounds is remembered' ($saved.FocusMinutes -eq 50 -and -not $saved.Focus) "$($saved.FocusMinutes) minutes"
+
+    (Pattern (Get 'ShelfTab') SelectionItem).Select(); Pump 400
+    (Shot '22-shelf').Dispose()
+    Press (Get 'PhoneStart')
+    $t = PumpUntil { $script:address = (Find 'PhoneText').Current.ItemStatus; $address } 5
+    Pump 500; (Shot '22-phone').Dispose()
+    MoveTo $middle ($screen.Height - 100); Pump 1500
+    Check 'The notch stays open for the phone' ((Black 172) -gt 250) $address.Substring(0, [Math]::Min(25, $address.Length))
+    $page = Invoke-WebRequest $address -UseBasicParsing
+    $null = Invoke-WebRequest "$address/file?name=Photo.jpg" -Method Post -Body $chunk -ContentType 'application/octet-stream'
+    $t = PumpUntil { (Get-Content "$env:WINNOTCH_DATA\shelf.json" -Raw -ErrorAction Ignore) -match 'Photo.jpg' } 5
+    Pump 300; (Shot '22-phone-sent').Dispose()
+    Check 'A photo from the phone arrives and goes on the shelf' ($page.StatusCode -eq 200 -and $null -ne $t -and (Get-Item "$env:WINNOTCH_DOWNLOADS\Photo.jpg").Length -eq 2MB) "after $t s"
+    $e = Find 'PhoneStop'; if (-not $e) { $back.Activate(); OpenNotch }
+    Press (Get 'PhoneStop'); Pump 300
+    $closed = try { $null = Invoke-WebRequest $address -UseBasicParsing -TimeoutSec 3; $false } catch { $true }
+    Check 'Done stops listening' $closed 'the address is gone'
+    Check 'It logged no errors with the new pages' (-not (Test-Path $log)) ((Test-Path $log) ? (Get-Content $log -Raw) : 'no log')
+}
+finally {
+    if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
+    Remove-Item "$env:WINNOTCH_DATA\settings.json", "$env:WINNOTCH_DATA\shelf.json", "$Out\downloads" -Recurse -ErrorAction Ignore
+    $env:WINNOTCH_DOWNLOADS = $null
+}
 MoveTo $middle ($screen.Height - 100)
 
 # ---- Files to and from a Mac ----
@@ -355,6 +463,19 @@ public static uint Announce(string name, string host, ushort port, string id) {
         $t = PumpUntil { (PeerSaid '^control denied').Count -eq 2 } 5
         Check 'The switch takes it away again' ($null -ne $t) "$(PeerSaid '^control')"
         $pad.Close()
+
+        # ---- The shared clipboard ----
+        [Windows.Forms.Clipboard]::SetText('Not for the Mac'); Pump 400
+        (Pattern (Get 'ShareBox') Toggle).Toggle()
+        $t = PumpUntil { [Windows.Forms.Clipboard]::GetText() -eq 'Copied on the Mac' } 5
+        Check 'Text copied on the Mac can be pasted here' ($null -ne $t) "after $t s: '$([Windows.Forms.Clipboard]::GetText())'"
+        [Windows.Forms.Clipboard]::SetText('Copied on the PC')
+        $t = PumpUntil { PeerSaid '^clip Copied on the PC' } 5
+        $secret = [Windows.Forms.DataObject]::new(); $secret.SetText('hunter2'); $secret.SetData('ExcludeClipboardContentFromMonitorProcessing', [IO.MemoryStream]::new([byte[]]::new(4)))
+        [Windows.Forms.Clipboard]::SetDataObject($secret, $true); Pump 600
+        (Pattern (Get 'ShareBox') Toggle).Toggle(); $null = PumpUntil { PeerSaid '^clipboard off' } 3
+        [Windows.Forms.Clipboard]::SetText('Later'); Pump 600
+        Check 'Only text copied here while sharing goes to the Mac' ($null -ne $t -and @(PeerSaid '^clip ').Count -eq 1) "$(PeerSaid '^clip ')"
 
         $mac.Kill(); $mac.WaitForExit()
         $t = PumpUntil { (Find 'PairedState').Current.Name -like 'Not connected*' } 10

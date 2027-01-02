@@ -23,6 +23,8 @@ internal sealed class SavedMac
     public int Port { get; set; }
     /// <summary>This Mac may use this PC with its mouse and keyboard. Off until the PC's owner turns it on.</summary>
     public bool MayControl { get; set; }
+    /// <summary>Copied text goes to this Mac and comes from it. Off until the PC's owner turns it on.</summary>
+    public bool ShareClipboard { get; set; }
 }
 
 /// <summary>
@@ -70,6 +72,30 @@ internal sealed class DropService : IDisposable
             _control.Allowed = _saved.MayControl;
         }
     }
+
+    /// <summary>The owner wants to share the clipboard with the paired Mac.</summary>
+    public bool ShareClipboard
+    {
+        get => _peer is not null && _saved.ShareClipboard;
+        set
+        {
+            if (value == _saved.ShareClipboard) return;
+            _saved.ShareClipboard = value && _peer is not null;
+            _store.Save(_saved);
+            _session?.SayClipboard(ShareClipboard);
+            SharingChanged?.Invoke();
+        }
+    }
+
+    /// <summary>The Mac shares its clipboard too. Xotch before this feature never says so.</summary>
+    public bool MacSharesClipboard { get; private set; }
+    public event Action? SharingChanged;
+    /// <summary>Text that was copied on the Mac.</summary>
+    public event Action<string>? Copied;
+    public void SendClip(string text) { if (ShareClipboard && MacSharesClipboard) _session?.SendClip(text); }
+
+    /// <summary>Where files arrive.</summary>
+    public string Folder => _folder;
 
     /// <summary>The paired Mac's name, or null when there is none.</summary>
     public string? MacName => _peer is null ? null : _saved.Name;
@@ -154,6 +180,8 @@ internal sealed class DropService : IDisposable
                 }
                 session.Changed += t => _ui.BeginInvoke(() => OnTransfer(t));
                 session.Input += events => _control.Receive(session, events);
+                session.ClipboardShared += on => _ui.BeginInvoke(() => { if (ct.IsCancellationRequested) return; MacSharesClipboard = on; Changed?.Invoke(); });
+                session.Copied += text => _ui.BeginInvoke(() => { if (ShareClipboard && !ct.IsCancellationRequested) Copied?.Invoke(text); });
                 session.Forgotten += () => _ui.BeginInvoke(() => { if (_peer == peer) Forget(tell: false); });
                 // Only the paired Mac can say hello, so this is when it counts as connected.
                 session.Named += name => _ui.BeginInvoke(() =>
@@ -166,6 +194,7 @@ internal sealed class DropService : IDisposable
                         _store.Save(_saved);
                     }
                     session.SayControl(_control.Open ? "allowed" : "denied");
+                    session.SayClipboard(ShareClipboard);
                     Changed?.Invoke();
                 });
                 _ = Task.Delay(TimeSpan.FromSeconds(10), ct).ContinueWith(_ => { if (!connected) session.Dispose(); }, TaskScheduler.FromCurrentSynchronizationContext());
@@ -176,7 +205,7 @@ internal sealed class DropService : IDisposable
             catch (Exception e) { Log.Error("Connection to the Mac", e); }
             finally { session?.Dispose(); client?.Dispose(); if (connected) _control.Stop(); }
             await Dispatcher.Yield(DispatcherPriority.Background);   // let what the session already reported arrive first
-            if (_session == session && session is not null) { _session = null; Changed?.Invoke(); }
+            if (_session == session && session is not null) { (_session, MacSharesClipboard) = (null, false); Changed?.Invoke(); }
             if (connected || ct.IsCancellationRequested) return connected;
         }
         return false;
@@ -252,7 +281,7 @@ internal sealed class DropService : IDisposable
             await _confirmed.Task.WaitAsync(limit.Token);
             (_saved.Id, _saved.Name, _saved.Address, _saved.Port) = (pairing.Peer.Id, pairing.Peer.Name, address, port);
             _saved.Key = ProtectedData.Protect(pairing.Peer.Key, null, DataProtectionScope.CurrentUser);
-            MacMayControl = false;   // that was for the Mac before this one
+            MacMayControl = ShareClipboard = false;   // that was for the Mac before this one
             _store.Save(_saved);
             (_peer, MacForgot) = (pairing.Peer, false);
             Show(PairingStep.None);
@@ -300,8 +329,9 @@ internal sealed class DropService : IDisposable
     {
         var session = _session;
         (_peer, _saved.Id, _saved.Key, _saved.Address, MacForgot) = (null, null, null, null, false);
-        MacMayControl = false;
+        MacMayControl = _saved.ShareClipboard = false;
         _store.Save(_saved);
+        SharingChanged?.Invoke();
         if (tell && session is not null)
             try { await session.ForgetAsync().WaitAsync(TimeSpan.FromSeconds(1)); }
             catch (Exception e) when (e is IOException or TimeoutException) { /* the Mac finds out when this PC does not come back */ }

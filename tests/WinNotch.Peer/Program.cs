@@ -95,6 +95,12 @@ async Task RunAsync(SecureChannel channel, bool leave)
     };
     if (Environment.GetEnvironmentVariable("NOTCH_CONTROL") is { Length: > 0 })
     {
+        if (isMac)
+        {
+            session.Named += _ => session.SayClipboard(true);
+            session.ClipboardShared += on => { Say($"clipboard {(on ? "on" : "off")}"); if (on) session.SendClip("Copied on the Mac"); };
+            session.Copied += text => Say($"clip {text}");
+        }
         if (isMac) session.Control += m => { Say($"control {m.State} {m.Id} {m.At:0.00}"); if (m.State == "allowed") _ = ControlAsync(session); };
         else session.Named += _ => session.SayControl("allowed");
         uint visit = 0;

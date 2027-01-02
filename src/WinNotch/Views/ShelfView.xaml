@@ -8,6 +8,7 @@
         <TextBlock Text="Drop files here" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
         <TextBlock Text="Drag them out again wherever you need them. The originals stay where they are." FontSize="13"
                    Foreground="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        <Button x:Name="PhoneStart" Style="{StaticResource Chip}" Height="28" HorizontalAlignment="Center" Margin="0,10,0,0" Content="Send from your phone"/>
       </StackPanel>
     </Grid>
     <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden">
@@ -17,6 +18,7 @@
       <Button x:Name="DragAll" Style="{StaticResource Chip}" Height="28" Content="Drag all" ToolTip="Hold and drag to take every file at once"/>
       <Button x:Name="ClearAll" Style="{StaticResource Chip}" Height="28" DockPanel.Dock="Right" Content="Clear"/>
       <Button x:Name="SendAll" Style="{StaticResource Chip}" Height="28" DockPanel.Dock="Right" Margin="0,0,8,0" MaxWidth="200"/>
+      <Button x:Name="PhoneStart2" Style="{StaticResource Chip}" Height="28" DockPanel.Dock="Right" Margin="0,0,8,0" Content="From phone" ToolTip="Send photos and files from your phone"/>
       <TextBlock x:Name="Count" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
     </DockPanel>
     <!-- Takes the place of the bar above while files are on their way. -->
@@ -39,5 +41,15 @@
         <TextBlock x:Name="MacText" FontSize="14" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Margin="0,6,0,0"/>
       </StackPanel>
     </Grid>
+    <DockPanel x:Name="PhonePanel" Grid.RowSpan="2" Background="Black" Margin="0,0,0,8" Visibility="Collapsed">
+      <!-- White around the code is part of it: cameras need the quiet edge. -->
+      <Border x:Name="PhoneCodeBox" Width="118" Height="118" CornerRadius="10" Background="White" VerticalAlignment="Center" Padding="9" AutomationProperties.Name="Code for your phone's camera">
+        <Path x:Name="PhoneCode" Fill="Black" Stretch="Uniform" SnapsToDevicePixels="True"/></Border>
+      <Button x:Name="PhoneStop" DockPanel.Dock="Right" Style="{StaticResource Chip}" Height="30" VerticalAlignment="Top" Margin="12,4,0,0" Content="Done"/>
+      <StackPanel VerticalAlignment="Center" Margin="18,0,0,0">
+        <TextBlock x:Name="PhoneTitle" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+        <TextBlock x:Name="PhoneText" FontSize="13" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+      </StackPanel>
+    </DockPanel>
   </Grid>
 </UserControl>

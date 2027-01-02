@@ -77,6 +77,11 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
     /// <summary>What the PC says about being controlled. Only a Mac gets these.</summary>
     public event Action<DropMessage>? Control;
 
+    /// <summary>The other computer wants to share the clipboard, or no longer does. Older versions never say.</summary>
+    public event Action<bool>? ClipboardShared;
+    /// <summary>Text that was copied on the other computer.</summary>
+    public event Action<string>? Copied;
+
     /// <summary>Handles everything the other side sends until the connection ends. Always ends with an exception that says why.</summary>
     public async Task RunAsync(string myName, CancellationToken ct)
     {
@@ -102,6 +107,10 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
 
     /// <summary>Tells the Mac something about controlling this PC. Never waits, and never fails.</summary>
     public void SayControl(string state, uint? id = null, double? at = null) => Post(new() { Type = "control", State = state, Id = id, At = at });
+
+    public const int MaxClip = 200_000;
+    public void SayClipboard(bool shared) => Post(new() { Type = "clipboard", State = shared ? "on" : "off" });
+    public void SendClip(string text) { if (text.Length is > 0 and <= MaxClip) Post(new() { Type = "clip", Text = text }); }
 
     public Task SendInputAsync(params ControlEvent[] events) => channel.SendAsync(SecureChannel.Input, ControlEvent.Write(events));
 
@@ -191,6 +200,8 @@ public sealed class DropSession(SecureChannel channel, string folder) : IDisposa
             case "hello": Named?.Invoke(Handshake.CleanName(m.Name)); break;
             case "forget": Forgotten?.Invoke(); break;
             case "control": Control?.Invoke(m); break;
+            case "clipboard": ClipboardShared?.Invoke(m.State == "on"); break;
+            case "clip" when m.Text is { Length: > 0 and <= MaxClip } text: Copied?.Invoke(text); break;
             case "offer": OnOffer(m); break;
             case "cancel" when _in is { } i && i.Id == m.Id: End(i, TransferState.Cancelled); break;
             case "accept" when _out is { } o && o.Id == m.Id: o.Accepted.TrySetResult(); break;

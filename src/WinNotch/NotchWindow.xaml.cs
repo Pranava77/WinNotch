@@ -25,6 +25,9 @@ public partial class NotchWindow : Window
     private readonly TimerView _timerView;
     private readonly ShelfView _shelfView;
     private readonly ClipboardView _clipView;
+    private readonly MessagesView _messagesView;
+    private readonly DispatcherTimer _messageTimer = new();
+    private readonly List<Message> _messages = [];   // the first one shows
     private readonly DispatcherTimer _clock = new(), _hud = new() { Interval = TimeSpan.FromSeconds(1.6) },
         _hover = new(), _countdownTick = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly CoverWatcher _cover = new();
@@ -49,9 +52,10 @@ public partial class NotchWindow : Window
         _home = new(app.Media, app.Volume, app.Brightness, app.Microphone, app.Awake);
         _soundView = new(app.Sound);
         _appsView = new(app.Favourites);
-        _timerView = new(app.Timer);
-        _shelfView = new(app.Shelf, app.Drop);
+        _timerView = new(app.Timer, app.Focus);
+        _shelfView = new(app.Shelf, app.Drop, app.Phone);
         _clipView = new(app.Clipboard, () => app.Settings.ClipboardHistory);
+        _messagesView = new(app.Notifications);
         Surface.ClipTarget = Pages;
         TransferRing.Stroke = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF));
         SatelliteRing.Stroke = (Brush)FindResource("Accent");
@@ -71,14 +75,28 @@ public partial class NotchWindow : Window
         TimerTab.Checked += (_, _) => TabHost.Content = _timerView;
         ShelfTab.Checked += (_, _) => TabHost.Content = _shelfView;
         ClipTab.Checked += (_, _) => TabHost.Content = _clipView;
+        MessagesTab.Checked += (_, _) => TabHost.Content = _messagesView;
         HomeTab.IsChecked = true;
         UpdateButton.Click += (_, _) => { Collapse(); UpdatesRequested?.Invoke(); };
         SettingsButton.Click += (_, _) => { Collapse(); SettingsRequested?.Invoke(); };
         _appsView.AddRequested += () => { Collapse(); AddFavouriteRequested?.Invoke(); };
         _appsView.Opened += Collapse;
         _appsView.Failed += f => ShowNotice("Apps", Brushes.White, f.Name, "Could not open");
-        AlertDismiss.Click += (_, _) => app.Timer.Reset();
-        AlertRepeat.Click += (_, _) => app.Timer.Start();
+        AlertDismiss.Click += (_, _) => { if (app.Focus.On) app.Focus.PrepareNextRound(); else app.Timer.Reset(); };
+        AlertRepeat.Click += (_, _) => { if (app.Focus.On) app.Focus.StartNextRound(); else app.Timer.Start(); };
+        _timerView.FocusChosen += () =>
+        {
+            (app.Settings.Focus, app.Settings.FocusMinutes) = (app.Focus.On, app.Focus.Plan.Work);
+            app.SaveSettings();
+        };
+        app.Focus.BreakStarted += () => ShowNotice("Cup", TimerView.BreakGreen, app.Focus.Phase == FocusPhase.LongBreak ? "Time for a long break" : "Time for a break", $"{app.Focus.Minutes} min");
+        _messagesView.Opened += Collapse;
+        _messagesView.CodeWanted += CopyCode;
+        MessageClose.Click += (_, _) => NextMessage();
+        MessageAction.Click += (_, _) => { if (_messages is [{ Action: { } a }, ..]) a.Do(); };
+        MessageSecond.Click += (_, _) => { if (_messages is [{ Second: { } a }, ..]) a.Do(); };
+        // While the pointer is on it, someone is reading it.
+        _messageTimer.Tick += (_, _) => { if (MessagePage.IsMouseOver) _messageTimer.Interval = TimeSpan.FromSeconds(1.5); else NextMessage(); };
 
         app.Media.Changed += OnMedia;
         app.Timer.Changed += OnTimer;
@@ -93,6 +111,17 @@ public partial class NotchWindow : Window
         app.Lyrics.Changed += OnLyrics;
         app.Drop.Progressed += OnTransfer;
         app.Drop.Ended += OnTransferEnded;
+        app.Phone.Progressed += OnTransfer;
+        app.Phone.Ended += OnTransferEnded;
+        app.Phone.Changed += () => { if (_expanded) Hover(Root.IsMouseOver); };
+        app.Downloads.Progressed += OnDownload;
+        app.Downloads.All.Started += d => ShowNotice("Down", TransferRing.Stroke, d.Name ?? "Download", "Started");
+        app.Downloads.All.Finished += OnDownloaded;
+        app.Notifications.Arrived += OnNotification;
+        app.Notifications.Changed += ShowMessagesTab;
+        app.Drop.SharingChanged += EnableClipboard;
+        app.Drop.Copied += app.Clipboard.Receive;
+        app.Clipboard.TextCopied += app.Drop.SendClip;
         app.Control.Changed += OnControl;
         _cover.Changed += Refresh;
         _cover.ForegroundChanged += KeepOnTop;
@@ -109,7 +138,7 @@ public partial class NotchWindow : Window
         PillMascot.MouseLeave += (_, _) => { if (Root.IsMouseOver) Hover(true); };
         PillMascot.MouseLeftButtonDown += (_, e) => { _hover.Stop(); PillMascot.Boop(); e.Handled = true; };
         PillMascot.MouseLeftButtonUp += (_, e) => e.Handled = true;
-        MouseLeftButtonUp += (_, _) => { if (!_expanded && _view.Kind != NotchKind.Alert) Expand(); };
+        MouseLeftButtonUp += (_, _) => { if (_view.Kind == NotchKind.Message) OpenMessage(); else if (!_expanded && _view.Kind != NotchKind.Alert) Expand(); };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && _expanded) { Collapse(); e.Handled = true; } };
         Deactivated += (_, _) => { if (_openedByKeyboard) Collapse(); };
         _shelfView.DragFinished += () => Hover(Root.IsMouseOver);
@@ -122,7 +151,7 @@ public partial class NotchWindow : Window
 
     private Dictionary<NotchKind, FrameworkElement> PagesByKind() => new()
     {
-        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Lyrics] = LyricsPage, [NotchKind.Notice] = NoticePage, [NotchKind.Transfer] = TransferPage, [NotchKind.Timer] = TimerPage,
+        [NotchKind.Idle] = IdlePage, [NotchKind.Media] = MediaPage, [NotchKind.Lyrics] = LyricsPage, [NotchKind.Notice] = NoticePage, [NotchKind.Transfer] = TransferPage, [NotchKind.Download] = DownloadPage, [NotchKind.Message] = MessagePage, [NotchKind.Timer] = TimerPage,
         [NotchKind.Hud] = HudPage, [NotchKind.Alert] = AlertPage, [NotchKind.Expanded] = ExpandedPage,
     };
 
@@ -205,7 +234,10 @@ public partial class NotchWindow : Window
         }
         SatelliteMove.Y = Surface.Floating ? NotchSurface.FloatingGap : 3;
         Surface.InvalidateVisual();
-        _app.Clipboard.Enable(_hwnd, s.ClipboardHistory);
+        EnableClipboard();
+        _app.Downloads.Update();
+        _app.Notifications.Update();
+        ShowMessagesTab();
         if (s.Hotkey != _hotkeyOn)
         {
             // Control and Alt and N, without repeating while held.
@@ -236,7 +268,7 @@ public partial class NotchWindow : Window
         _power?.Dispose();
         if (_microphoneHotkeyOn) Native.UnregisterHotKey(_hwnd, MicrophoneHotkeyId);
         if (_hotkeyOn) Native.UnregisterHotKey(_hwnd, HotkeyId);
-        _app.Clipboard.Enable(_hwnd, false);
+        _app.Clipboard.Enable(_hwnd, keep: false, share: false);
         base.OnClosed(e);
     }
 
@@ -258,7 +290,9 @@ public partial class NotchWindow : Window
             LyricLine: _app.Lyrics.Line.Length > 0,
             CaptureInUse: ShowsCapture,
             TimerFinished: _app.Timer.State == CountdownState.Finished,
-            TransferActive: _app.Drop.Current is not null,
+            TransferActive: CurrentTransfer is not null,
+            MessageActive: _messages.Count > 0,
+            DownloadActive: _app.Downloads.All.Current is not null,
             TimerActive: _app.Timer.IsActive,
             MediaPlaying: _app.Media.Current?.Playing == true,
             OverMaximized: s.ShrinkOverMaximized && _cover.Cover == Cover.Maximized));
@@ -324,7 +358,7 @@ public partial class NotchWindow : Window
 
     // ---- Opening and closing ----
 
-    private bool Busy => Mouse.LeftButton == MouseButtonState.Pressed || _shelfView.DraggingOut || _draggingIn;
+    private bool Busy => Mouse.LeftButton == MouseButtonState.Pressed || _shelfView.DraggingOut || _draggingIn || _app.Phone.Waiting && _shelfView.IsVisible;
 
     private void Hover(bool inside)
     {
@@ -338,7 +372,7 @@ public partial class NotchWindow : Window
     private void OnHoverSettled()
     {
         var inside = Root.IsMouseOver;
-        if (inside && !_expanded && _view.Kind != NotchKind.Alert) Expand();
+        if (inside && !_expanded && _view.Kind is not (NotchKind.Alert or NotchKind.Message)) Expand();
         else if (!inside && _expanded && !_openedByKeyboard && !Busy) Collapse();
     }
 
@@ -370,7 +404,7 @@ public partial class NotchWindow : Window
         _openedByKeyboard = true;
         Tag = null;
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
-            new[] { HomeTab, SoundTab, AppsTab, TimerTab, ShelfTab, ClipTab }.First(t => t.IsChecked == true).Focus());
+            new[] { HomeTab, SoundTab, AppsTab, TimerTab, ShelfTab, ClipTab, MessagesTab }.First(t => t.IsChecked == true).Focus());
     }
 
     private void OnDragIn(object sender, DragEventArgs e)
@@ -443,10 +477,15 @@ public partial class NotchWindow : Window
     {
         var t = _app.Timer;
         TimerText.Text = Format.Remaining(t.Remaining);
+        TimerText.Foreground = SatelliteRing.Stroke = _app.Focus is { On: true, Phase: not FocusPhase.Work } ? TimerView.BreakGreen : (Brush)FindResource("Accent");
+        SatelliteRing.InvalidateVisual();
         TimerText.Opacity = t.State == CountdownState.Paused ? 0.55 : 1;
         TimerMarks.Show(t.Fraction);
         SatelliteRing.Value = t.Fraction;
-        AlertText.Text = $"{Format.Remaining(t.Duration)} timer finished";
+        // In rounds only a break ends with an alarm. Work runs on into the next break.
+        AlertTitle.Text = _app.Focus.On ? "The break is over" : "Time's up";
+        AlertText.Text = _app.Focus.On ? $"Ready for round {_app.Focus.NextRound}?" : $"{Format.Remaining(t.Duration)} timer finished";
+        AlertRepeat.ToolTip = _app.Focus.On ? $"Start round {_app.Focus.NextRound}" : "Start again";
         if (t.State == CountdownState.Running) _countdownTick.Start(); else _countdownTick.Stop();
         Refresh();
     }
@@ -516,11 +555,110 @@ public partial class NotchWindow : Window
         Refresh();
     }
 
-    // ---- Files to and from the Mac ----
+    // ---- Messages: notifications from other apps, and finished downloads ----
+
+    /// <param name="Key">A newer message with the same key takes the place of this one.</param>
+    /// <param name="Open">What a click on the message itself does.</param>
+    private sealed record Message(string Key, string Title, string From, string Text, double Seconds, Action Open, (string Label, Action Do)? Action = null, (string Label, Action Do)? Second = null, AppNotification? App = null);
+
+    private void Show(Message m)
+    {
+        if (_expanded) return;   // the person is busy in here, and notifications have their own page
+        var at = _messages.FindIndex(x => x.Key == m.Key);
+        if (at >= 0) _messages[at] = m; else _messages.Add(m);
+        // In a busy chat the newest are worth more than the ones still waiting.
+        if (_messages.Count > 3) { _messages.RemoveAt(1); at = -1; }
+        if (_messages.Count == 1 || at == 0) ShowFirstMessage();
+    }
+
+    private void ShowFirstMessage()
+    {
+        _messageTimer.Stop();
+        if (_messages is [var m, ..])
+        {
+            (MessageTitle.Text, MessageFrom.Text, MessageText.Text) = (m.Title, m.From.Length > 0 ? "   " + m.From : "", Format.Preview(m.Text));
+            MessageText.Visibility = m.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            MessageIcon.Data = (Geometry)FindResource(m.App is null ? "Done" : "Bell");
+            MessageIcon.Stroke = m.App is null ? TimerView.BreakGreen : Brushes.White;
+            MessageImage.Source = null;
+            if (m.App is { } app) ShowMessageIcon(m, app);
+            foreach (var (button, action) in new[] { (MessageAction, m.Action), (MessageSecond, m.Second) })
+            {
+                button.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
+                button.Content = action?.Label;
+            }
+            // Several waiting means less time for each.
+            _messageTimer.Interval = TimeSpan.FromSeconds(_messages.Count > 1 && m.Seconds < 8 ? 3 : m.Seconds);
+            _messageTimer.Start();
+        }
+        Refresh();
+    }
+
+    private async void ShowMessageIcon(Message m, AppNotification app)
+    {
+        if (app.AppId.Length == 0) return;
+        var icon = await AppLook.Icon(Shell.AppsFolder + app.AppId);
+        if (icon is null || _messages is not [var first, ..] || first != m) return;
+        (MessageImage.Source, MessageIcon.Data) = (icon, null);
+    }
+
+    private void NextMessage()
+    {
+        if (_messages.Count > 0) _messages.RemoveAt(0);
+        ShowFirstMessage();
+    }
+
+    private void OpenMessage()
+    {
+        if (_messages is not [var m, ..]) return;
+        NextMessage();
+        m.Open();
+    }
+
+    private void OnNotification(AppNotification n) => Show(new($"{n.App}\n{n.Title}", n.Title, n.Title == n.App ? "" : n.App, n.Text, n.Code is null ? 5 : 15,
+        () => _app.Notifications.Open(n), n.Code is { } code ? ($"Copy {code}", () => { CopyCode(code); ShowCopied(); }) : null, App: n));
+
+    private async void CopyCode(string code) => await _app.Clipboard.Copy(new(ClipKind.Text, code, code, code, code.Length * 2));
+
+    private void ShowCopied()
+    {
+        MessageAction.Content = "Copied";
+        _messageTimer.Interval = TimeSpan.FromSeconds(1.2);
+    }
+
+    private void ShowMessagesTab()
+    {
+        MessagesTab.Visibility = _app.Settings.Notifications ? Visibility.Visible : Visibility.Collapsed;
+        if (!_app.Settings.Notifications && MessagesTab.IsChecked == true) HomeTab.IsChecked = true;
+    }
+
+    private void OnDownload()
+    {
+        var all = _app.Downloads.All;
+        if (all.Current is { } d)
+        {
+            DownloadText.Text = all.Count > 1 ? $"{all.Count} downloads" : d.Name ?? "Download";
+            DownloadValue.Text = $"{Format.Bytes(all.Bytes)}" + (all.BytesPerSecond > 0 ? $"   {Format.Bytes((long)all.BytesPerSecond)}/s" : "");
+        }
+        Refresh();
+    }
+
+    private void OnDownloaded(string path, long size)
+    {
+        void Done(Action<string> how) { NextMessage(); how(path); }
+        Show(new(path, System.IO.Path.GetFileName(path), "", $"Downloaded, {Format.Bytes(size)}", 8, () => DownloadService.Open(path),
+            ("Open", () => Done(DownloadService.Open)), ("Folder", () => Done(DownloadService.ShowInFolder))));
+    }
+
+    private void EnableClipboard() => _app.Clipboard.Enable(_hwnd, _app.Settings.ClipboardHistory, _app.Drop.ShareClipboard);
+
+    // ---- Files to and from the Mac and the phone ----
+
+    private Transfer? CurrentTransfer => _app.Drop.Current ?? _app.Phone.Current;
 
     private void OnTransfer()
     {
-        if (_app.Drop.Current is { } t)
+        if (CurrentTransfer is { } t)
         {
             TransferIcon.Data = (Geometry)FindResource(t.Incoming ? "Down" : "Up");
             TransferText.Text = t.Label;

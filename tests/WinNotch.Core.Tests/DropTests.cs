@@ -60,6 +60,18 @@ public sealed class DropTests : IDisposable
     private async Task Until(Func<bool> test) { while (!test()) await Task.Delay(10, Ct); }
 
     [Fact]
+    public async Task The_clipboard_travels_both_ways()
+    {
+        var (pc, mac) = await Sessions();
+        string? onPc = null, onMac = null; var shared = false;
+        pc.Copied += t => onPc = t; mac.Copied += t => onMac = t; mac.ClipboardShared += on => shared = on;
+        Run(pc, mac);
+        pc.SayClipboard(true); pc.SendClip("héllo\n👋"); mac.SendClip(new('x', DropSession.MaxClip + 1)); mac.SendClip("back");
+        await Until(() => onPc is not null && onMac is not null);
+        Assert.Equal(("back", "héllo\n👋", true), (onPc, onMac, shared));
+    }
+
+    [Fact]
     public async Task Pairing_shows_the_same_code_and_gives_the_same_key()
     {
         var (a, b) = await Wire();

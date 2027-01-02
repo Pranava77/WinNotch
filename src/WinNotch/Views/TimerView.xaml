@@ -7,10 +7,20 @@
       <Button x:Name="Stop" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Background="{StaticResource Fill}" Width="40" Height="40" Tag="20" Margin="0,0,10,0"
               ToolTip="Cancel" AutomationProperties.Name="Cancel timer">
         <Path Style="{StaticResource LineIcon}" Data="{StaticResource Close}" LayoutTransform="0.85,0,0,0.85,0,0"/></Button>
+      <ToggleButton x:Name="FocusSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Height="32" Padding="14,0" Margin="0,0,10,0" Content="Focus"
+                    ToolTip="Rounds of work with breaks in between" AutomationProperties.Name="Focus rounds"/>
       <TextBlock VerticalAlignment="Center" Margin="0,-6,0,0">
         <Run x:Name="Time" FontSize="42" FontWeight="SemiBold" Foreground="White" Typography.NumeralAlignment="Tabular"/><Run x:Name="Note" FontSize="13" Foreground="{StaticResource Dim}"/>
       </TextBlock>
     </DockPanel>
     <v:TimeRuler x:Name="Ruler" Margin="0,8,0,0" AutomationProperties.Name="Minutes"/>
+    <DockPanel x:Name="FocusPanel" Height="64" Margin="0,8,0,0" Visibility="Collapsed">
+      <StackPanel x:Name="PlanChoices" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
+      <Button x:Name="SkipBreak" DockPanel.Dock="Right" Style="{StaticResource Chip}" VerticalAlignment="Center" Content="Skip the break"/>
+      <StackPanel VerticalAlignment="Center">
+        <StackPanel x:Name="RoundMarks" Orientation="Horizontal"/>
+        <TextBlock x:Name="RoundText" FontSize="12.5" Foreground="{StaticResource Dim}" Margin="1,9,0,0"/>
+      </StackPanel>
+    </DockPanel>
   </StackPanel>
 </UserControl>

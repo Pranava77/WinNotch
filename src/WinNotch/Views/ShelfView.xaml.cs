@@ -18,6 +18,7 @@ public partial class ShelfView : UserControl
     private static readonly Brush Blue = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)), Grey = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x5E));
     private readonly Shelf _shelf;
     private readonly DropService _drop;
+    private readonly PhoneService _phone;
     private readonly DispatcherTimer _messageTimer = new() { Interval = TimeSpan.FromSeconds(6) };
     private string? _message;
     private Point? _pressed;
@@ -26,24 +27,31 @@ public partial class ShelfView : UserControl
     internal bool DraggingOut { get; private set; }
     internal event Action? DragFinished;
 
-    internal ShelfView(Shelf shelf, DropService drop)
+    internal ShelfView(Shelf shelf, DropService drop, PhoneService phone)
     {
         InitializeComponent();
-        (_shelf, _drop) = (shelf, drop);
+        (_shelf, _drop, _phone) = (shelf, drop, phone);
         shelf.Changed += Refresh;
         Ring.Stroke = Blue;
         drop.Changed += () => { ShowMac(); ShowTransfer(); };
         drop.Progressed += ShowTransfer;
-        drop.Ended += t =>
+        phone.Changed += ShowPhone;
+        phone.Progressed += () => { ShowPhone(); ShowTransfer(); };
+        PhoneStart.Click += (_, _) => phone.Start();
+        PhoneStart2.Click += (_, _) => phone.Start();
+        PhoneStop.Click += (_, _) => { if (phone.Current is null) phone.Stop(); else phone.Cancel(); };
+        void OnEnded(Transfer t)
         {
             _message = t.State == TransferState.Failed ? t.Problem : t.State == TransferState.Cancelled ? "Cancelled" : t.Incoming ? $"{t.Label} is in Downloads" : $"Sent {t.Label}";
             _messageTimer.Stop();
             _messageTimer.Start();
             ShowTransfer();
-        };
-        _messageTimer.Tick += (_, _) => { _messageTimer.Stop(); _message = null; ShowTransfer(); };
+        }
+        drop.Ended += OnEnded;
+        phone.Ended += OnEnded;
+        _messageTimer.Tick += (_, _) => { _messageTimer.Stop(); _message = null; ShowTransfer(); ShowPhone(); };
         SendAll.Click += (_, _) => drop.Send([.. shelf.Paths]);
-        CancelTransfer.Click += (_, _) => drop.Cancel();
+        CancelTransfer.Click += (_, _) => { if (drop.Current is null) phone.Cancel(); else drop.Cancel(); };
         ClearAll.Click += (_, _) => shelf.Clear();
         MakeDraggable(DragAll, () => [.. shelf.Paths]);
         Scroll.PreviewMouseWheel += (_, e) => { Scroll.ScrollToHorizontalOffset(Scroll.HorizontalOffset - e.Delta); e.Handled = true; };
@@ -67,9 +75,35 @@ public partial class ShelfView : UserControl
         SendAll.Content = new TextBlock { Text = _drop.Connected ? $"Send to {_drop.MacName}" : $"{_drop.MacName} is not connected" };
     }
 
+    private string? _shownAddress;
+
+    private void ShowPhone()
+    {
+        var on = _phone.Address is not null || _phone.Problem is not null;
+        PhonePanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (!on) return;
+        PhoneCodeBox.Visibility = _phone.Address is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_phone.Address != _shownAddress)
+        {
+            _shownAddress = _phone.Address;
+            PhoneCode.Data = _shownAddress is null ? null : Geometry.Parse(Net.Codecrete.QrCodeGenerator.QrCode.EncodeText(_shownAddress, Net.Codecrete.QrCodeGenerator.QrCode.Ecc.Low).ToGraphicsPath());
+        }
+        AutomationProperties.SetItemStatus(PhoneText, _phone.Address ?? "");   // for the test, which has no camera
+        var t = _phone.Current;
+        PhoneStop.Content = t is null ? "Done" : "Cancel";
+        (PhoneTitle.Text, PhoneText.Text) = _phone switch
+        {
+            { Problem: { } problem } => ("The phone can't reach this PC", problem),
+            _ when t is not null => ($"Receiving {t.Label}", $"{Format.Bytes(t.Done)} of {Format.Bytes(t.Total)}"),
+            { Seen: true } => ("Your phone is connected", _message ?? "Pick photos or files on it. They arrive in Downloads and on this shelf."),
+            { Slow: true } => ("No phone yet", "Both have to be on the same Wi-Fi. If Windows asked about its firewall, WinNotch needs Allow."),
+            _ => ("Scan this with your phone's camera", "It opens a page where you pick photos or files. Nothing to install. Use the same Wi-Fi as this PC."),
+        };
+    }
+
     private void ShowTransfer()
     {
-        var (n, t) = (_shelf.Paths.Count, _drop.Current);
+        var (n, t) = (_shelf.Paths.Count, _drop.Current ?? _phone.Current);
         Count.Text = _message ?? (n >= Shelf.Capacity ? $"{n} files, the shelf is full" : n == 1 ? "1 file" : $"{n} files");
         // With an empty shelf the bar has nothing to offer, but it still tells how the last transfer went.
         FilesBar.Visibility = t is null && (n > 0 || _message is not null) ? Visibility.Visible : Visibility.Collapsed;

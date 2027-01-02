@@ -72,6 +72,16 @@ Ignore a message for a transfer that is already over: the two sides can stop at 
 The receiver must not trust `path`. It refuses empty parts, `.` and `..`, replaces characters its system does not allow,
 never overwrites a file, and only moves files into Downloads once all of them have arrived.
 
+## Sharing the clipboard
+
+Each side sends `{"t":"clipboard","state"}` after `hello` and on every change: `on` when its person wants to share the
+clipboard, otherwise `off`. A side that has not said `on`, such as an older version, does not take part.
+
+While both are `on`, a side sends `{"t":"clip","text"}` when its person copies text, up to 200,000 UTF-16 units. Longer
+text, pictures and files are not shared. The receiver puts the text on its own clipboard, and does not send it back.
+
+Neither side sends what the copying program marked as private, as password managers do.
+
 ## Controlling the PC from the Mac
 
 The Mac's mouse and keyboard can work on the PC. The PC decides: its owner has to turn this on, it is off for a newly
